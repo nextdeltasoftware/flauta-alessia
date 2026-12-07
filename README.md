@@ -120,5 +120,5 @@ pruebas/datos.test.js banco de la tabla
 fuentes/              la lámina de Gemini (HTML y PDF) y la nota de fuentes
 ```
 
-Las versiones nuevas llegan solas: el iPad enseña la guardada y por detrás descarga la nueva, que se ve en
-la siguiente visita. No hay que tocar nada en `sw.js` al cambiar un fichero.
+Las versiones nuevas llegan solas: con internet, la web pide siempre lo último y refrescar lo enseña; sin
+internet, enseña lo guardado. No hay que tocar nada en `sw.js` al cambiar un fichero.

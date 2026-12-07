@@ -1,10 +1,10 @@
 /*
  * Service worker: guarda la web entera en el iPad para usarla sin internet.
- * Primero la caché, y por detrás se refresca desde la red cada fichero pedido: una versión nueva
- * entra sola en la siguiente visita, sin tocar nada aquí. VERSION sólo hace falta cambiarla para
+ * Primero la red (y se guarda lo que llega); sin internet, lo guardado. Así refrescar enseña siempre
+ * la última versión, sin tocar nada aquí. VERSION sólo hace falta cambiarla para
  * tirar la caché entera (por ejemplo, si se borra un fichero).
  */
-const VERSION = 'flauta-v1';
+const VERSION = 'flauta-v2';
 const FICHEROS = [
   './',
   'index.html',
@@ -32,15 +32,16 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Primero la red y, si no hay, la copia guardada (07/12/2026). Antes era al revés (primero la copia), y
+// al refrescar se veía la versión anterior hasta la visita siguiente; con la red primero, refrescar enseña
+// lo último, y sin internet sigue funcionando con lo guardado.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    caches.open(VERSION).then(async (cache) => {
-      const guardada = await cache.match(e.request, { ignoreSearch: true });
-      const deRed = fetch(e.request)
+    caches.open(VERSION).then((cache) =>
+      fetch(e.request, { cache: 'no-cache' })
         .then((r) => { if (r.ok) cache.put(e.request, r.clone()); return r; })
-        .catch(() => guardada);
-      return guardada || deRed;
-    })
+        .catch(() => cache.match(e.request, { ignoreSearch: true }))
+    )
   );
 });

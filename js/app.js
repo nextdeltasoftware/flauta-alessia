@@ -135,6 +135,8 @@
   $('#arcoiris').innerHTML = F.ARCOIRIS;
   $('#pie-caballito').innerHTML = F.PANDA_ROJO;
   $('#pie-jirafa').innerHTML = F.LEON_MARINO;
+  $('#acceso-gemini-pdf').innerHTML = F.JIRAFA;
+  $('#acceso-gemini-web').innerHTML = F.CABALLITO;
 
   // ---------------------------------------------------------------------------
   // Pestañas. Salir de una pantalla apaga lo que tenga en marcha (bucle, micrófono).
@@ -596,17 +598,19 @@
     const alternativas = D.NOTAS.flatMap((n) => n.digitaciones.slice(1).map((d) => tarjeta(n, { modo: 'lamina', dig: d })));
     const pendientes = [];
     D.NOTAS.forEach((n) => n.digitaciones.forEach((d) => { if (!d.estado.confirmada) pendientes.push(n.nombre + (d.etiqueta ? ' (' + d.etiqueta + ')' : '')); }));
-    const leyenda = `<div class="leyenda">
-      <h4>Cómo se lee</h4>
-      <div class="leyenda-ejemplo">${F.flauta(['T', 'L1', 'L2', 'L3', 'Eb'], { etiqueta: 'Ejemplo: Sol4' })}</div>
-      <ul>
-        <li><strong>Relleno</strong>: llave pulsada. <strong>Blanco</strong>: llave levantada.</li>
-        <li><strong style="color:#2F4F8F">Azul</strong>: mano izquierda (MI). <strong style="color:#D65A3E">Coral</strong>: mano derecha (MD).</li>
-        <li><strong>P</strong>: pulgar · <strong>Si♭</strong> junto a P: pulgar de Si♭ · <strong>Tr1, Tr2</strong>: trinos · pie: Mi♭, Do♯ y Do.</li>
-        <li>Mismos dedos en dos octavas: la de arriba se sopla más rápido.</li>
-        <li><span class="sello-confirmar">⚠ A confirmar</span>: ${pendientes.join(', ')}.</li>
-      </ul>
-    </div>`;
+    const leyenda = `<aside class="leyenda trucos-lamina">
+      <div class="trucos-cabecera"><h4>Cómo se lee</h4><span class="trucos-chip">Guía de los dibujos</span></div>
+      <div class="leyenda-cuerpo">
+        <div class="leyenda-ejemplo truco">${F.flauta(['T', 'L1', 'L2', 'L3', 'Eb'], { etiqueta: 'Ejemplo: Sol4' })}<div class="truco-cuerpo">Ejemplo: <strong>Sol4</strong></div></div>
+        <div class="trucos-rejilla">
+          <div class="truco"><div class="truco-titulo">⚫ Pulsada o levantada</div><div class="truco-cuerpo"><strong>Relleno</strong>: llave pulsada. <strong>Blanco</strong>: llave levantada.</div></div>
+          <div class="truco"><div class="truco-titulo">🎨 Las dos manos</div><div class="truco-cuerpo"><strong style="color:#2F4F8F">Azul</strong>: mano izquierda (MI). <strong style="color:#D65A3E">Coral</strong>: mano derecha (MD).</div></div>
+          <div class="truco"><div class="truco-titulo">🔤 Las letras</div><div class="truco-cuerpo"><strong>P</strong>: pulgar · <strong>Si♭</strong> junto a P: pulgar de Si♭ · <strong>Tr1, Tr2</strong>: trinos · pie: Mi♭, Do♯ y Do.</div></div>
+          <div class="truco"><div class="truco-titulo">👯 Octavas gemelas</div><div class="truco-cuerpo">Mismos dedos en dos octavas: la de arriba se sopla más rápido.</div></div>
+          <div class="truco"><div class="truco-titulo">⚠ A confirmar con la profe</div><div class="truco-cuerpo">${pendientes.join(', ')}.</div></div>
+        </div>
+      </div>
+    </aside>`;
     $('#laminas').innerHTML = estado.ordenLaminas === 'notas'
       ? hojasPorNota(alternativas, leyenda)
       : hoja(1, 'Octava 4 · grave', 'De Do4 a Si4', porOctava(4)) +
@@ -649,7 +653,7 @@
     const sinPulgar = notas.filter((n) => !n.digitaciones[0].lista.includes('T') && !n.digitaciones[0].lista.includes('BbT'));
     if (sinPulgar.length) items.push(['👍 Pulgar fuera', `Se tocan sin pulgar: <strong>${sinPulgar.map((n) => n.nombre).join(', ')}</strong>.`]);
     items.push(['🌬️ Subir de octava', 'No soples más fuerte: aire <strong>más rápido</strong> y labios <strong>más juntos</strong>.']);
-    return `<aside class="trucos-lamina" style="grid-column: span ${columnas}">
+    return `<aside class="trucos-lamina${columnas < 3 ? ' estrecho' : ''}" style="grid-column: span ${columnas}">
       <div class="trucos-cabecera"><h4>Truquitos mágicos</h4><span class="trucos-chip">Memoria rápida</span></div>
       <div class="trucos-rejilla">${items.map(([ti, cu]) => `<div class="truco"><div class="truco-titulo">${ti}</div><div class="truco-cuerpo">${cu}</div></div>`).join('')}</div>
       <div class="trucos-mascota" aria-hidden="true">${animal}</div>
