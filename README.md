@@ -19,10 +19,10 @@ Web para practicar la flauta travesera, nivel 0. Flauta sistema Boehm con pie de
   por nota. Con la casilla del micrófono, el reloj arranca y para solo.
 - **Láminas**: hojas A4 apaisadas para imprimir, en dos órdenes que se eligen en la pantalla y se recuerdan:
   **por octavas** (cuatro hojas: octavas 4, 5 y 6; Do7 con las alternativas y la leyenda) o **por notas**
-  (cinco hojas: cada fila es una nota y cada columna una octava, para comparar Do4, Do5, Do6 y Do7 juntas;
-  la última, las alternativas y la leyenda).
+  (cinco hojas, como las de Gemini: tres notas por hoja, cada una en su columna con sus octavas de grave a
+  agudo, y truquitos sacados de la tabla en el hueco; la última, las alternativas y la leyenda).
 - **Las láminas originales de Gemini** están en `fuentes/gemini/` (HTML y PDF) y se publican con la web,
-  para volver a imprimirlas tal cual.
+  para volver a imprimirlas tal cual; la pantalla Láminas enlaza al PDF y a la página.
 - **Sin internet**: es una PWA. En el iPad, desde Safari: Compartir → Añadir a pantalla de inicio.
 - Mientras suena el bucle, el afinador o una nota larga, la pantalla no se apaga.
 - Lo elegido (notas, tempo, digitaciones, marcas) se recuerda en el propio navegador.

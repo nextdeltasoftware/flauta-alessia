@@ -569,7 +569,7 @@
   // ============================================================================
   // LÁMINAS (impresión): misma tarjeta, cuatro hojas A4 apaisadas.
   // ============================================================================
-  function hoja(numero, titulo, subtitulo, contenido) {
+  function hoja(numero, titulo, subtitulo, contenido, claseRejilla = '') {
     return `<div class="lamina-marco"><section class="lamina" aria-label="Lámina ${numero}">
       <header class="lamina-cabecera">
         <div class="lamina-mascota">${F.JIRAFA}</div>
@@ -583,7 +583,7 @@
         </div>
         <div class="lamina-mascota">${F.CABALLITO}</div>
       </header>
-      <div class="lamina-rejilla">${contenido}</div>
+      <div class="lamina-rejilla ${claseRejilla}">${contenido}</div>
     </section></div>`;
   }
 
@@ -612,21 +612,41 @@
     escalarLaminas();
   }
 
-  // Por notas: cada fila es una nota y cada columna una octava (4, 5, 6 y 7), para comparar la misma
-  // nota en sus octavas de un vistazo. Tres notas por hoja (la rejilla es de 4 × 3); donde la flauta
-  // no llega (Do♯7 y siguientes) queda un hueco, para que las columnas sigan alineadas por octava.
+  // Por notas, como las láminas de Gemini: tres notas por hoja, cada una en su columna, con sus octavas
+  // de arriba (grave) abajo (aguda). La cuarta fila lleva Do7 en la hoja del Do y, en el hueco que queda,
+  // truquitos sacados de la propia tabla (dedos gemelos entre octavas, notas sin pulgar), no escritos a mano.
   function hojasPorNota(alternativas, leyenda) {
-    const OCTAVAS = [4, 5, 6, 7];
-    const fila = (f) => OCTAVAS.map((o) => {
-      const n = D.NOTAS.find((x) => x.familia === f.id && x.octava === o);
-      return n ? tarjeta(n, { modo: 'lamina', dig: n.digitaciones[0] }) : '<div class="hueco-lamina" aria-hidden="true"></div>';
-    }).join('');
     let html = '';
     for (let i = 0; i < D.FAMILIAS.length; i += 3) {
       const grupo = D.FAMILIAS.slice(i, i + 3);
-      html += hoja(i / 3 + 1, grupo.map((f) => f.nombre).join(' · '), 'Columnas: octava 4 · 5 · 6 · 7', grupo.map(fila).join(''));
+      const nota = (f, o) => D.NOTAS.find((x) => x.familia === f.id && x.octava === o);
+      let celdas = '';
+      [4, 5, 6].forEach((o) => grupo.forEach((f) => { const n = nota(f, o); celdas += tarjeta(n, { modo: 'lamina', dig: n.digitaciones[0] }); }));
+      const do7 = grupo.map((f) => nota(f, 7)).filter(Boolean);
+      do7.forEach((n) => { celdas += tarjeta(n, { modo: 'lamina', dig: n.digitaciones[0] }); });
+      celdas += trucos(grupo, 3 - do7.length);
+      html += hoja(i / 3 + 1, grupo.map((f) => f.nombre + (f.enarmonico ? ' / ' + f.enarmonico : '')).join(' · '),
+        'Cada columna, una nota · de arriba abajo, de grave a agudo', celdas, 'por-nota');
     }
     return html + hoja(D.FAMILIAS.length / 3 + 1, 'Alternativas', 'Los tres Si♭ y los dos Fa♯, y cómo leer los dibujos', alternativas.join('') + leyenda);
+  }
+
+  function trucos(grupo, columnas) {
+    const notas = D.NOTAS.filter((n) => grupo.some((f) => f.id === n.familia));
+    const items = [];
+    grupo.forEach((f) => {
+      const suyas = notas.filter((n) => n.familia === f.id);
+      for (let a = 0; a < suyas.length; a++) for (let b = a + 1; b < suyas.length; b++) {
+        if (D.iguales(suyas[a].digitaciones[0].lista, suyas[b].digitaciones[0].lista)) {
+          items.push(`<strong>${suyas[a].nombre} = ${suyas[b].nombre}</strong>: mismos dedos; la aguda, con el aire más rápido.`);
+        }
+      }
+    });
+    const sinPulgar = notas.filter((n) => !n.digitaciones[0].lista.includes('T') && !n.digitaciones[0].lista.includes('BbT'));
+    if (sinPulgar.length) items.push(`Sin pulgar: <strong>${sinPulgar.map((n) => n.nombre).join(', ')}</strong>.`);
+    items.push('Para subir de octava no se sopla más fuerte: el aire va más rápido y los labios más juntos.');
+    return `<aside class="trucos-lamina" style="grid-column: span ${columnas}">
+      <h4>Truquitos de esta lámina</h4><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></aside>`;
   }
 
   document.querySelectorAll('input[name="orden-laminas"]').forEach((r) => {
@@ -670,7 +690,7 @@
       <li>Con <strong>Que lo mida el micrófono</strong>, el reloj empieza solo al sonar y para solo al callar.</li>
       <li>Se guarda tu mejor marca en cada nota.</li></ul>`,
     laminas: `<p><strong>Para qué sirve:</strong> imprimir las 37 notas en hojas A4 apaisadas.</p>
-      <ul><li>Elige el <strong>orden</strong>: <strong>por octavas</strong> (cuatro hojas, una por octava) o <strong>por notas</strong> (cinco hojas: cada fila es una nota con sus octavas en columnas, para comparar Do4, Do5, Do6 y Do7 juntas). Se recuerda para la próxima vez.</li>
+      <ul><li>Elige el <strong>orden</strong>: <strong>por octavas</strong> (cuatro hojas, una por octava) o <strong>por notas</strong> (cinco hojas, como las de Gemini: cada columna es una nota con sus octavas de grave a agudo, para comparar Do4, Do5, Do6 y Do7 juntas, y truquitos en el hueco). Se recuerda para la próxima vez.</li>
       <li>Pulsa <strong>Imprimir las láminas</strong>. En el cuadro de impresión, elige orientación horizontal y sin márgenes si lo pregunta.</li>
       <li>La última lámina trae las alternativas de Si♭ y Fa♯ y cómo leer los dibujos (por octavas, también Do7).</li></ul>`
   };

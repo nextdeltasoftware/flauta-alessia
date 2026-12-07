@@ -1,6 +1,6 @@
 ---
 inicio: 2026-12-07 11:34
-fin: 2026-12-07 15:31
+fin: 2026-12-07 15:38
 usuario: tommy
 maquina: iMac-de-Familia-TP
 modelo: Opus 5.5 · Alto
@@ -23,6 +23,12 @@ Primer handoff del repo. Hereda de la sesión que construyó la web (commit `df7
   octavas, filas alineadas por notas, sin errores; el banco de datos, 374 comprobaciones en verde. **No
   comprobado**: la impresión en papel de la vista por notas (destino: lo prueba el Jefe de Proyecto al
   imprimir; si una tarjeta se sale, ficha).
+- **Actualización del cierre (15:38)**: la vista por notas se giró a la forma de Gemini (columnas por
+  nota, octavas de grave a agudo, tarjetas en horizontal), con truquitos calculados de la tabla en el
+  hueco; y la pantalla Láminas enlaza a las originales de Gemini. Motivo: la primera versión puso las
+  notas en filas sólo porque la rejilla ya era de 4 columnas, sin mirar el precedente que había en el
+  repo; el de Gemini ganaba (coincide con la pantalla Notas, con las láminas plastificadas y con altura =
+  agudo). Comprobado en el navegador: 37 tarjetas y 4 cuadros de trucos sin recortes, sin errores.
 - **Las láminas originales de Gemini** ya estaban en `fuentes/gemini/` y se publican con la web (HTML y
   PDF, comprobados con 200). No se añadieron a la pantalla: el Jefe de Proyecto prefirió probar antes las
   nuestras, y las de Gemini ya las tiene impresas. Discrepancias de Gemini, tal cual.
