@@ -237,5 +237,64 @@
     <path d="M124,74 C118,74 116,68 120,63 C123,59 128,58 133,60 C138,52 149,50 157,55 C163,59 166,65 163,70 C166,72 164,74 159,74 Z" fill="#FFFFFF"/>
   </svg>`;
 
-  raiz.FlautaDibujos = { flauta, pentagrama, JIRAFA, CABALLITO, ARCOIRIS, GEOMETRIA };
+
+  // Unicornio, león marino y panda rojo (07/12/2026): los animales preferidos de Alessia, con el mismo
+  // trazo que la jirafa y el caballito (relleno suave, borde del mismo tono, mejillas y ojos con brillo).
+  const UNICORNIO = `<svg class="mascota unicornio" viewBox="0 0 90 118" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="45" cy="100" rx="34" ry="13" fill="#FFFFFF" opacity="0.78"/>
+    <path d="M30,66 C28,82 26,98 25,113 L65,113 C64,98 62,82 60,66 Z" fill="#FFFFFF" stroke="#C9B6E4" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M42,10 L48,34 L36,34 Z" fill="#FBE3A1" stroke="#D9B05A" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M39,22 L46,20 M38,28 L47,26" stroke="#D9B05A" stroke-width="1.2"/>
+    <path d="M24,36 C14,44 14,62 22,72 C20,60 24,50 30,44 Z" fill="#F7B8D2" stroke="#D88BB0" stroke-width="1.5"/>
+    <path d="M28,32 C18,36 16,50 20,58 C22,48 28,42 34,38 Z" fill="#B8D8F7" stroke="#86B3DE" stroke-width="1.5"/>
+    <ellipse cx="45" cy="48" rx="20" ry="18" fill="#FFFFFF" stroke="#C9B6E4" stroke-width="2"/>
+    <ellipse cx="25" cy="34" rx="5" ry="9" transform="rotate(-25 25 34)" fill="#FFFFFF" stroke="#C9B6E4" stroke-width="1.8"/>
+    <ellipse cx="65" cy="34" rx="5" ry="9" transform="rotate(25 65 34)" fill="#FFFFFF" stroke="#C9B6E4" stroke-width="1.8"/>
+    <ellipse cx="45" cy="58" rx="12" ry="8" fill="#FCE8F1" stroke="#E7B9CF" stroke-width="1.4"/>
+    <circle cx="37" cy="46" r="3" fill="#2C303A"/><circle cx="38" cy="45" r="1.1" fill="#FFFFFF"/>
+    <circle cx="53" cy="46" r="3" fill="#2C303A"/><circle cx="54" cy="45" r="1.1" fill="#FFFFFF"/>
+    <ellipse cx="31" cy="53" rx="3.5" ry="2" fill="#F4A8C8" opacity="0.7"/>
+    <ellipse cx="59" cy="53" rx="3.5" ry="2" fill="#F4A8C8" opacity="0.7"/>
+    <path d="M41,60 Q45,63.5 49,60" fill="none" stroke="#B88AA6" stroke-width="1.7" stroke-linecap="round"/>
+  </svg>`;
+
+  const LEON_MARINO = `<svg class="mascota leon-marino" viewBox="0 0 90 118" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="70" cy="18" r="4" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.3" opacity="0.9"/>
+    <circle cx="77" cy="30" r="2.6" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.2" opacity="0.85"/>
+    <ellipse cx="45" cy="104" rx="36" ry="11" fill="#FFFFFF" opacity="0.78"/>
+    <path d="M28,60 C22,80 24,98 30,108 C40,114 56,114 64,106 C70,94 68,76 60,60 Z" fill="#C9D3DE" stroke="#8C9DB0" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="45" cy="88" rx="12" ry="16" fill="#E6ECF2"/>
+    <path d="M27,86 C16,92 12,100 16,104 C22,104 28,96 31,90 Z" fill="#B7C3D0" stroke="#8C9DB0" stroke-width="1.6"/>
+    <path d="M63,86 C74,92 78,100 74,104 C68,104 62,96 59,90 Z" fill="#B7C3D0" stroke="#8C9DB0" stroke-width="1.6"/>
+    <ellipse cx="45" cy="46" rx="21" ry="19" fill="#C9D3DE" stroke="#8C9DB0" stroke-width="2"/>
+    <ellipse cx="45" cy="56" rx="11" ry="7.5" fill="#E6ECF2" stroke="#A9B6C4" stroke-width="1.3"/>
+    <circle cx="36" cy="44" r="3" fill="#2C303A"/><circle cx="37" cy="43" r="1.1" fill="#FFFFFF"/>
+    <circle cx="54" cy="44" r="3" fill="#2C303A"/><circle cx="55" cy="43" r="1.1" fill="#FFFFFF"/>
+    <ellipse cx="29" cy="52" rx="3.5" ry="2" fill="#F4A8A8" opacity="0.65"/>
+    <ellipse cx="61" cy="52" rx="3.5" ry="2" fill="#F4A8A8" opacity="0.65"/>
+    <ellipse cx="45" cy="52.5" rx="3" ry="2.2" fill="#4A5566"/>
+    <path d="M38,56 L31,55 M38,58 L31,59 M52,56 L59,55 M52,58 L59,59" stroke="#8C9DB0" stroke-width="1" stroke-linecap="round"/>
+    <path d="M41,59 Q45,62 49,59" fill="none" stroke="#6F7E90" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+
+  const PANDA_ROJO = `<svg class="mascota panda-rojo" viewBox="0 0 90 118" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="45" cy="102" rx="34" ry="12" fill="#FFFFFF" opacity="0.78"/>
+    <path d="M64,90 C78,88 84,76 80,66 C76,72 70,74 66,74" fill="#E8875A" stroke="#B95E38" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M73,70 L77,77 M68,74 L71,82" stroke="#F6D2B8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30,64 C26,80 26,98 28,112 L62,112 C64,98 64,80 60,64 Z" fill="#E8875A" stroke="#B95E38" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M34,96 C34,104 34,108 36,112 L54,112 C56,108 56,104 56,96 Z" fill="#7A3E2A"/>
+    <path d="M22,32 L26,18 L36,28 Z" fill="#E8875A" stroke="#B95E38" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M68,32 L64,18 L54,28 Z" fill="#E8875A" stroke="#B95E38" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M25,28 L27,22 L31,27 Z M65,28 L63,22 L59,27 Z" fill="#FFF3E8"/>
+    <ellipse cx="45" cy="46" rx="22" ry="18" fill="#E8875A" stroke="#B95E38" stroke-width="2"/>
+    <path d="M30,40 C28,46 30,52 36,52 C40,50 40,44 36,40 Z M60,40 C62,46 60,52 54,52 C50,50 50,44 54,40 Z" fill="#7A3E2A" opacity="0.55"/>
+    <ellipse cx="45" cy="55" rx="12" ry="8" fill="#FFF3E8" stroke="#E5C3A8" stroke-width="1.3"/>
+    <path d="M33,36 Q36,33 39,35 M51,35 Q54,33 57,36" stroke="#FFF3E8" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="36" cy="45" r="3" fill="#2C303A"/><circle cx="37" cy="44" r="1.1" fill="#FFFFFF"/>
+    <circle cx="54" cy="45" r="3" fill="#2C303A"/><circle cx="55" cy="44" r="1.1" fill="#FFFFFF"/>
+    <ellipse cx="45" cy="52" rx="2.6" ry="1.9" fill="#4A2A1E"/>
+    <path d="M41,56 Q45,59.5 49,56" fill="none" stroke="#8C5A44" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+
+  raiz.FlautaDibujos = { flauta, pentagrama, JIRAFA, CABALLITO, UNICORNIO, LEON_MARINO, PANDA_ROJO, ARCOIRIS, GEOMETRIA };
 })(typeof window !== 'undefined' ? window : globalThis);

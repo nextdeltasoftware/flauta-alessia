@@ -85,7 +85,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .explicacion { color: var(--tinta-suave); margin: 4px 0 12px; }
 .orden-laminas { border: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .orden-laminas legend { font-weight: 700; margin-bottom: 4px; }
-.laminas-gemini { margin: 12px 0 0; }
+.laminas-gemini { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-weight: 600; color: var(--tinta-suave); }
+.laminas-gemini a.boton { text-decoration: none; display: inline-flex; align-items: center; }
 .lamina-rejilla.por-nota { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
 .lamina .por-nota .tarjeta-cuerpo { grid-template-columns: 26% 1fr; align-items: center; }
 .lamina .por-nota .tarjeta-pentagrama { width: 100%; }

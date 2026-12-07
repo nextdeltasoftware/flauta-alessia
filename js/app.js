@@ -131,10 +131,10 @@
   // Cabecera y pie: mascotas siempre fuera de la zona de las llaves.
   // ---------------------------------------------------------------------------
   $('#mascota-jirafa').innerHTML = F.JIRAFA;
-  $('#mascota-caballito').innerHTML = F.CABALLITO;
+  $('#mascota-caballito').innerHTML = F.UNICORNIO;
   $('#arcoiris').innerHTML = F.ARCOIRIS;
-  $('#pie-caballito').innerHTML = F.CABALLITO;
-  $('#pie-jirafa').innerHTML = F.JIRAFA;
+  $('#pie-caballito').innerHTML = F.PANDA_ROJO;
+  $('#pie-jirafa').innerHTML = F.LEON_MARINO;
 
   // ---------------------------------------------------------------------------
   // Pestañas. Salir de una pantalla apaga lo que tenga en marcha (bucle, micrófono).
@@ -569,10 +569,14 @@
   // ============================================================================
   // LÁMINAS (impresión): misma tarjeta, cuatro hojas A4 apaisadas.
   // ============================================================================
+  // El elenco de Alessia se reparte: cada lámina lleva su pareja en la cabecera, y los truquitos otro.
+  const ELENCO = [F.JIRAFA, F.CABALLITO, F.UNICORNIO, F.LEON_MARINO, F.PANDA_ROJO];
+  const mascota = (i) => ELENCO[((i % ELENCO.length) + ELENCO.length) % ELENCO.length];
+
   function hoja(numero, titulo, subtitulo, contenido, claseRejilla = '') {
     return `<div class="lamina-marco"><section class="lamina" aria-label="Lámina ${numero}">
       <header class="lamina-cabecera">
-        <div class="lamina-mascota">${F.JIRAFA}</div>
+        <div class="lamina-mascota">${mascota(numero * 2 - 2)}</div>
         <div class="lamina-titulos">
           <span class="lamina-numero">Lámina ${numero}</span>
           <h3>${titulo}</h3>
@@ -581,7 +585,7 @@
         <div class="lamina-leyenda-mini">
           <span class="punto-mano mi"></span> Mano izquierda <span class="punto-mano md"></span> Mano derecha
         </div>
-        <div class="lamina-mascota">${F.CABALLITO}</div>
+        <div class="lamina-mascota">${mascota(numero * 2 - 1)}</div>
       </header>
       <div class="lamina-rejilla ${claseRejilla}">${contenido}</div>
     </section></div>`;
@@ -624,14 +628,14 @@
       [4, 5, 6].forEach((o) => grupo.forEach((f) => { const n = nota(f, o); celdas += tarjeta(n, { modo: 'lamina', dig: n.digitaciones[0] }); }));
       const do7 = grupo.map((f) => nota(f, 7)).filter(Boolean);
       do7.forEach((n) => { celdas += tarjeta(n, { modo: 'lamina', dig: n.digitaciones[0] }); });
-      celdas += trucos(grupo, 3 - do7.length);
+      celdas += trucos(grupo, 3 - do7.length, mascota((i / 3) * 2 + 2));
       html += hoja(i / 3 + 1, grupo.map((f) => f.nombre + (f.enarmonico ? ' / ' + f.enarmonico : '')).join(' · '),
         'Cada columna, una nota · de arriba abajo, de grave a agudo', celdas, 'por-nota');
     }
     return html + hoja(D.FAMILIAS.length / 3 + 1, 'Alternativas', 'Los tres Si♭ y los dos Fa♯, y cómo leer los dibujos', alternativas.join('') + leyenda);
   }
 
-  function trucos(grupo, columnas) {
+  function trucos(grupo, columnas, animal) {
     const notas = D.NOTAS.filter((n) => grupo.some((f) => f.id === n.familia));
     const items = [];
     const gemelas = [];
@@ -648,7 +652,7 @@
     return `<aside class="trucos-lamina" style="grid-column: span ${columnas}">
       <div class="trucos-cabecera"><h4>Truquitos mágicos</h4><span class="trucos-chip">Memoria rápida</span></div>
       <div class="trucos-rejilla">${items.map(([ti, cu]) => `<div class="truco"><div class="truco-titulo">${ti}</div><div class="truco-cuerpo">${cu}</div></div>`).join('')}</div>
-      <div class="trucos-mascota" aria-hidden="true">${F.CABALLITO}</div>
+      <div class="trucos-mascota" aria-hidden="true">${animal}</div>
     </aside>`;
   }
 
