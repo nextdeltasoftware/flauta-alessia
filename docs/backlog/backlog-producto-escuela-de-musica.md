@@ -20,6 +20,9 @@ publicar; lo que haga falta de eso se recoge en el repo privado del producto.
 Una aplicación seria, hecha a medida para escuelas de música con enseñanza reglada, empezando por la de
 un colegio concertado de Palma. Hoy el director lo lleva todo con hojas de cálculo y correo personal, y
 hay poca comunicación con los profesores. **Llevable a otros colegios**: todo configurable por centro.
+**Alcance** (07/12/2026 21:27, Jefe de Proyecto): Compás rige sólo la escuela de música. Sustituir a
+Educamos (la plataforma del colegio) es mucho más complejo y no está en marcha; si llega, lo diseñado aquí
+se integra en la app que lo contenga.
 Proyecto altruista; si un colegio lo adopta, mejor. Objetivo orientativo: algo usable en abril de 2027,
 porque el director quiere el horario del curso siguiente antes de cerrar este (mayo), para que las
 familias planifiquen las extraescolares sin choques.
