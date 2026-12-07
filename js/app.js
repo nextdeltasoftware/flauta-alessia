@@ -145,7 +145,7 @@
   // Pestañas. Salir de una pantalla apaga lo que tenga en marcha (bucle, micrófono).
   // ---------------------------------------------------------------------------
   let vistaActual = 'notas';
-  const alSalir = { notas: () => pararBucle(), afinador: () => apagarAfinador(), largas: () => pararLarga(), laminas: () => {} };
+  const alSalir = { notas: () => { pararBucle(); pararSolo(); }, afinador: () => apagarAfinador(), largas: () => pararLarga(), laminas: () => {} };
 
   function mostrarVista(nombre) {
     if (nombre === vistaActual) return;
@@ -345,10 +345,12 @@
     $('#tempo-valor').textContent = estado.tempo;
     guardar();
     if (metronomo) Object.assign(metronomo.op, { tempo: estado.tempo, pulsosPorNota: estado.pulsos, conNota: estado.conNota, conClic: estado.conClic });
+    if (soloMetro) Object.assign(soloMetro.op, { tempo: estado.tempo, pulsosPorNota: estado.pulsos });
   }
   [tempo, pulsos, conNota, conClic].forEach((c) => c.addEventListener('input', ajustesBucle));
 
   function empezarBucle() {
+    pararSolo();
     const notas = estado.seleccion.map((id) => D.PORID[id]);
     if (notas.length < 2) return;
     metronomo = new S.Metronomo({
@@ -395,6 +397,37 @@
   $('#bucle-boton').addEventListener('click', () => {
     S.contexto();
     if (metronomo) pararBucle(); else empezarBucle();
+  });
+
+  // Solo el metrónomo: clics al tempo, sin recorrer notas (acento al empezar cada grupo de pulsos).
+  // Reutiliza el mismo Metronomo con una sola nota muda; bucle y metrónomo solo se excluyen.
+  let soloMetro = null;
+  function empezarSolo() {
+    pararBucle();
+    soloMetro = new S.Metronomo({
+      tempo: estado.tempo, pulsosPorNota: estado.pulsos, numNotas: 1, conNota: false, conClic: true,
+      frecuencias: [0], cuenta: 0,
+      alPulso(_, pulso) {
+        const puntos = Array.from({ length: soloMetro.op.pulsosPorNota }, (_, i) =>
+          `<span class="punto${i === pulso ? ' ahora' : ''}${i < pulso ? ' hecho' : ''}"></span>`).join('');
+        $('#bucle-estado').innerHTML = `<span class="pulsos-puntos" aria-hidden="true">${puntos}</span><span>Metrónomo a <strong>${soloMetro.op.tempo}</strong></span>`;
+      }
+    });
+    soloMetro.empezar();
+    pantallaEncendida('solo', true);
+    $('#solo-metronomo').textContent = '■ Parar el metrónomo';
+  }
+  function pararSolo() {
+    if (!soloMetro) return;
+    soloMetro.parar();
+    soloMetro = null;
+    pantallaEncendida('solo', false);
+    $('#solo-metronomo').textContent = '♩ Solo el metrónomo';
+    $('#bucle-estado').textContent = '';
+  }
+  $('#solo-metronomo').addEventListener('click', () => {
+    S.contexto();
+    if (soloMetro) pararSolo(); else empezarSolo();
   });
 
   // ============================================================================
@@ -720,6 +753,7 @@
       <li><strong>Tapar los dedos</strong>: la flauta se esconde para que pienses cómo se toca; tócala para comprobarlo.</li>
       <li>En Si♭ y Fa♯ puedes elegir la digitación.</li>
       <li><strong>Empezar el bucle</strong>: primero cuenta un compás para prepararte; luego el metrónomo pasa por las notas en orden. La pantalla no se apaga mientras suena. La tarjeta que toca se ilumina y marca las llaves que cambian: <span class="pulsar">↓ verde, pulsar</span> y <span class="soltar">↑ morado, soltar</span>.</li>
+      <li><strong>Solo el metrónomo</strong>: suenan los clics al tempo elegido, sin pasar por las notas. Úsalo para tocar a tu ritmo lo que quieras.</li>
       <li><strong>Flechas</strong>: elige qué cuentan. <strong>Hacia la siguiente</strong>: qué dedos mover para la nota que viene, para anticiparte. <strong>Desde la anterior</strong>: qué dedos acabas de mover para llegar a esta, para comprobarlo. Solo salen en la tarjeta que está sonando.</li>
       <li>⚠ quiere decir que las fuentes no coinciden: pregúntale a la profe.</li></ul>`,
     afinador: `<p><strong>Para qué sirve:</strong> saber si la nota está afinada.</p>
