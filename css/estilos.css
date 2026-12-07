@@ -350,3 +350,4 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 }
 .trucos-lamina.estrecho .truco-cuerpo { font-size: 9pt; }
 .trucos-lamina.estrecho .trucos-rejilla { margin-right: 18mm; gap: 1.8mm; }
+.flechas-explica { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #FFF6E6; border-left: 4px solid #E8A33D; color: var(--tinta-suave); line-height: 1.4; }

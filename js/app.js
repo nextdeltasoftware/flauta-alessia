@@ -19,10 +19,11 @@
   // existe se descarta en vez de romper la pantalla.
   // ---------------------------------------------------------------------------
   const estado = Object.assign(
-    { seleccion: ['B4', 'A4', 'G4'], alternativa: {}, tempo: 60, pulsos: 4, conClic: true, conNota: true, tapar: false, marcas: {}, notaLarga: null, ordenLaminas: 'octavas' },
+    { seleccion: ['B4', 'A4', 'G4'], alternativa: {}, tempo: 60, pulsos: 4, conClic: true, conNota: true, tapar: false, marcas: {}, notaLarga: null, ordenLaminas: 'octavas', flechas: 'siguiente' },
     leerGuardado()
   );
   if (estado.ordenLaminas !== 'notas') estado.ordenLaminas = 'octavas';
+  if (estado.flechas !== 'anterior') estado.flechas = 'siguiente';
   estado.seleccion = estado.seleccion.filter((id) => D.PORID[id]).slice(0, MAX_NOTAS);
 
   function leerGuardado() {
@@ -94,7 +95,7 @@
     const lista = pistas(nota, dig);
     const etiquetaFlauta = nota.nombreCompleto + ': ' + (dig.lista.length
       ? 'pulsa ' + dig.lista.map((k) => D.LLAVES[k].nombre).join(', ')
-      : 'ninguna llave pulsada') + (op.cambios ? '. Para la siguiente, ' + textoCambios(op.cambios) : '');
+      : 'ninguna llave pulsada') + (op.cambios ? (estado.flechas === 'anterior' ? '. Desde la anterior, ' : '. Para la siguiente, ') + textoCambios(op.cambios) : '');
 
     const botones = op.modo === 'pantalla' ? `
       <div class="tarjeta-botones">
@@ -120,11 +121,13 @@
     </article>`;
   }
 
+  // En modo «anterior» se cuenta lo ya hecho, en pasado.
   function textoCambios(c) {
+    const pasado = estado.flechas === 'anterior';
     const partes = [];
-    if (c.levanta.length) partes.push('levanta ' + c.levanta.map((k) => D.LLAVES[k].corto).join(', ') + ' ↑');
-    if (c.baja.length) partes.push('baja ' + c.baja.map((k) => D.LLAVES[k].corto).join(', ') + ' ↓');
-    return partes.length ? partes.join(' · ') : 'no cambia ningún dedo';
+    if (c.levanta.length) partes.push((pasado ? 'levantaste ' : 'levanta ') + c.levanta.map((k) => D.LLAVES[k].corto).join(', ') + ' ↑');
+    if (c.baja.length) partes.push((pasado ? 'bajaste ' : 'baja ') + c.baja.map((k) => D.LLAVES[k].corto).join(', ') + ' ↓');
+    return partes.length ? partes.join(' · ') : (pasado ? 'no moviste ningún dedo' : 'no cambia ningún dedo');
   }
 
   // ---------------------------------------------------------------------------
@@ -233,6 +236,22 @@
     guardar();
     pintarTarjetas();
   });
+  // Flechas: hacia la siguiente o desde la anterior. La explicación cambia con la opción.
+  const EXPLICA_FLECHAS = {
+    siguiente: '<strong>Para prepararte.</strong> Mientras suena una nota, las flechas te dicen qué dedos mover para la que viene: <strong>↓</strong> baja el dedo, <strong>↑</strong> levántalo. Así te anticipas y llegas a tiempo.',
+    anterior: '<strong>Para entender el paso.</strong> Las flechas enseñan qué dedos acabas de mover para llegar a esta nota desde la anterior: <strong>↓</strong> bajaste el dedo, <strong>↑</strong> lo levantaste. Así compruebas que lo hiciste bien.'
+  };
+  const flechas = $('#flechas');
+  const explicarFlechas = () => { $('#flechas-explica').innerHTML = EXPLICA_FLECHAS[estado.flechas]; };
+  flechas.value = estado.flechas;
+  explicarFlechas();
+  flechas.addEventListener('change', () => {
+    estado.flechas = flechas.value;
+    guardar();
+    explicarFlechas();
+    pintarTarjetas();
+  });
+
   const tapar = $('#tapar');
   tapar.checked = estado.tapar;
   tapar.addEventListener('change', () => {
@@ -265,9 +284,11 @@
     const notas = estado.seleccion.map((id) => D.PORID[id]);
     $('#tarjetas').innerHTML = notas.map((nota, i) => {
       let cambios = null;
+      // Las flechas miran a la nota siguiente (qué hacer ahora) o a la anterior (qué acabas de hacer).
       if (activa === i && notas.length > 1) {
-        const sig = notas[(i + 1) % notas.length];
-        cambios = cambiosEntre(digitacion(nota), digitacion(sig));
+        cambios = estado.flechas === 'anterior'
+          ? cambiosEntre(digitacion(notas[(i - 1 + notas.length) % notas.length]), digitacion(nota))
+          : cambiosEntre(digitacion(nota), digitacion(notas[(i + 1) % notas.length]));
       }
       const tapada = estado.tapar && !metronomo && !destapadas.has(nota.id);
       return tarjeta(nota, { activa: activa === i, cambios, indice: i, tapada });
@@ -347,10 +368,13 @@
           if (t) t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
         }
         const nota = notas[indice], sig = notas[(indice + 1) % notas.length];
+        const ant = notas[(indice - 1 + notas.length) % notas.length];
         const puntos = Array.from({ length: metronomo.op.pulsosPorNota }, (_, i) =>
           `<span class="punto${i === pulso ? ' ahora' : ''}${i < pulso ? ' hecho' : ''}"></span>`).join('');
         $('#bucle-estado').innerHTML = `<span class="pulsos-puntos" aria-hidden="true">${puntos}</span>
-          <span>Ahora <strong>${nota.nombre}</strong> → siguiente <strong>${sig.nombre}</strong>: ${textoCambios(cambiosEntre(digitacion(nota), digitacion(sig)))}</span>`;
+          ${estado.flechas === 'anterior'
+            ? `<span>De <strong>${ant.nombre}</strong> a <strong>${nota.nombre}</strong>: ${textoCambios(cambiosEntre(digitacion(ant), digitacion(nota)))}</span>`
+            : `<span>Ahora <strong>${nota.nombre}</strong> → siguiente <strong>${sig.nombre}</strong>: ${textoCambios(cambiosEntre(digitacion(nota), digitacion(sig)))}</span>`}`;
       }
     });
     metronomo.empezar();
@@ -695,7 +719,8 @@
       <li>🔊 <strong>Escuchar</strong> (o tocar el dibujo) hace sonar la nota. ✕ la quita.</li>
       <li><strong>Tapar los dedos</strong>: la flauta se esconde para que pienses cómo se toca; tócala para comprobarlo.</li>
       <li>En Si♭ y Fa♯ puedes elegir la digitación.</li>
-      <li><strong>Empezar el bucle</strong>: primero cuenta un compás para prepararte; luego el metrónomo pasa por las notas en orden. La pantalla no se apaga mientras suena. La tarjeta que toca se ilumina y marca en ámbar las llaves que cambian para la siguiente: ↓ bajar, ↑ levantar.</li>
+      <li><strong>Empezar el bucle</strong>: primero cuenta un compás para prepararte; luego el metrónomo pasa por las notas en orden. La pantalla no se apaga mientras suena. La tarjeta que toca se ilumina y marca en ámbar las llaves que cambian: ↓ bajar, ↑ levantar.</li>
+      <li><strong>Flechas</strong>: elige qué cuentan. <strong>Hacia la siguiente</strong>: qué dedos mover para la nota que viene, para anticiparte. <strong>Desde la anterior</strong>: qué dedos acabas de mover para llegar a esta, para comprobarlo. Solo salen en la tarjeta que está sonando.</li>
       <li>⚠ quiere decir que las fuentes no coinciden: pregúntale a la profe.</li></ul>`,
     afinador: `<p><strong>Para qué sirve:</strong> saber si la nota está afinada.</p>
       <ul><li>Pulsa <strong>Encender el micrófono</strong> y dale permiso.</li>

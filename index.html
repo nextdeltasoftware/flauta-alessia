@@ -74,7 +74,14 @@
         </label>
         <label class="control casilla"><input type="checkbox" id="con-clic" checked> Clic del metrónomo</label>
         <label class="control casilla"><input type="checkbox" id="con-nota" checked> Tocar la nota de ejemplo</label>
+        <label class="control">Flechas
+          <select id="flechas">
+            <option value="siguiente">Hacia la siguiente nota</option>
+            <option value="anterior">Desde la nota anterior</option>
+          </select>
+        </label>
       </div>
+      <p class="flechas-explica" id="flechas-explica"></p>
       <div class="bucle-estado" id="bucle-estado" aria-live="polite"></div>
     </div>
 
