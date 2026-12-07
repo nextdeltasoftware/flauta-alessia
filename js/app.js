@@ -238,8 +238,8 @@
   });
   // Flechas: hacia la siguiente o desde la anterior. La explicación cambia con la opción.
   const EXPLICA_FLECHAS = {
-    siguiente: '<strong>Para prepararte.</strong> Mientras suena una nota, las flechas te dicen qué dedos mover para la que viene: <strong>↓</strong> baja el dedo, <strong>↑</strong> levántalo. Así te anticipas y llegas a tiempo.',
-    anterior: '<strong>Para entender el paso.</strong> Las flechas enseñan qué dedos acabas de mover para llegar a esta nota desde la anterior: <strong>↓</strong> bajaste el dedo, <strong>↑</strong> lo levantaste. Así compruebas que lo hiciste bien.'
+    siguiente: '<strong>Para prepararte.</strong> Mientras suena una nota, las flechas te dicen qué dedos mover para la que viene: <strong class="pulsar">↓ verde</strong> baja el dedo, <strong class="soltar">↑ morado</strong> levántalo. Así te anticipas y llegas a tiempo.',
+    anterior: '<strong>Para entender el paso.</strong> Las flechas enseñan qué dedos acabas de mover para llegar a esta nota desde la anterior: <strong class="pulsar">↓ verde</strong> bajaste el dedo, <strong class="soltar">↑ morado</strong> lo levantaste. Así compruebas que lo hiciste bien.'
   };
   const flechas = $('#flechas');
   const explicarFlechas = () => { $('#flechas-explica').innerHTML = EXPLICA_FLECHAS[estado.flechas]; };
@@ -719,7 +719,7 @@
       <li>🔊 <strong>Escuchar</strong> (o tocar el dibujo) hace sonar la nota. ✕ la quita.</li>
       <li><strong>Tapar los dedos</strong>: la flauta se esconde para que pienses cómo se toca; tócala para comprobarlo.</li>
       <li>En Si♭ y Fa♯ puedes elegir la digitación.</li>
-      <li><strong>Empezar el bucle</strong>: primero cuenta un compás para prepararte; luego el metrónomo pasa por las notas en orden. La pantalla no se apaga mientras suena. La tarjeta que toca se ilumina y marca en ámbar las llaves que cambian: ↓ bajar, ↑ levantar.</li>
+      <li><strong>Empezar el bucle</strong>: primero cuenta un compás para prepararte; luego el metrónomo pasa por las notas en orden. La pantalla no se apaga mientras suena. La tarjeta que toca se ilumina y marca las llaves que cambian: <span class="pulsar">↓ verde, pulsar</span> y <span class="soltar">↑ morado, soltar</span>.</li>
       <li><strong>Flechas</strong>: elige qué cuentan. <strong>Hacia la siguiente</strong>: qué dedos mover para la nota que viene, para anticiparte. <strong>Desde la anterior</strong>: qué dedos acabas de mover para llegar a esta, para comprobarlo. Solo salen en la tarjeta que está sonando.</li>
       <li>⚠ quiere decir que las fuentes no coinciden: pregúntale a la profe.</li></ul>`,
     afinador: `<p><strong>Para qué sirve:</strong> saber si la nota está afinada.</p>

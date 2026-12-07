@@ -16,7 +16,9 @@
   const COLOR = {
     MI: { lleno: '#2F4F8F', borde: '#92ABD8', texto: '#6F89BA' },
     MD: { lleno: '#D65A3E', borde: '#E2A292', texto: '#C27A69' },
-    cambio: '#E8A33D'
+    // Pulsar y soltar con colores distintos (además de la flecha), para verlo de un vistazo al tocar.
+    baja: '#2E9E5B',
+    levanta: '#8E5BC9'
   };
 
   // ---------------------------------------------------------------------------
@@ -52,7 +54,7 @@
   /*
    * Dibujo de la flauta.
    *   pulsadas: lista de llaves bajadas.
-   *   opciones.cambios: { baja: [...], levanta: [...] } → anillo ámbar y flecha en esas llaves.
+   *   opciones.cambios: { baja: [...], levanta: [...] } → anillo y flecha en esas llaves: verde pulsar, morado soltar.
    *   opciones.etiqueta: texto alternativo (si no, se compone con las llaves pulsadas).
    */
   function flauta(pulsadas, opciones) {
@@ -81,14 +83,14 @@
 
     // Marcas de cambio hacia la nota siguiente: anillo + flecha (el color no va solo).
     let marcas = '';
-    const marcar = (id, flecha) => {
+    const marcar = (id, flecha, color) => {
       const b = cajaDe(GEOMETRIA[id]);
-      marcas += `<rect class="anillo-cambio" x="${(b.x - 2.6).toFixed(1)}" y="${(b.y - 2.6).toFixed(1)}" width="${(b.w + 5.2).toFixed(1)}" height="${(b.h + 5.2).toFixed(1)}" rx="6" fill="none" stroke="${COLOR.cambio}" stroke-width="2.2"/>`;
+      marcas += `<rect class="anillo-cambio" x="${(b.x - 2.6).toFixed(1)}" y="${(b.y - 2.6).toFixed(1)}" width="${(b.w + 5.2).toFixed(1)}" height="${(b.h + 5.2).toFixed(1)}" rx="6" fill="none" stroke="${color}" stroke-width="2.4"/>`;
       const fx = b.x + b.w + 1, fy = b.y - 1;
-      marcas += `<circle cx="${fx}" cy="${fy}" r="4.6" fill="${COLOR.cambio}"/><text x="${fx}" y="${fy + 2.6}" text-anchor="middle" font-size="7" font-weight="800" fill="#FFFFFF">${flecha}</text>`;
+      marcas += `<circle cx="${fx}" cy="${fy}" r="6" fill="${color}"/><text x="${fx}" y="${fy + 3.3}" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">${flecha}</text>`;
     };
-    cambios.baja.forEach((id) => marcar(id, '↓'));
-    cambios.levanta.forEach((id) => marcar(id, '↑'));
+    cambios.baja.forEach((id) => marcar(id, '↓', COLOR.baja));
+    cambios.levanta.forEach((id) => marcar(id, '↑', COLOR.levanta));
 
     const etiqueta = op.etiqueta || ('Llaves pulsadas: ' + (pulsadas.length
       ? pulsadas.map((k) => D.LLAVES[k].nombre).join(', ')
