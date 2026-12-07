@@ -16,7 +16,7 @@ Hereda del [02](handoff-chat-02.md). Sesión corta de producto, sin código.
 - **Nombre del producto: Compás**. Como marca, la «a» lleva las dos tildes a la vez: la abierta del catalán y la cerrada del castellano. El repo se llamará `compas`. Está anotado en la [ficha del producto](../backlog/backlog-producto-escuela-de-musica.md).
 - **Comprobado en el sector**: no hay ningún software de escuelas de música ni ninguna app escolar española con ese nombre (Capterra, GetApp, App Store). El registro de marcas (OEPM o EUIPO) no se ha mirado; se mira si el producto sale a otros centros.
 - **Alcance**: Compás rige sólo la escuela de música. Sustituir a Educamos es mucho más complejo y no está en marcha; si llega, lo diseñado se integra en la app que lo contenga.
-- **Previsión de asistencia para un día concreto** (caso: un puente escolar). Apuntada sin diseñar en la ficha de Compás y como ficha nueva en DojoCAM (`backlog-prevision-de-asistencia.md`). Quién puede pedirla y si el otro progenitor puede cambiar la respuesta quedan abiertos.
+- **Previsión de asistencia para un día concreto** (caso: un puente escolar). Apuntada sin diseñar en la ficha de Compás y como ficha nueva en DojoCAM (`backlog-prevision-de-asistencia.md`). ~~Quién puede pedirla y si el otro progenitor puede cambiar la respuesta quedan abiertos.~~ Estaban decididos y se anotaron como abiertos (07/12/2026 21:33, corregido por el Jefe de Proyecto): la pide quien tenga la capacidad, que se da desde los roles, y cambiar la respuesta del otro progenitor lo elige cada centro.
 
 ## Decisiones
 

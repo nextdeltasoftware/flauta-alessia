@@ -153,7 +153,7 @@ no diseño.
   escolar que no es festivo, para saber cuántos profesores tienen que venir.
 - Las familias contestan con un clic. **Basta con que conteste un progenitor**: el otro ve la respuesta
   ya dada.
-- Abierto: quién puede pedirla (quien se decida, con una capacidad del catálogo) y si el otro progenitor
-  puede cambiar la respuesta (Educamos no lo permite; quizá configurable por centro o por petición).
+- **Decidido** (07/12/2026 21:33, Jefe de Proyecto): la pide quien tenga la capacidad, que se da desde los roles; y
+  si el otro progenitor puede cambiar la respuesta lo elige cada centro en su configuración.
 - Es distinto del aviso de falta del módulo 6 (allí avisa la familia por su cuenta; aquí pregunta el
   centro), pero deberían compartir la forma de responder.
