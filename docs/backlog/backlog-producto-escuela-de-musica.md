@@ -136,4 +136,20 @@ familias planifiquen las extraescolares sin choques.
 ## Lo que hace falta para empezar
 
 - Las hojas de cálculo del director (al buzón de entrada del repo del producto).
-- El nombre del producto.
+- ~~El nombre del producto.~~ **Compás** (07/12/2026 21:22, Jefe de Proyecto). Como marca, la «a» lleva
+  las dos tildes a la vez, la abierta del catalán y la cerrada del castellano. Repo: `compas`. Falta
+  comprobar que no choque con una marca o un producto del sector antes de crear el repo.
+
+## Añadido después: previsión de asistencia para un día concreto
+
+Petición del 07/12/2026 21:22, común con DojoCAM (allí, `backlog-prevision-de-asistencia.md`). Captura,
+no diseño.
+
+- Quien tenga el permiso pide una previsión de asistencia para un día y unos grupos. Caso: un puente
+  escolar que no es festivo, para saber cuántos profesores tienen que venir.
+- Las familias contestan con un clic. **Basta con que conteste un progenitor**: el otro ve la respuesta
+  ya dada.
+- Abierto: quién puede pedirla (quien se decida, con una capacidad del catálogo) y si el otro progenitor
+  puede cambiar la respuesta (Educamos no lo permite; quizá configurable por centro o por petición).
+- Es distinto del aviso de falta del módulo 6 (allí avisa la familia por su cuenta; aquí pregunta el
+  centro), pero deberían compartir la forma de responder.
