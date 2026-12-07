@@ -1,0 +1,241 @@
+/*
+ * Dibujos vectoriales: pentagrama, flauta y mascotas.
+ *
+ * El pentagrama y la flauta son los de la lámina de Gemini (fuentes/gemini/), con su paleta:
+ * mano izquierda en azul, mano derecha en coral. Lo que cambia frente a Gemini:
+ *   - la flauta se dibuja desde una tabla de geometría (GEOMETRIA) en vez de a mano, para poder
+ *     marcar cualquier llave (las que cambian hacia la nota siguiente, en el modo bucle);
+ *   - el color nunca va solo: las llaves que cambian llevan además una flecha (↓ baja, ↑ levanta)
+ *     y el dibujo lleva un texto alternativo con las llaves en palabras.
+ * Las mascotas (jirafa, caballito de mar, arcoíris) son las de Gemini y se pintan siempre fuera
+ * del dibujo de la flauta.
+ */
+(function (raiz) {
+  'use strict';
+
+  const COLOR = {
+    MI: { lleno: '#2F4F8F', borde: '#92ABD8', texto: '#6F89BA' },
+    MD: { lleno: '#D65A3E', borde: '#E2A292', texto: '#C27A69' },
+    cambio: '#E8A33D'
+  };
+
+  // ---------------------------------------------------------------------------
+  // Geometría de la flauta (coordenadas de la lámina de Gemini, viewBox 0 0 246 84).
+  // caja: rectángulo que la envuelve (para el anillo de «cambia» y la flecha).
+  // ---------------------------------------------------------------------------
+  const GEOMETRIA = {
+    LGs: { forma: 'rect', x: 85, y: 7, w: 21, h: 11.5, rx: 4, txt: 'Sol♯', tx: 95.5, ty: 15.2, ts: 6.8 },
+    L1:  { forma: 'circ', cx: 26, cy: 39, r: 9.1, txt: '1', ts: 9.1 },
+    L2:  { forma: 'circ', cx: 59, cy: 39, r: 9.1, txt: '2', ts: 9.1 },
+    L3:  { forma: 'circ', cx: 83, cy: 33.5, r: 9.1, txt: '3', ts: 9.1 },
+    BbT: { forma: 'rect', x: 22, y: 59, w: 19, h: 13, rx: 4, txt: 'Si♭', tx: 31.5, ty: 68, ts: 6.9 },
+    T:   { forma: 'rect', x: 45, y: 58, w: 25, h: 15, rx: 6, txt: 'P', tx: 57.5, ty: 68.5, ts: 8.8 },
+    R1:  { forma: 'circ', cx: 141, cy: 39, r: 9.1, txt: '1', ts: 9.1 },
+    R2:  { forma: 'circ', cx: 164, cy: 39, r: 9.1, txt: '2', ts: 9.1 },
+    R3:  { forma: 'circ', cx: 187, cy: 39, r: 9.1, txt: '3', ts: 9.1 },
+    RBb: { forma: 'rect', x: 121, y: 59.5, w: 17, h: 12, rx: 3.5, txt: 'Si♭', tx: 129.5, ty: 67.8, ts: 6.3 },
+    Tr1: { forma: 'rect', x: 144, y: 59.5, w: 17, h: 12, rx: 3.5, txt: 'Tr1', tx: 152.5, ty: 67.8, ts: 6.3 },
+    Tr2: { forma: 'rect', x: 167, y: 59.5, w: 17, h: 12, rx: 3.5, txt: 'Tr2', tx: 175.5, ty: 67.8, ts: 6.3 },
+    Eb:  { forma: 'path', d: 'M201,29 L210,29 C213,29 215,35 214,43 C213,49.5 210,54 206,54 C201,54 199,49.5 199,42 C199,35 200,29 201,29 Z',
+           caja: { x: 199, y: 29, w: 16, h: 25 }, txt: 'Mi♭', tx: 206.5, ty: 44, ts: 6.5 },
+    Do:  { forma: 'rect', x: 218, y: 30, w: 22, h: 11, rx: 5, txt: 'Do', tx: 229, ty: 38, ts: 6.8 },
+    DoS: { forma: 'path', d: 'M218,44 L240,44 L240,51.5 C240,56 235,58.5 229,58.5 C223,58.5 218,56 218,51.5 Z',
+           caja: { x: 218, y: 44, w: 22, h: 14.5 }, txt: 'Do♯', tx: 229, ty: 53.8, ts: 6.3 }
+  };
+
+  function cajaDe(g) {
+    if (g.forma === 'circ') return { x: g.cx - g.r, y: g.cy - g.r, w: 2 * g.r, h: 2 * g.r };
+    if (g.forma === 'rect') return { x: g.x, y: g.y, w: g.w, h: g.h };
+    return g.caja;
+  }
+
+  /*
+   * Dibujo de la flauta.
+   *   pulsadas: lista de llaves bajadas.
+   *   opciones.cambios: { baja: [...], levanta: [...] } → anillo ámbar y flecha en esas llaves.
+   *   opciones.etiqueta: texto alternativo (si no, se compone con las llaves pulsadas).
+   */
+  function flauta(pulsadas, opciones) {
+    const op = opciones || {};
+    const cambios = op.cambios || { baja: [], levanta: [] };
+    const D = raiz.FlautaDatos;
+    let cuerpo = '';
+
+    for (const id of D.ORDEN_LLAVES) {
+      const g = GEOMETRIA[id];
+      const mano = D.LLAVES[id].mano;
+      const on = pulsadas.includes(id);
+      const c = COLOR[mano];
+      const relleno = on ? c.lleno : '#FFFFFF';
+      const borde = on ? c.lleno : c.borde;
+      const colorTxt = on ? '#FFFFFF' : c.texto;
+      const peso = on ? 800 : 700;
+      const comun = `fill="${relleno}" stroke="${borde}" stroke-width="1.5" class="llave" data-llave="${id}"`;
+      if (g.forma === 'circ') cuerpo += `<circle cx="${g.cx}" cy="${g.cy}" r="${g.r}" ${comun}/>`;
+      else if (g.forma === 'rect') cuerpo += `<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="${g.rx}" ${comun}/>`;
+      else cuerpo += `<path d="${g.d}" ${comun}/>`;
+      const tx = g.forma === 'circ' ? g.cx : g.tx;
+      const ty = g.forma === 'circ' ? g.cy + 3.4 : g.ty;
+      cuerpo += `<text x="${tx}" y="${ty}" text-anchor="middle" font-size="${g.ts}" font-weight="${peso}" fill="${colorTxt}">${g.txt}</text>`;
+    }
+
+    // Marcas de cambio hacia la nota siguiente: anillo + flecha (el color no va solo).
+    let marcas = '';
+    const marcar = (id, flecha) => {
+      const b = cajaDe(GEOMETRIA[id]);
+      marcas += `<rect class="anillo-cambio" x="${(b.x - 2.6).toFixed(1)}" y="${(b.y - 2.6).toFixed(1)}" width="${(b.w + 5.2).toFixed(1)}" height="${(b.h + 5.2).toFixed(1)}" rx="6" fill="none" stroke="${COLOR.cambio}" stroke-width="2.2"/>`;
+      const fx = b.x + b.w + 1, fy = b.y - 1;
+      marcas += `<circle cx="${fx}" cy="${fy}" r="4.6" fill="${COLOR.cambio}"/><text x="${fx}" y="${fy + 2.6}" text-anchor="middle" font-size="7" font-weight="800" fill="#FFFFFF">${flecha}</text>`;
+    };
+    cambios.baja.forEach((id) => marcar(id, '↓'));
+    cambios.levanta.forEach((id) => marcar(id, '↑'));
+
+    const etiqueta = op.etiqueta || ('Llaves pulsadas: ' + (pulsadas.length
+      ? pulsadas.map((k) => D.LLAVES[k].nombre).join(', ')
+      : 'ninguna'));
+
+    return `<svg class="flauta" viewBox="0 0 252 86" role="img" aria-label="${etiqueta}" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(3,1)">
+      <rect x="2" y="3" width="110" height="78" rx="9" fill="#EAF0FA" opacity="0.7"/>
+      <rect x="118" y="3" width="126" height="78" rx="9" fill="#FDEEE9" opacity="0.7"/>
+      <text x="18" y="13.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#2F4F8F">MI</text>
+      <text x="181" y="13.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#D65A3E">MD</text>
+      <line x1="115" y1="8" x2="115" y2="76" stroke="#C5BDD6" stroke-width="1.4" stroke-dasharray="3,2"/>
+      <circle cx="10" cy="39" r="2.7" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1" stroke-dasharray="1.6,1.2"/>
+      <circle cx="43" cy="39" r="2.7" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1" stroke-dasharray="1.6,1.2"/>
+      <circle cx="102" cy="33.5" r="2.7" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1" stroke-dasharray="1.6,1.2"/>
+      <circle cx="125" cy="39" r="2.7" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1" stroke-dasharray="1.6,1.2"/>
+      ${cuerpo}${marcas}
+      </g></svg>`;
+  }
+
+  /*
+   * Pentagrama en clave de sol (el de Gemini). notas: [{ paso, alt }], paso Do4 = -2 … Do7 = 19.
+   * Con dos notas (enarmónicos) las pinta lado a lado con un «=».
+   */
+  function pentagrama(notas, etiqueta) {
+    const W = 116, H = 86;
+    const maxPaso = Math.max(...notas.map((n) => n.paso));
+    let y0 = 23, gap = 7.4;
+    if (maxPaso >= 19) { y0 = 49.5; gap = 5.4; }
+    else if (maxPaso >= 17) { y0 = 48.5; gap = 5.6; }
+    else if (maxPaso >= 15) { y0 = 44.5; gap = 6.0; }
+    else if (maxPaso >= 12) { y0 = 37.5; gap = 6.6; }
+    else if (maxPaso >= 10) { y0 = 29; gap = 7.0; }
+    const half = gap / 2;
+
+    let lineas = '';
+    for (let i = 0; i < 5; i++) {
+      const y = (y0 + i * gap).toFixed(2);
+      lineas += `<line x1="4" y1="${y}" x2="${W - 4}" y2="${y}" stroke="#545B6E" stroke-width="1.05"/>`;
+    }
+    const s = gap / 8;
+    const clave = `
+      <g transform="translate(0, ${(y0 - 18 * s).toFixed(2)}) scale(${s.toFixed(4)})" fill="none" stroke="#2C303A" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23,59 C18,63 12,60 13,55 C14,51 19,51 20,55 C20.5,57 19,59 17.5,58" stroke-width="1.95" fill="#2C303A" fill-opacity="0.12"/>
+        <path d="M22.5,58.5 L20,11 C20,5.5 25.5,4.5 27.5,9 C29.5,14 23,21 16.5,27.5 C10,34 9,43.5 14.5,48.5 C20,53 29.5,50 30,43 C30.5,36.5 24.5,33.5 19.5,35.5 C15.5,37 15,42 18,44.5 C20.5,46.5 24,45 23.5,41.5" stroke-width="2.15"/>
+        <circle cx="20" cy="42" r="1.4" fill="#6B53A0" stroke="none"/>
+      </g>`;
+
+    const xs = notas.length === 1 ? [66] : [55, 94];
+    let cabezas = '';
+    if (notas.length === 2) {
+      cabezas += `<text x="72.5" y="${(y0 + 2 * gap + 3.2).toFixed(2)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#9AA2B5">=</text>`;
+    }
+    notas.forEach((n, i) => {
+      const cx = xs[i];
+      const cy = y0 + 4 * gap - n.paso * half;
+      if (n.paso <= -2) {
+        for (let st = -2; st >= n.paso; st -= 2) {
+          const ly = y0 + 4 * gap - st * half;
+          cabezas += `<line x1="${cx - 8.2}" y1="${ly.toFixed(2)}" x2="${cx + 8.2}" y2="${ly.toFixed(2)}" stroke="#424858" stroke-width="1.15"/>`;
+        }
+      }
+      if (n.paso >= 10) {
+        for (let st = 10; st <= n.paso; st += 2) {
+          const ly = y0 + 4 * gap - st * half;
+          cabezas += `<line x1="${cx - 8.2}" y1="${ly.toFixed(2)}" x2="${cx + 8.2}" y2="${ly.toFixed(2)}" stroke="#424858" stroke-width="1.15"/>`;
+        }
+      }
+      if (n.alt === '#') {
+        const ax = cx - 10.6;
+        cabezas += `<g stroke="#2F4F8F" stroke-linecap="round">
+          <line x1="${ax - 1.6}" y1="${(cy - 6).toFixed(2)}" x2="${ax - 1.6}" y2="${(cy + 6).toFixed(2)}" stroke-width="1.1"/>
+          <line x1="${ax + 1.7}" y1="${(cy - 6.6).toFixed(2)}" x2="${ax + 1.7}" y2="${(cy + 5.4).toFixed(2)}" stroke-width="1.1"/>
+          <line x1="${ax - 3.8}" y1="${(cy - 1.5).toFixed(2)}" x2="${ax + 3.9}" y2="${(cy - 3.2).toFixed(2)}" stroke-width="1.65"/>
+          <line x1="${ax - 3.8}" y1="${(cy + 2.7).toFixed(2)}" x2="${ax + 3.9}" y2="${(cy + 1).toFixed(2)}" stroke-width="1.65"/></g>`;
+      } else if (n.alt === 'b') {
+        const ax = cx - 9.6;
+        cabezas += `<g fill="none" stroke="#D65A3E" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="${ax - 1.9}" y1="${(cy - 9.8).toFixed(2)}" x2="${ax - 1.9}" y2="${(cy + 3).toFixed(2)}" stroke-width="1.25"/>
+          <path d="M${ax - 1.9},${(cy - 0.9).toFixed(2)} C${ax + 3},${(cy - 3.8).toFixed(2)} ${ax + 3.8},${(cy + 1).toFixed(2)} ${ax - 1.9},${(cy + 3.3).toFixed(2)}" stroke-width="1.45"/></g>`;
+      }
+      const rx = Math.max(3.8, gap * 0.67), ry = Math.max(2.65, gap * 0.47);
+      cabezas += `<ellipse cx="${cx}" cy="${cy.toFixed(2)}" rx="${rx.toFixed(2)}" ry="${ry.toFixed(2)}" transform="rotate(-18 ${cx} ${cy.toFixed(2)})" fill="#2C303A"/>`;
+      const plica = Math.min(20.5, Math.max(15.5, gap * 2.95));
+      if (n.paso < 4) {
+        const sx = cx + rx - 0.55;
+        cabezas += `<line x1="${sx.toFixed(2)}" y1="${(cy - 0.7).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${(cy - plica).toFixed(2)}" stroke="#2C303A" stroke-width="1.4" stroke-linecap="round"/>`;
+      } else {
+        const sx = cx - rx + 0.55;
+        cabezas += `<line x1="${sx.toFixed(2)}" y1="${(cy + 0.7).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${(cy + plica).toFixed(2)}" stroke="#2C303A" stroke-width="1.4" stroke-linecap="round"/>`;
+      }
+    });
+    return `<svg class="pentagrama" viewBox="0 0 ${W} ${H}" role="img" aria-label="${etiqueta || 'Pentagrama'}" xmlns="http://www.w3.org/2000/svg">${lineas}${clave}${cabezas}</svg>`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mascotas de la lámina de Gemini (decorativas: aria-hidden).
+  // ---------------------------------------------------------------------------
+  const JIRAFA = `<svg class="mascota jirafa" viewBox="0 0 90 118" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="44" cy="98" rx="34" ry="14" fill="#FFFFFF" opacity="0.78"/>
+    <path d="M35,58 C34,74 30,96 27,114 L63,114 C60,95 54,74 51,58 Z" fill="#F8D994" stroke="#C89B54" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="41" cy="78" rx="5.5" ry="4" fill="#E3A55B" opacity="0.85"/>
+    <ellipse cx="50" cy="92" rx="6" ry="4.5" fill="#E3A55B" opacity="0.85"/>
+    <ellipse cx="36" cy="101" rx="4.5" ry="3.5" fill="#E3A55B" opacity="0.85"/>
+    <path d="M52,62 C57,63 58,68 53,70 C58,72 59,77 54,79 C59,81 60,86 55,88" fill="none" stroke="#D18E47" stroke-width="3" stroke-linecap="round"/>
+    <line x1="34" y1="29" x2="29" y2="15" stroke="#C89B54" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="28.5" cy="13.5" r="4.5" fill="#D99850" stroke="#C89B54" stroke-width="1.5"/>
+    <line x1="50" y1="29" x2="55" y2="15" stroke="#C89B54" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="55.5" cy="13.5" r="4.5" fill="#D99850" stroke="#C89B54" stroke-width="1.5"/>
+    <ellipse cx="22" cy="36" rx="10" ry="5.5" transform="rotate(-20 22 36)" fill="#F8D994" stroke="#C89B54" stroke-width="1.8"/>
+    <ellipse cx="22.5" cy="36" rx="5.5" ry="2.6" transform="rotate(-20 22.5 36)" fill="#F5B8B0"/>
+    <ellipse cx="62" cy="36" rx="10" ry="5.5" transform="rotate(20 62 36)" fill="#F8D994" stroke="#C89B54" stroke-width="1.8"/>
+    <ellipse cx="61.5" cy="36" rx="5.5" ry="2.6" transform="rotate(20 61.5 36)" fill="#F5B8B0"/>
+    <ellipse cx="42" cy="43" rx="19" ry="17" fill="#F8D994" stroke="#C89B54" stroke-width="2"/>
+    <ellipse cx="42" cy="52" rx="14.5" ry="10.5" fill="#FFF3D9" stroke="#D9B375" stroke-width="1.5"/>
+    <circle cx="34.5" cy="40" r="3" fill="#2C303A"/><circle cx="35.5" cy="39" r="1.1" fill="#FFFFFF"/>
+    <circle cx="49.5" cy="40" r="3" fill="#2C303A"/><circle cx="50.5" cy="39" r="1.1" fill="#FFFFFF"/>
+    <ellipse cx="28" cy="47.5" rx="3.5" ry="2" fill="#F4A8A8" opacity="0.65"/>
+    <ellipse cx="56" cy="47.5" rx="3.5" ry="2" fill="#F4A8A8" opacity="0.65"/>
+    <circle cx="38" cy="49.5" r="1.3" fill="#B58146"/><circle cx="46" cy="49.5" r="1.3" fill="#B58146"/>
+    <path d="M37,54.5 Q42,58.5 47,54.5" fill="none" stroke="#B58146" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
+
+  const CABALLITO = `<svg class="mascota caballito" viewBox="0 0 82 118" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="18" cy="24" r="4.5" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.4" opacity="0.9"/>
+    <circle cx="12" cy="39" r="3" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.3" opacity="0.85"/>
+    <circle cx="24" cy="14" r="2.3" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.2" opacity="0.85"/>
+    <path d="M59,54 C71,48 75,58 72,66 C69,73 61,72 57,68 Z" fill="#D4C2F0" stroke="#9A80C9" stroke-width="1.6"/>
+    <path d="M46,16 C51,12 56,16 54,22 C60,21 63,27 58,32 C64,33 65,40 59,44" fill="none" stroke="#8AC6D6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22,36 C16,36 14,41 18,43 L29,44 C31,49 36,52 37,57 C30,65 30,78 40,86 C48,92 50,101 44,106 C38,110 31,106 32,100 C33,96 38,96 38,99 C38,101 36,102 35,101 C33,104 37,108 42,107 C51,105 56,94 52,83 C58,76 62,64 56,52 C54,47 52,43 54,37 C56,28 50,20 41,20 C33,20 28,26 28,33 L22,36 Z" fill="#A5DFD6" stroke="#539E94" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M35,58 C40,59 44,61 46,63" fill="none" stroke="#FFF4E3" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M33,66 C39,67 44,69 47,71" fill="none" stroke="#FFF4E3" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M35,74 C40,75 45,77 48,79" fill="none" stroke="#FFF4E3" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M40,82 C44,83 47,85 49,87" fill="none" stroke="#FFF4E3" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="38" cy="32" r="3.4" fill="#2C303A"/><circle cx="39" cy="30.8" r="1.2" fill="#FFFFFF"/>
+    <ellipse cx="42" cy="39" rx="3.5" ry="2.1" fill="#F5A8B0" opacity="0.7"/>
+  </svg>`;
+
+  const ARCOIRIS = `<svg class="arcoiris" viewBox="0 0 180 80" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <path d="M26,72 A58,58 0 0,1 142,72" fill="none" stroke="#F8BBD0" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M33,72 A51,51 0 0,1 135,72" fill="none" stroke="#FFE0B2" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M40,72 A44,44 0 0,1 128,72" fill="none" stroke="#C8E6C9" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M47,72 A37,37 0 0,1 121,72" fill="none" stroke="#BBDEFB" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M54,72 A30,30 0 0,1 114,72" fill="none" stroke="#E1BEE7" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M10,74 C4,74 1,68 4,62 C6,58 12,56 17,58 C21,50 32,48 39,53 C44,56 46,61 45,66 C50,67 51,74 45,74 Z" fill="#FFFFFF"/>
+    <path d="M124,74 C118,74 116,68 120,63 C123,59 128,58 133,60 C138,52 149,50 157,55 C163,59 166,65 163,70 C166,72 164,74 159,74 Z" fill="#FFFFFF"/>
+  </svg>`;
+
+  raiz.FlautaDibujos = { flauta, pentagrama, JIRAFA, CABALLITO, ARCOIRIS, GEOMETRIA };
+})(typeof window !== 'undefined' ? window : globalThis);

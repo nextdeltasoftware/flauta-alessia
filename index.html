@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flauta de Alessia</title>
+<meta name="description" content="Práctica de flauta travesera: digitaciones, metrónomo, afinador y notas largas.">
+<meta name="theme-color" content="#EFEBF5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flauta">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="cabecera-mascota izquierda" id="mascota-jirafa"></div>
+  <div class="cabecera-centro">
+    <div class="cabecera-arcoiris" id="arcoiris"></div>
+    <h1>La flauta de Alessia</h1>
+    <p class="subtitulo">Sistema Boehm · pie de Do · de Do4 a Do7</p>
+  </div>
+  <div class="cabecera-mascota derecha" id="mascota-caballito"></div>
+</header>
+
+<nav class="pestanas" aria-label="Secciones">
+  <button type="button" class="pestana" data-vista="notas" aria-current="page">🎵 Notas</button>
+  <button type="button" class="pestana" data-vista="afinador">🎯 Afinador</button>
+  <button type="button" class="pestana" data-vista="largas">🌬️ Notas largas</button>
+  <button type="button" class="pestana" data-vista="laminas">🖨️ Láminas</button>
+  <button type="button" class="boton-ayuda" id="abrir-ayuda" aria-label="Ayuda de esta pantalla">?</button>
+</nav>
+
+<main>
+  <!-- ============================ NOTAS ============================ -->
+  <section class="vista" id="vista-notas" aria-labelledby="titulo-notas">
+    <h2 id="titulo-notas" class="solo-lector">Notas</h2>
+
+    <div class="panel selector">
+      <div class="panel-cabecera">
+        <h3>Elige de 3 a 5 notas</h3>
+        <div class="selector-acciones">
+          <span class="contador" id="contador" aria-live="polite"></span>
+          <button type="button" class="boton suave" id="ordenar">Ordenar de grave a agudo</button>
+          <button type="button" class="boton suave" id="limpiar">Quitar todas</button>
+        </div>
+      </div>
+      <div class="familias" id="familias"></div>
+      <div class="selector-pie">
+        <span class="grupos-titulo">Para empezar:</span>
+        <button type="button" class="boton suave" data-grupo="B4 A4 G4">Si · La · Sol</button>
+        <button type="button" class="boton suave" data-grupo="C4 D4 E4 F4 G4">Do · Re · Mi · Fa · Sol</button>
+        <button type="button" class="boton suave" data-grupo="G4 G5">Sol y su octava</button>
+        <label class="control casilla tapar"><input type="checkbox" id="tapar"> Tapar los dedos (¿te la sabes?)</label>
+      </div>
+    </div>
+
+    <div class="panel bucle" id="panel-bucle">
+      <div class="bucle-controles">
+        <button type="button" class="boton principal" id="bucle-boton">▶ Empezar el bucle</button>
+        <label class="control">Tempo
+          <input type="range" id="tempo" min="40" max="120" step="2" value="60">
+          <output id="tempo-valor" for="tempo">60</output>
+        </label>
+        <label class="control">Pulsos por nota
+          <select id="pulsos">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+          </select>
+        </label>
+        <label class="control casilla"><input type="checkbox" id="con-clic" checked> Clic del metrónomo</label>
+        <label class="control casilla"><input type="checkbox" id="con-nota" checked> Tocar la nota de ejemplo</label>
+      </div>
+      <div class="bucle-estado" id="bucle-estado" aria-live="polite"></div>
+    </div>
+
+    <div class="tarjetas" id="tarjetas"></div>
+    <p class="aviso-vacio" id="aviso-vacio"></p>
+  </section>
+
+  <!-- ============================ AFINADOR ============================ -->
+  <section class="vista" id="vista-afinador" hidden aria-labelledby="titulo-afinador">
+    <div class="panel afinador">
+      <h2 id="titulo-afinador">Afinador</h2>
+      <p class="explicacion">Toca una nota cerca del micrófono. La aguja en el centro y verde quiere decir «afinada».</p>
+      <button type="button" class="boton principal" id="afinador-boton">🎤 Encender el micrófono</button>
+      <p class="mensaje-error" id="afinador-error" role="alert"></p>
+      <div class="afinador-lectura" id="afinador-lectura" aria-live="polite">
+        <div class="afinador-nota" id="afinador-nota">—</div>
+        <div class="afinador-hz" id="afinador-hz"></div>
+        <div class="medidor" aria-hidden="true">
+          <div class="medidor-escala"><span>−50</span><span>bajo</span><span>0</span><span>alto</span><span>+50</span></div>
+          <div class="medidor-pista"><div class="medidor-centro"></div><div class="medidor-aguja" id="medidor-aguja"></div></div>
+        </div>
+        <div class="afinador-consejo" id="afinador-consejo"></div>
+      </div>
+      <div class="afinador-tarjeta" id="afinador-tarjeta"></div>
+    </div>
+  </section>
+
+  <!-- ============================ NOTAS LARGAS ============================ -->
+  <section class="vista" id="vista-largas" hidden aria-labelledby="titulo-largas">
+    <div class="panel largas">
+      <h2 id="titulo-largas">Notas largas</h2>
+      <p class="explicacion">Respira hondo y aguanta la nota todo lo que puedas, con el sonido bonito y quieto.</p>
+      <div class="largas-controles">
+        <label class="control">Nota
+          <select id="largas-nota"></select>
+        </label>
+        <label class="control">Objetivo
+          <input type="range" id="largas-objetivo" min="4" max="30" step="1" value="8">
+          <output id="largas-objetivo-valor" for="largas-objetivo">8 s</output>
+        </label>
+        <label class="control casilla"><input type="checkbox" id="largas-micro"> Que lo mida el micrófono</label>
+      </div>
+      <div class="largas-cuerpo">
+        <div class="largas-tarjeta" id="largas-tarjeta"></div>
+        <div class="largas-reloj">
+          <svg class="anillo" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" class="anillo-fondo"/>
+            <circle cx="60" cy="60" r="52" class="anillo-progreso" id="largas-anillo"/>
+          </svg>
+          <div class="largas-numero" id="largas-numero" aria-live="polite">0,0 s</div>
+          <div class="largas-fase" id="largas-fase">Preparada</div>
+        </div>
+      </div>
+      <div class="largas-botones">
+        <button type="button" class="boton principal" id="largas-boton">▶ Empezar</button>
+        <button type="button" class="boton suave" id="largas-escuchar">🔊 Escuchar la nota</button>
+      </div>
+      <p class="mensaje-error" id="largas-error" role="alert"></p>
+      <p class="largas-marca" id="largas-marca"></p>
+    </div>
+  </section>
+
+  <!-- ============================ LÁMINAS ============================ -->
+  <section class="vista" id="vista-laminas" hidden aria-labelledby="titulo-laminas">
+    <div class="panel laminas-cabecera">
+      <h2 id="titulo-laminas">Láminas para imprimir</h2>
+      <p class="explicacion">Cuatro hojas A4 apaisadas con las 37 notas y las alternativas. Salen de la misma tabla que las tarjetas.</p>
+      <button type="button" class="boton principal" id="imprimir">🖨️ Imprimir las láminas</button>
+    </div>
+    <div class="laminas" id="laminas"></div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="pie-mascota" id="pie-caballito"></div>
+  <p>Digitaciones contrastadas entre la lámina de Gemini, la Woodwind Fingering Guide y MuseScore.
+     Las marcadas <span class="sello-confirmar">a confirmar</span> esperan el visto bueno de la profe.</p>
+  <div class="pie-mascota" id="pie-jirafa"></div>
+</footer>
+
+<dialog class="ayuda" id="ayuda" aria-labelledby="ayuda-titulo">
+  <h2 id="ayuda-titulo">Ayuda</h2>
+  <div id="ayuda-texto"></div>
+  <form method="dialog"><button class="boton principal">Entendido</button></form>
+</dialog>
+
+<script src="js/datos.js"></script>
+<script src="js/dibujos.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/oido.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

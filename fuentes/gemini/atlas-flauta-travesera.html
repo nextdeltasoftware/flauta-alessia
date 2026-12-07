@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas de Flauta Travesera de Alessia — Edición Completa (5 Láminas A4 Apaisadas)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap');
+
+  :root {
+    --bg-screen: #EFEBF5;
+    --paper: #FFFDF9;
+    --ink: #2C303A;
+    --ink-soft: #5A6070;
+
+    /* Tintas técnicas de alto contraste */
+    --lh-color: #2F4F8F;
+    --lh-light: #EAF0FA;
+    --lh-border: #A8BEE6;
+    --rh-color: #D65A3E;
+    --rh-light: #FDEEE9;
+    --rh-border: #F2B5A5;
+
+    /* Paleta pastel editorial */
+    --lav-bg: #F2ECFA;
+    --lav-border: #CDBCE6;
+    --lav-text: #564182;
+
+    --sky-bg: #E9F3FC;
+    --sky-border: #B3D4EE;
+    --sky-text: #2C5E8A;
+
+    --mint-bg: #E7F6F0;
+    --mint-border: #A8D8C6;
+    --mint-text: #246854;
+
+    --peach-bg: #FDF0E6;
+    --peach-border: #F2C4A8;
+    --peach-text: #9E522A;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+  }
+
+  body {
+    background: var(--bg-screen);
+    font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    padding-bottom: 24px;
+  }
+
+  /* ==================== BARRA SUPERIOR FIJA (SOLO PANTALLA) ==================== */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid #DDD6EA;
+    box-shadow: 0 3px 14px rgba(44, 48, 58, 0.07);
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .toolbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .toolbar-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--lh-color), var(--rh-color));
+    flex-shrink: 0;
+  }
+
+  .toolbar-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .nav-btn {
+    border: 1.4px solid #D7CEE8;
+    background: #FAF8FE;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5.5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .nav-btn:hover {
+    background: #EFE9FA;
+    color: var(--ink);
+    border-color: #B8A5DC;
+  }
+
+  .nav-btn.active {
+    background: var(--lh-color);
+    color: #FFFFFF;
+    border-color: var(--lh-color);
+    box-shadow: 0 2px 6px rgba(47, 79, 143, 0.25);
+  }
+
+  .btn-print {
+    background: linear-gradient(135deg, #2F4F8F, #4A6CB3);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 9px;
+    padding: 7.5px 14px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 12.2px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(47, 79, 143, 0.28);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .btn-print:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(47, 79, 143, 0.36);
+  }
+
+  /* ==================== CONTENEDOR DE LÁMINAS ==================== */
+  .sheets-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 12px 12px;
+  }
+
+  .sheet-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+
+  .sheet-wrapper.is-hidden {
+    display: none;
+  }
+
+  /* ==================== HOJA EXACTA A4 APAISADA (297mm × 210mm) ==================== */
+  .sheet {
+    width: 297mm;
+    height: 210mm;
+    flex-shrink: 0;
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+    padding: 5.8mm 7.8mm;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 32px rgba(44, 48, 58, 0.14);
+    border-radius: 4px;
+    transform-origin: top center;
+  }
+
+  .sheet-frame {
+    position: absolute;
+    inset: 3.4mm;
+    border: 1.7px solid #E3D9F0;
+    border-radius: 14px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .sheet-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5mm;
+  }
+
+  /* ==================== CABECERA COMÚN DE LÁMINA ==================== */
+  .header {
+    height: 19mm;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, var(--lav-bg) 0%, var(--sky-bg) 52%, var(--peach-bg) 100%);
+    border: 1.5px solid var(--lav-border);
+    border-radius: 12px;
+    padding: 1.8mm 4.8mm;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45mm;
+    z-index: 2;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 2.8mm;
+  }
+
+  .sheet-badge {
+    display: inline-block;
+    background: #FFFFFF;
+    color: var(--lh-color);
+    border: 1.4px solid var(--lh-border);
+    border-radius: 999px;
+    padding: 0.4mm 2.7mm;
+    font-size: 7.8pt;
+    font-weight: 800;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+  }
+
+  .header h1 {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 16pt;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.05;
+  }
+
+  .header-sub {
+    font-size: 8.3pt;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .header-pills {
+    display: flex;
+    gap: 2.2mm;
+    align-items: center;
+    z-index: 2;
+  }
+
+  .hand-pill {
+    display: flex;
+    align-items: center;
+    gap: 1.7mm;
+    padding: 1.05mm 3mm;
+    border-radius: 999px;
+    font-size: 8pt;
+    font-weight: 800;
+    background: #FFFFFF;
+  }
+
+  .hand-pill.lh { color: var(--lh-color); border: 1.5px solid var(--lh-color); }
+  .hand-pill.rh { color: var(--rh-color); border: 1.5px solid var(--rh-color); }
+
+  .dot-sample {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* ==================== ESTILOS ESPECÍFICOS LÁMINA 0 ==================== */
+  .flute-card {
+    height: 97mm;
+    flex-shrink: 0;
+    background: #FFFFFF;
+    border: 1.5px solid #E4E1EC;
+    border-radius: 14px;
+    padding: 1.8mm 2.8mm 1.8mm;
+    box-shadow: 0 2px 8px rgba(44, 48, 58, 0.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1mm;
+  }
+
+  .flute-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2mm;
+    flex-shrink: 0;
+  }
+
+  .section-tag {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 9.8pt;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+  }
+
+  .orientation-hint {
+    font-size: 7.9pt;
+    color: var(--ink-soft);
+    background: var(--mint-bg);
+    border: 1px solid var(--mint-border);
+    padding: 0.45mm 2.8mm;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .flute-svg-wrap {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flute-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .memory-rule-bar {
+    flex-shrink: 0;
+    background: linear-gradient(90deg, var(--lh-light) 0%, #FAF8FE 50%, var(--rh-light) 100%);
+    border: 1.2px solid #DFD9EC;
+    border-radius: 9px;
+    padding: 1.1mm 3.5mm;
+    text-align: center;
+    font-size: 7.9pt;
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /* Fila inferior 3 tarjetas (Lámina 0) */
+  .l0-bottom-grid {
+    display: grid;
+    grid-template-columns: 1.03fr 1.2fr 1.03fr;
+    gap: 3.4mm;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .info-card {
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 13px;
+    padding: 2.5mm 3.3mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .card-legend { background: var(--sky-bg); border: 1.5px solid var(--sky-border); }
+  .card-example { background: #FFFFFF; border: 1.7px solid var(--lav-border); box-shadow: 0 2px 10px rgba(154, 130, 198, 0.1); }
+  .card-index { background: var(--mint-bg); border: 1.5px solid var(--mint-border); }
+
+  .card-title {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 9.8pt;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 1.1mm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .card-title-chip {
+    font-family: 'Nunito', sans-serif;
+    font-size: 6.9pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    padding: 0.35mm 2mm;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--ink-soft);
+    border: 1px solid rgba(44, 48, 58, 0.14);
+  }
+
+  .symbol-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15mm;
+    z-index: 2;
+  }
+
+  .sym-row {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    background: rgba(255, 255, 255, 0.93);
+    border-radius: 8px;
+    padding: 0.95mm 2mm;
+    border: 1px solid rgba(179, 212, 238, 0.78);
+  }
+
+  .sym-icon {
+    width: 17px;
+    height: 15px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sym-text {
+    font-size: 7.4pt;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .special-keys-box {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 8px;
+    padding: 1.3mm 2.1mm;
+    border: 1px dashed var(--sky-border);
+    font-size: 7pt;
+    line-height: 1.25;
+    color: var(--ink-soft);
+    z-index: 2;
+    margin-left: 17.5mm;
+  }
+
+  .special-keys-box strong { color: var(--ink); }
+
+  .example-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5mm;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .example-steps {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.4mm;
+  }
+
+  .step-pill {
+    background: var(--lav-bg);
+    border-radius: 8px;
+    padding: 1.1mm 1.3mm;
+    font-size: 7pt;
+    line-height: 1.18;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .step-num {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    line-height: 13px;
+    border-radius: 50%;
+    background: #6B53A0;
+    color: #FFFFFF;
+    font-size: 6.8pt;
+    font-weight: 800;
+    margin-right: 0.8mm;
+  }
+
+  .index-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5mm;
+    z-index: 2;
+  }
+
+  .idx-item {
+    background: rgba(255, 255, 255, 0.93);
+    border: 1px solid rgba(168, 216, 198, 0.88);
+    border-radius: 9px;
+    padding: 1.3mm 2mm;
+  }
+
+  .idx-num {
+    font-size: 6.9pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #2E7A62;
+    letter-spacing: 0.3px;
+  }
+
+  .idx-notes {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 0.25mm;
+  }
+
+  .l0-tip-box {
+    background: #FFFFFF;
+    border-left: 3.5px solid #E59B72;
+    border-radius: 8px;
+    padding: 1.5mm 2.2mm;
+    font-size: 7pt;
+    line-height: 1.25;
+    color: var(--ink);
+    z-index: 2;
+    margin-right: 16.5mm;
+    box-shadow: 0 1px 4px rgba(44, 48, 58, 0.04);
+  }
+
+  .l0-tip-box strong { color: #B85A2B; }
+
+  /* ==================== ESTILOS LÁMINAS 1 A 4 ==================== */
+  .col-headers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3.4mm;
+    flex-shrink: 0;
+  }
+
+  .col-head {
+    border-radius: 10px;
+    padding: 1.2mm 3.5mm;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  /* Temas de columna reutilizables */
+  .theme-sky { background: var(--sky-bg); border: 1.4px solid var(--sky-border); color: var(--sky-text); }
+  .theme-lav { background: var(--lav-bg); border: 1.4px solid var(--lav-border); color: var(--lav-text); }
+  .theme-mint { background: var(--mint-bg); border: 1.4px solid var(--mint-border); color: var(--mint-text); }
+  .theme-peach { background: var(--peach-bg); border: 1.4px solid var(--peach-border); color: var(--peach-text); }
+
+  .col-head-title {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 11.8pt;
+    font-weight: 600;
+  }
+
+  .col-head-meta {
+    font-size: 7.6pt;
+    font-weight: 800;
+    opacity: 0.88;
+  }
+
+  /* Rejillas de fichas */
+  .notes-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5mm 3.4mm;
+    min-height: 0;
+  }
+
+  .notes-grid.rows-4 {
+    grid-template-rows: repeat(4, 1fr);
+  }
+
+  .notes-grid.rows-3 {
+    grid-template-rows: repeat(3, 1fr);
+  }
+
+  /* Tarjeta individual de nota */
+  .note-card {
+    background: #FFFFFF;
+    border-radius: 11px;
+    border: 1.5px solid #DED7EC;
+    padding: 1.6mm 2.5mm 1.5mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1.5px 5px rgba(44, 48, 58, 0.04);
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .note-card.card-sky { border-color: var(--sky-border); }
+  .note-card.card-lav { border-color: var(--lav-border); }
+  .note-card.card-mint { border-color: var(--mint-border); }
+  .note-card.card-peach { border-color: var(--peach-border); }
+
+  .note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.1px solid #EFEBF7;
+    padding-bottom: 0.75mm;
+    gap: 1.4mm;
+    flex-shrink: 0;
+  }
+
+  .note-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1.5mm;
+    min-width: 0;
+  }
+
+  .note-name {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 11.6pt;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .note-flag {
+    font-size: 6.5pt;
+    font-weight: 800;
+    padding: 0.3mm 1.7mm;
+    border-radius: 999px;
+    letter-spacing: 0.1px;
+    white-space: nowrap;
+  }
+
+  .flag-twin { background: #E6F6EF; color: #26735B; border: 1px solid #A4D9C5; }
+  .flag-alert { background: #FFF0D9; color: #A85814; border: 1px solid #F0C68C; }
+  .flag-alt { background: #F2ECFA; color: #5C468A; border: 1px solid #CDBCE6; }
+
+  .octave-pill {
+    font-size: 6.8pt;
+    font-weight: 800;
+    padding: 0.38mm 2mm;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .oct-1 { background: #EAF2FC; color: #2D558A; }
+  .oct-2 { background: #F1ECFA; color: #5B448C; }
+  .oct-3 { background: #FEF0E3; color: #A65224; }
+  .oct-4 { background: #FDEAF0; color: #A3385D; }
+
+  .note-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2mm;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .staff-box {
+    width: 32%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .staff-box svg {
+    width: 100%;
+    height: 100%;
+    max-height: 24.5mm;
+    display: block;
+  }
+
+  .diagram-box {
+    width: 68%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .diagram-box svg {
+    width: 100%;
+    height: 100%;
+    max-height: 24.5mm;
+    display: block;
+  }
+
+  .note-tip {
+    border-radius: 6px;
+    padding: 0.75mm 1.9mm;
+    font-size: 6.85pt;
+    line-height: 1.18;
+    color: var(--ink-soft);
+    font-weight: 600;
+    border-left: 2.5px solid var(--lav-border);
+    background: #FAF8FD;
+    flex-shrink: 0;
+  }
+
+  .note-card.card-sky .note-tip { background: #F4F9FE; border-left-color: var(--sky-border); }
+  .note-card.card-lav .note-tip { background: #FAF8FD; border-left-color: var(--lav-border); }
+  .note-card.card-mint .note-tip { background: #F4FBF8; border-left-color: var(--mint-border); }
+  .note-card.card-peach .note-tip { background: #FFF9F4; border-left-color: var(--peach-border); }
+
+  .note-tip strong {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  /* Panel ancho de truquitos (Lámina 1 · Fila 4 · Cols 2-3) */
+  .tips-panel-l1 {
+    grid-column: 2 / 4;
+    background: linear-gradient(100deg, var(--mint-bg) 0%, #F4FBF8 55%, #FFF7EE 100%);
+    border: 1.6px solid var(--mint-border);
+    border-radius: 12px;
+    padding: 2mm 3.4mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tips-head-row {
+    display: flex;
+    align-items: center;
+    gap: 2.2mm;
+    z-index: 2;
+  }
+
+  .tips-head-row h2 {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 10.6pt;
+    font-weight: 600;
+    color: var(--mint-text);
+  }
+
+  .tips-chip {
+    font-size: 6.7pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    background: #FFFFFF;
+    color: var(--ink-soft);
+    border: 1px solid rgba(44, 48, 58, 0.14);
+    padding: 0.32mm 2mm;
+    border-radius: 999px;
+  }
+
+  .tips-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.3mm;
+    z-index: 2;
+    margin-right: 28mm;
+  }
+
+  /* Banda inferior de truquitos (Láminas 2, 3 y 4) */
+  .tips-band {
+    height: 35mm;
+    flex-shrink: 0;
+    border-radius: 13px;
+    padding: 2mm 3.5mm 2.2mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tips-band.band-l2 {
+    background: linear-gradient(95deg, var(--sky-bg) 0%, #FAF8FE 50%, var(--peach-bg) 100%);
+    border: 1.6px solid var(--lav-border);
+  }
+
+  .tips-band.band-l3 {
+    background: linear-gradient(95deg, var(--mint-bg) 0%, #FAF8FE 50%, var(--peach-bg) 100%);
+    border: 1.6px solid var(--mint-border);
+  }
+
+  .tips-band.band-l4 {
+    background: linear-gradient(95deg, var(--peach-bg) 0%, #FFF9F2 50%, var(--lav-bg) 100%);
+    border: 1.6px solid var(--peach-border);
+  }
+
+  .tips-band-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.2mm;
+    z-index: 2;
+  }
+
+  .tips-band-head h2 {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 10.6pt;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .tips-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.2mm;
+    z-index: 2;
+    margin-left: 19mm;
+    margin-right: 18mm;
+  }
+
+  .mini-tip {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.2px solid rgba(180, 170, 205, 0.55);
+    border-radius: 9px;
+    padding: 1.4mm 2mm;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4mm;
+  }
+
+  .mini-tip-title {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    font-size: 8.1pt;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .mini-tip-body {
+    font-size: 6.95pt;
+    line-height: 1.22;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .mini-tip-body strong {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  /* Mascotas vectoriales pastel */
+  .mascot-giraffe {
+    position: absolute;
+    left: 1.8mm;
+    bottom: -1px;
+    width: 17.5mm;
+    height: 23.5mm;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .mascot-seahorse {
+    position: absolute;
+    right: 1.8mm;
+    bottom: 0.8mm;
+    width: 15.5mm;
+    height: 23mm;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .mascot-duo {
+    position: absolute;
+    right: 2mm;
+    bottom: 0.5mm;
+    width: 27mm;
+    height: 30mm;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* ==================== REGLAS CRÍTICAS DE IMPRESIÓN PDF (5 × A4 APAISADO) ==================== */
+  @media print {
+    html, body {
+      width: 297mm;
+      background: #FFFFFF !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+
+    .toolbar {
+      display: none !important;
+    }
+
+    .sheets-container {
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      gap: 0 !important;
+      width: 297mm !important;
+    }
+
+    .sheet-wrapper,
+    .sheet-wrapper.is-hidden {
+      display: block !important;
+      width: 297mm !important;
+      height: 210mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .sheet-wrapper:last-child {
+      break-after: auto !important;
+      page-break-after: auto !important;
+    }
+
+    .sheet {
+      transform: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      width: 297mm !important;
+      height: 210mm !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ==================== BARRA SUPERIOR FIJA ==================== -->
+  <nav class="toolbar" id="toolbar" aria-label="Navegación del Atlas">
+    <div class="toolbar-brand">
+      <span class="toolbar-dot"></span>
+      <span>Atlas de Flauta Travesera de Alessia · 5 Láminas · 37 notas</span>
+    </div>
+
+    <div class="toolbar-nav" id="toolbar-nav">
+      <button type="button" class="nav-btn active" data-view="all">Ver todas (5)</button>
+      <button type="button" class="nav-btn" data-view="0">Lám. 0 · Leyenda</button>
+      <button type="button" class="nav-btn" data-view="1">Lám. 1 · Do–Re</button>
+      <button type="button" class="nav-btn" data-view="2">Lám. 2 · Re♯–Fa</button>
+      <button type="button" class="nav-btn" data-view="3">Lám. 3 · Fa♯–Sol♯</button>
+      <button type="button" class="nav-btn" data-view="4">Lám. 4 · La–Si</button>
+    </div>
+
+    <button type="button" class="btn-print" id="btn-print">
+      Imprimir / Guardar PDF (5 páginas A4 apaisado)
+    </button>
+  </nav>
+
+  <!-- ==================== CONTENEDOR DE LAS 5 LÁMINAS A4 ==================== -->
+  <div class="sheets-container" id="sheets-container">
+    <!-- Las 5 láminas se montan programáticamente con precisión vectorial 100% -->
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ASSETS DECORATIVOS VECTORIALES REUTILIZABLES (ARCOÍRIS, JIRAFA, CABALLITO)
+      // =========================================================================
+      const RAINBOW_CLOUDS_SVG = `
+        <svg style="position:absolute; right:76mm; top:-1mm; width:45mm; height:21mm; opacity:0.68; pointer-events:none; z-index:1;" viewBox="0 0 180 80" aria-hidden="true">
+          <path d="M26,72 A58,58 0 0,1 142,72" fill="none" stroke="#F8BBD0" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M33,72 A51,51 0 0,1 135,72" fill="none" stroke="#FFE0B2" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M40,72 A44,44 0 0,1 128,72" fill="none" stroke="#C8E6C9" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M47,72 A37,37 0 0,1 121,72" fill="none" stroke="#BBDEFB" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M54,72 A30,30 0 0,1 114,72" fill="none" stroke="#E1BEE7" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M10,74 C4,74 1,68 4,62 C6,58 12,56 17,58 C21,50 32,48 39,53 C44,56 46,61 45,66 C50,67 51,74 45,74 Z" fill="#FFFFFF"/>
+          <path d="M124,74 C118,74 116,68 120,63 C123,59 128,58 133,60 C138,52 149,50 157,55 C163,59 166,65 163,70 C166,72 164,74 159,74 Z" fill="#FFFFFF"/>
+        </svg>`;
+
+      const GIRAFFE_SVG = `
+        <svg class="mascot-giraffe" viewBox="0 0 90 118" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="44" cy="98" rx="34" ry="14" fill="#FFFFFF" opacity="0.78"/>
+          <path d="M35,58 C34,74 30,96 27,114 L63,114 C60,95 54,74 51,58 Z" fill="#F8D994" stroke="#C89B54" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="41" cy="78" rx="5.5" ry="4" fill="#E3A55B" opacity="0.85"/>
+          <ellipse cx="50" cy="92" rx="6" ry="4.5" fill="#E3A55B" opacity="0.85"/>
+          <ellipse cx="36" cy="101" rx="4.5" ry="3.5" fill="#E3A55B" opacity="0.85"/>
+          <path d="M52,62 C57,63 58,68 53,70 C58,72 59,77 54,79 C59,81 60,86 55,88" fill="none" stroke="#D18E47" stroke-width="3" stroke-linecap="round"/>
+          <line x1="34" y1="29" x2="29" y2="15" stroke="#C89B54" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="28.5" cy="13.5" r="4.5" fill="#D99850" stroke="#C89B54" stroke-width="1.5"/>
+          <line x1="50" y1="29" x2="55" y2="15" stroke="#C89B54" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="55.5" cy="13.5" r="4.5" fill="#D99850" stroke="#C89B54" stroke-width="1.5"/>
+          <ellipse cx="22" cy="36" rx="10" ry="5.5" transform="rotate(-20 22 36)" fill="#F8D994" stroke="#C89B54" stroke-width="1.8"/>
+          <ellipse cx="22.5" cy="36" rx="5.5" ry="2.6" transform="rotate(-20 22.5 36)" fill="#F5B8B0"/>
+          <ellipse cx="62" cy="36" rx="10" ry="5.5" transform="rotate(20 62 36)" fill="#F8D994" stroke="#C89B54" stroke-width="1.8"/>
+          <ellipse cx="61.5" cy="36" rx="5.5" ry="2.6" transform="rotate(20 61.5 36)" fill="#F5B8B0"/>
+          <ellipse cx="42" cy="43" rx="19" ry="17" fill="#F8D994" stroke="#C89B54" stroke-width="2"/>
+          <ellipse cx="42" cy="52" rx="14.5" ry="10.5" fill="#FFF3D9" stroke="#D9B375" stroke-width="1.5"/>
+          <circle cx="34.5" cy="40" r="3" fill="#2C303A"/>
+          <circle cx="35.5" cy="39" r="1.1" fill="#FFFFFF"/>
+          <circle cx="49.5" cy="40" r="3" fill="#2C303A"/>
+          <circle cx="50.5" cy="39" r="1.1" fill="#FFFFFF"/>
+          <ellipse cx="28" cy="47.5" rx="3.5" ry="2" fill="#F4A8A8" opacity="0.65"/>
+          <ellipse cx="56" cy="47.5" rx="3.5" ry="2" fill="#F4A8A8" opacity="0.65"/>
+          <circle cx="38" cy="49.5" r="1.3" fill="#B58146"/>
+          <circle cx="46" cy="49.5" r="1.3" fill="#B58146"/>
+          <path d="M37,54.5 Q42,58.5 47,54.5" fill="none" stroke="#B58146" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`;
+
+      const SEAHORSE_SVG = `
+        <svg class="mascot-seahorse" viewBox="0 0 82 118" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="18" cy="24" r="4.5" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.4" opacity="0.9"/>
+          <circle cx="12" cy="39" r="3" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.3" opacity="0.85"/>
+          <circle cx="24" cy="14" r="2.3" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.2" opacity="0.85"/>
+          <path d="M59,54 C71,48 75,58 72,66 C69,73 61,72 57,68 Z" fill="#D4C2F0" stroke="#9A80C9" stroke-width="1.6"/>
+          <path d="M46,16 C51,12 56,16 54,22 C60,21 63,27 58,32 C64,33 65,40 59,44" fill="none" stroke="#8AC6D6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22,36 C16,36 14,41 18,43 L29,44 C31,49 36,52 37,57 C30,65 30,78 40,86 C48,92 50,101 44,106 C38,110 31,106 32,100 C33,96 38,96 38,99 C38,101 36,102 35,101 C33,104 37,108 42,107 C51,105 56,94 52,83 C58,76 62,64 56,52 C54,47 52,43 54,37 C56,28 50,20 41,20 C33,20 28,26 28,33 L22,36 Z" fill="#A5DFD6" stroke="#539E94" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M35,58 C40,59 44,61 46,63" fill="none" stroke="#FFF4E3" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M33,66 C39,67 44,69 47,71" fill="none" stroke="#FFF4E3" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M35,74 C40,75 45,77 48,79" fill="none" stroke="#FFF4E3" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M40,82 C44,83 47,85 49,87" fill="none" stroke="#FFF4E3" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="38" cy="32" r="3.4" fill="#2C303A"/>
+          <circle cx="39" cy="30.8" r="1.2" fill="#FFFFFF"/>
+          <ellipse cx="42" cy="39" rx="3.5" ry="2.1" fill="#F5A8B0" opacity="0.7"/>
+        </svg>`;
+
+      const DUO_CLOUD_SVG = `
+        <svg class="mascot-duo" viewBox="0 0 112 122" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M8,116 C3,116 1,108 6,102 C10,97 18,96 24,99 C30,90 44,88 54,94 C62,88 76,88 84,96 C92,94 103,97 106,105 C110,111 106,116 99,116 Z" fill="#FFFFFF" opacity="0.9"/>
+          <g transform="translate(2, 16) scale(0.66)">
+            <path d="M35,58 C34,74 30,96 27,114 L63,114 C60,95 54,74 51,58 Z" fill="#F8D994" stroke="#C89B54" stroke-width="2.3" stroke-linejoin="round"/>
+            <ellipse cx="41" cy="78" rx="5.5" ry="4" fill="#E3A55B" opacity="0.85"/>
+            <ellipse cx="50" cy="92" rx="6" ry="4.5" fill="#E3A55B" opacity="0.85"/>
+            <line x1="34" y1="29" x2="29" y2="15" stroke="#C89B54" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="28.5" cy="13.5" r="4.8" fill="#D99850" stroke="#C89B54" stroke-width="1.6"/>
+            <line x1="50" y1="29" x2="55" y2="15" stroke="#C89B54" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="55.5" cy="13.5" r="4.8" fill="#D99850" stroke="#C89B54" stroke-width="1.6"/>
+            <ellipse cx="22" cy="36" rx="10" ry="5.5" transform="rotate(-20 22 36)" fill="#F8D994" stroke="#C89B54" stroke-width="2"/>
+            <ellipse cx="62" cy="36" rx="10" ry="5.5" transform="rotate(20 62 36)" fill="#F8D994" stroke="#C89B54" stroke-width="2"/>
+            <ellipse cx="42" cy="43" rx="19" ry="17" fill="#F8D994" stroke="#C89B54" stroke-width="2.2"/>
+            <ellipse cx="42" cy="52" rx="14.5" ry="10.5" fill="#FFF3D9" stroke="#D9B375" stroke-width="1.6"/>
+            <circle cx="34.5" cy="40" r="3.1" fill="#2C303A"/>
+            <circle cx="35.5" cy="39" r="1.2" fill="#FFFFFF"/>
+            <circle cx="49.5" cy="40" r="3.1" fill="#2C303A"/>
+            <circle cx="50.5" cy="39" r="1.2" fill="#FFFFFF"/>
+            <ellipse cx="28" cy="47.5" rx="3.5" ry="2" fill="#F4A8A8" opacity="0.7"/>
+            <ellipse cx="56" cy="47.5" rx="3.5" ry="2" fill="#F4A8A8" opacity="0.7"/>
+            <path d="M37,54.5 Q42,58.5 47,54.5" fill="none" stroke="#B58146" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(56, 20) scale(0.64)">
+            <circle cx="16" cy="22" r="4.5" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.8"/>
+            <circle cx="10" cy="37" r="3" fill="#FFFFFF" stroke="#85C7D9" stroke-width="1.6"/>
+            <path d="M59,54 C71,48 75,58 72,66 C69,73 61,72 57,68 Z" fill="#D4C2F0" stroke="#9A80C9" stroke-width="2"/>
+            <path d="M46,16 C51,12 56,16 54,22 C60,21 63,27 58,32 C64,33 65,40 59,44" fill="none" stroke="#8AC6D6" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M22,36 C16,36 14,41 18,43 L29,44 C31,49 36,52 37,57 C30,65 30,78 40,86 C48,92 50,101 44,106 C38,110 31,106 32,100 C33,96 38,96 38,99 C38,101 36,102 35,101 C33,104 37,108 42,107 C51,105 56,94 52,83 C58,76 62,64 56,52 C54,47 52,43 54,37 C56,28 50,20 41,20 C33,20 28,26 28,33 L22,36 Z" fill="#A5DFD6" stroke="#539E94" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M35,58 C40,59 44,61 46,63 M33,66 C39,67 44,69 47,71 M35,74 C40,75 45,77 48,79" fill="none" stroke="#FFF4E3" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="38" cy="32" r="3.6" fill="#2C303A"/>
+            <circle cx="39" cy="30.8" r="1.3" fill="#FFFFFF"/>
+            <ellipse cx="42" cy="39" rx="3.5" ry="2.2" fill="#F5A8B0" opacity="0.75"/>
+          </g>
+          <path d="M55,22 L55,10 L65,8 L65,19" fill="none" stroke="#8C73B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="52.5" cy="22" r="3" fill="#8C73B8"/>
+          <circle cx="62.5" cy="19.5" r="3" fill="#8C73B8"/>
+        </svg>`;
+
+      // =========================================================================
+      // 2. GENERADOR VECTORIAL DEL PENTAGRAMA EN CLAVE DE SOL
+      // Escala diatónica exacta:
+      //   C4=-2, D4=-1, E4=0 (1ª línea), F4=1, G4=2 (2ª línea), A4=3, B4=4 (3ª línea),
+      //   C5=5, D5=6 (4ª línea), E5=7, F5=8 (5ª línea), G5=9, A5=10 (1ª adic.),
+      //   B5=11, C6=12 (2ª adic.), D6=13, E6=14 (3ª adic.), F6=15,
+      //   G6=16 (4ª adic.), A6=17, B6=18 (5ª adic.), C7=19 (sobre 5ª adic.).
+      // =========================================================================
+      function renderStaffSVG(notes) {
+        const W = 116;
+        const H = 86;
+
+        // Calcular altura óptima y separación del pentagrama para cero recortes
+        const maxStep = Math.max(...notes.map((n) => n.step));
+        let y0 = 23;
+        let gap = 7.4;
+
+        if (maxStep >= 19) {
+          // C7 (sobre 5ª línea adicional)
+          y0 = 49.5;
+          gap = 5.4;
+        } else if (maxStep >= 17) {
+          // A6, B6 (4ª-5ª línea adicional)
+          y0 = 48.5;
+          gap = 5.6;
+        } else if (maxStep >= 15) {
+          // F6, G6 (3ª-4ª línea adicional)
+          y0 = 44.5;
+          gap = 6.0;
+        } else if (maxStep >= 12) {
+          // C6, D6, E6 (2ª-3ª línea adicional)
+          y0 = 37.5;
+          gap = 6.6;
+        } else if (maxStep >= 10) {
+          // A5, B5 (1ª línea adicional)
+          y0 = 29;
+          gap = 7.0;
+        }
+
+        const half = gap / 2;
+
+        // 5 líneas del pentagrama: F5(y0), D5, B4, G4, E4(y0+4*gap)
+        let linesHtml = '';
+        for (let i = 0; i < 5; i++) {
+          const y = (y0 + i * gap).toFixed(2);
+          linesHtml += `<line x1="4" y1="${y}" x2="${W - 4}" y2="${y}" stroke="#545B6E" stroke-width="1.05"/>`;
+        }
+
+        // Clave de Sol anclada matemáticamente a la 2ª línea (G4 = y0 + 3*gap)
+        const s = gap / 8;
+        const clefHtml = `
+          <g transform="translate(0, ${(y0 - 18 * s).toFixed(2)}) scale(${s.toFixed(4)})" fill="none" stroke="#2C303A" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23,59 C18,63 12,60 13,55 C14,51 19,51 20,55 C20.5,57 19,59 17.5,58" stroke-width="1.95" fill="#2C303A" fill-opacity="0.12"/>
+            <path d="M22.5,58.5 L20,11 C20,5.5 25.5,4.5 27.5,9 C29.5,14 23,21 16.5,27.5 C10,34 9,43.5 14.5,48.5 C20,53 29.5,50 30,43 C30.5,36.5 24.5,33.5 19.5,35.5 C15.5,37 15,42 18,44.5 C20.5,46.5 24,45 23.5,41.5" stroke-width="2.15"/>
+            <circle cx="20" cy="42" r="1.4" fill="#6B53A0" stroke="none"/>
+          </g>`;
+
+        const xs = notes.length === 1 ? [66] : [55, 94];
+        let notesHtml = '';
+
+        // Signo "=" entre pares enarmónicos
+        if (notes.length === 2) {
+          const midY = (y0 + 2 * gap + 3.2).toFixed(2);
+          notesHtml += `<text x="72.5" y="${midY}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#9AA2B5">=</text>`;
+        }
+
+        notes.forEach((n, idx) => {
+          const cx = xs[idx];
+          const cy = y0 + 4 * gap - n.step * half;
+
+          // Líneas adicionales inferiores (C4 = -2)
+          if (n.step <= -2) {
+            for (let st = -2; st >= n.step; st -= 2) {
+              const ly = y0 + 4 * gap - st * half;
+              notesHtml += `<line x1="${cx - 8.2}" y1="${ly.toFixed(2)}" x2="${cx + 8.2}" y2="${ly.toFixed(2)}" stroke="#424858" stroke-width="1.15"/>`;
+            }
+          }
+
+          // Líneas adicionales superiores (A5=10, C6=12, E6=14, G6=16, B6=18)
+          if (n.step >= 10) {
+            for (let st = 10; st <= n.step; st += 2) {
+              const ly = y0 + 4 * gap - st * half;
+              notesHtml += `<line x1="${cx - 8.2}" y1="${ly.toFixed(2)}" x2="${cx + 8.2}" y2="${ly.toFixed(2)}" stroke="#424858" stroke-width="1.15"/>`;
+            }
+          }
+
+          // Alteración vectorial nítida (♯ en índigo / ♭ en coral)
+          if (n.acc === '#') {
+            const ax = cx - 10.6;
+            notesHtml += `
+              <g stroke="#2F4F8F" stroke-linecap="round">
+                <line x1="${ax - 1.6}" y1="${(cy - 6.0).toFixed(2)}" x2="${ax - 1.6}" y2="${(cy + 6.0).toFixed(2)}" stroke-width="1.1"/>
+                <line x1="${ax + 1.7}" y1="${(cy - 6.6).toFixed(2)}" x2="${ax + 1.7}" y2="${(cy + 5.4).toFixed(2)}" stroke-width="1.1"/>
+                <line x1="${ax - 3.8}" y1="${(cy - 1.5).toFixed(2)}" x2="${ax + 3.9}" y2="${(cy - 3.2).toFixed(2)}" stroke-width="1.65"/>
+                <line x1="${ax - 3.8}" y1="${(cy + 2.7).toFixed(2)}" x2="${ax + 3.9}" y2="${(cy + 1.0).toFixed(2)}" stroke-width="1.65"/>
+              </g>`;
+          } else if (n.acc === 'b') {
+            const ax = cx - 9.6;
+            notesHtml += `
+              <g fill="none" stroke="#D65A3E" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="${ax - 1.9}" y1="${(cy - 9.8).toFixed(2)}" x2="${ax - 1.9}" y2="${(cy + 3.0).toFixed(2)}" stroke-width="1.25"/>
+                <path d="M${ax - 1.9},${(cy - 0.9).toFixed(2)} C${ax + 3.0},${(cy - 3.8).toFixed(2)} ${ax + 3.8},${(cy + 1.0).toFixed(2)} ${ax - 1.9},${(cy + 3.3).toFixed(2)}" stroke-width="1.45"/>
+              </g>`;
+          }
+
+          // Cabeza de nota ovalada inclinada
+          const rx = Math.max(3.8, gap * 0.67);
+          const ry = Math.max(2.65, gap * 0.47);
+          notesHtml += `<ellipse cx="${cx}" cy="${cy.toFixed(2)}" rx="${rx.toFixed(2)}" ry="${ry.toFixed(2)}" transform="rotate(-18 ${cx} ${cy.toFixed(2)})" fill="#2C303A"/>`;
+
+          // Plica: hacia arriba por debajo de Si4 (step < 4), hacia abajo desde Si4 (step >= 4)
+          const stemLen = Math.min(20.5, Math.max(15.5, gap * 2.95));
+          if (n.step < 4) {
+            const sx = cx + rx - 0.55;
+            notesHtml += `<line x1="${sx.toFixed(2)}" y1="${(cy - 0.7).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${(cy - stemLen).toFixed(2)}" stroke="#2C303A" stroke-width="1.4" stroke-linecap="round"/>`;
+          } else {
+            const sx = cx - rx + 0.55;
+            notesHtml += `<line x1="${sx.toFixed(2)}" y1="${(cy + 0.7).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${(cy + stemLen).toFixed(2)}" stroke="#2C303A" stroke-width="1.4" stroke-linecap="round"/>`;
+          }
+        });
+
+        return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${linesHtml}${clefHtml}${notesHtml}</svg>`;
+      }
+
+      // =========================================================================
+      // 3. GENERADOR VECTORIAL DEL DIAGRAMA BOEHM COMPACTO ISOMÓRFICO
+      // Claves:
+      //   MI: T (Pulgar P), BbT (Briccialdi Si♭), L1, L2, L3, LGs (Sol♯)
+      //   MD: RBb (Palanca Si♭), R1, R2, R3, Tr1, Tr2
+      //   Pie de Do (flauta física confirmada):
+      //       Eb (gota vertical izq.), Do (rodillo superior), DoS (paleta curva inferior)
+      // =========================================================================
+      function renderBoehmSVG(pressedList, altMap = {}) {
+        const has = (k) => pressedList.includes(k);
+
+        const LH_FILL = '#2F4F8F';
+        const LH_STROKE_OFF = '#92ABD8';
+        const LH_TXT_OFF = '#6F89BA';
+
+        const RH_FILL = '#D65A3E';
+        const RH_STROKE_OFF = '#E2A292';
+        const RH_TXT_OFF = '#C27A69';
+
+        const kStyle = (key, hand) => {
+          const on = has(key);
+          const isAlt = Boolean(altMap[key]);
+          if (isAlt) {
+            const c = hand === 'LH' ? LH_FILL : RH_FILL;
+            return {
+              fill: '#FFFFFF',
+              stroke: c,
+              txt: c,
+              weight: '800',
+              dash: '2.6,1.8',
+              sw: '1.85'
+            };
+          }
+          if (hand === 'LH') {
+            return {
+              fill: on ? LH_FILL : '#FFFFFF',
+              stroke: on ? LH_FILL : LH_STROKE_OFF,
+              txt: on ? '#FFFFFF' : LH_TXT_OFF,
+              weight: on ? '800' : '700',
+              dash: '',
+              sw: '1.6'
+            };
+          }
+          return {
+            fill: on ? RH_FILL : '#FFFFFF',
+            stroke: on ? RH_FILL : RH_STROKE_OFF,
+            txt: on ? '#FFFFFF' : RH_TXT_OFF,
+            weight: on ? '800' : '700',
+            dash: '',
+            sw: '1.6'
+          };
+        };
+
+        const sL1  = kStyle('L1', 'LH');
+        const sL2  = kStyle('L2', 'LH');
+        const sL3  = kStyle('L3', 'LH');
+        const sLGs = kStyle('LGs', 'LH');
+        const sBbT = kStyle('BbT', 'LH');
+        const sT   = kStyle('T', 'LH');
+
+        const sR1  = kStyle('R1', 'RH');
+        const sR2  = kStyle('R2', 'RH');
+        const sR3  = kStyle('R3', 'RH');
+        const sRBb = kStyle('RBb', 'RH');
+        const sTr1 = kStyle('Tr1', 'RH');
+        const sTr2 = kStyle('Tr2', 'RH');
+        const sEb  = kStyle('Eb', 'RH');
+        const sDo  = kStyle('Do', 'RH');
+        const sDoS = kStyle('DoS', 'RH');
+
+        // Micro-insignias sobre alternativas ("alt" en MD 2, "B" en Briccialdi, "L" en Palanca Si♭)
+        const badgeR2 = altMap.R2
+          ? `<text x="164" y="25.8" text-anchor="middle" font-size="6.8" font-weight="800" fill="#D65A3E">${altMap.R2}</text>`
+          : '';
+        const badgeB = altMap.BbT
+          ? `<circle cx="31.5" cy="52.5" r="4.6" fill="#2F4F8F"/><text x="31.5" y="55" text-anchor="middle" font-size="6.5" font-weight="800" fill="#FFFFFF">${altMap.BbT}</text>`
+          : '';
+        const badgeL = altMap.RBb
+          ? `<circle cx="129.5" cy="52.5" r="4.6" fill="#D65A3E"/><text x="129.5" y="55" text-anchor="middle" font-size="6.5" font-weight="800" fill="#FFFFFF">${altMap.RBb}</text>`
+          : '';
+
+        return `
+        <svg viewBox="0 0 246 84" xmlns="http://www.w3.org/2000/svg">
+          <!-- Zonas tintadas MI / MD -->
+          <rect x="2" y="3" width="110" height="78" rx="9" fill="#EAF0FA" opacity="0.7"/>
+          <rect x="118" y="3" width="126" height="78" rx="9" fill="#FDEEE9" opacity="0.7"/>
+
+          <!-- Micro-etiquetas de mano -->
+          <text x="18" y="13.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#2F4F8F">MI</text>
+          <text x="181" y="13.5" text-anchor="middle" font-size="7.8" font-weight="800" fill="#D65A3E">MD</text>
+
+          <!-- Divisor vertical discontinuo -->
+          <line x1="115" y1="8" x2="115" y2="76" stroke="#C5BDD6" stroke-width="1.4" stroke-dasharray="3,2"/>
+
+          <!-- ==================== MANO IZQUIERDA (MI) ==================== -->
+          <!-- Llave Sol♯ (arriba sobre 3 · lado exterior) -->
+          <rect x="85" y="7" width="21" height="11.5" rx="4" fill="${sLGs.fill}" stroke="${sLGs.stroke}" stroke-width="1.35"/>
+          <text x="95.5" y="15.2" text-anchor="middle" font-size="6.8" font-weight="${sLGs.weight}" fill="${sLGs.txt}">Sol♯</text>
+
+          <!-- 1ª tapa mecánica (guía gris discontinua sin número) -->
+          <circle cx="10" cy="39" r="2.7" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1" stroke-dasharray="1.6,1.2"/>
+          <!-- MI 1 -->
+          <circle cx="26" cy="39" r="9.1" fill="${sL1.fill}" stroke="${sL1.stroke}" stroke-width="${sL1.sw}"/>
+          <text x="26" y="42.5" text-anchor="middle" font-size="9.1" font-weight="${sL1.weight}" fill="${sL1.txt}">1</text>
+          <!-- 3ª tapa mecánica -->
+          <circle cx="43" cy="39" r="2.7" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1" stroke-dasharray="1.6,1.2"/>
+          <!-- MI 2 -->
+          <circle cx="59" cy="39" r="9.1" fill="${sL2.fill}" stroke="${sL2.stroke}" stroke-width="${sL2.sw}"/>
+          <text x="59" y="42.5" text-anchor="middle" font-size="9.1" font-weight="${sL2.weight}" fill="${sL2.txt}">2</text>
+          <!-- MI 3 (Sol desalineado hacia arriba) -->
+          <circle cx="83" cy="33.5" r="9.1" fill="${sL3.fill}" stroke="${sL3.stroke}" stroke-width="${sL3.sw}"/>
+          <text x="83" y="37" text-anchor="middle" font-size="9.1" font-weight="${sL3.weight}" fill="${sL3.txt}">3</text>
+          <!-- 6ª tapa mecánica -->
+          <circle cx="102" cy="33.5" r="2.7" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1" stroke-dasharray="1.6,1.2"/>
+
+          <!-- Pulgar MI abajo: Briccialdi (Si♭) + Pulgar normal (P) -->
+          <rect x="22" y="59" width="19" height="13" rx="4" fill="${sBbT.fill}" stroke="${sBbT.stroke}" stroke-width="${sBbT.sw}" ${sBbT.dash ? `stroke-dasharray="${sBbT.dash}"` : ''}/>
+          <text x="31.5" y="68" text-anchor="middle" font-size="6.9" font-weight="${sBbT.weight}" fill="${sBbT.txt}">Si♭</text>
+          ${badgeB}
+
+          <rect x="45" y="58" width="25" height="15" rx="6" fill="${sT.fill}" stroke="${sT.stroke}" stroke-width="1.35"/>
+          <text x="57.5" y="68.5" text-anchor="middle" font-size="8.8" font-weight="${sT.weight}" fill="${sT.txt}">P</text>
+
+          <!-- ==================== MANO DERECHA (MD) ==================== -->
+          <!-- 7ª tapa mecánica (baja sola con Fa/Mi/Re) -->
+          <circle cx="125" cy="39" r="2.7" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1" stroke-dasharray="1.6,1.2"/>
+          <!-- MD 1 -->
+          <circle cx="141" cy="39" r="9.1" fill="${sR1.fill}" stroke="${sR1.stroke}" stroke-width="${sR1.sw}"/>
+          <text x="141" y="42.5" text-anchor="middle" font-size="9.1" font-weight="${sR1.weight}" fill="${sR1.txt}">1</text>
+          <!-- MD 2 (soporta borde discontinuo "alt") -->
+          ${badgeR2}
+          <circle cx="164" cy="39" r="9.1" fill="${sR2.fill}" stroke="${sR2.stroke}" stroke-width="${sR2.sw}" ${sR2.dash ? `stroke-dasharray="${sR2.dash}"` : ''}/>
+          <text x="164" y="42.5" text-anchor="middle" font-size="9.1" font-weight="${sR2.weight}" fill="${sR2.txt}">2</text>
+          <!-- MD 3 -->
+          <circle cx="187" cy="39" r="9.1" fill="${sR3.fill}" stroke="${sR3.stroke}" stroke-width="${sR3.sw}"/>
+          <text x="187" y="42.5" text-anchor="middle" font-size="9.1" font-weight="${sR3.weight}" fill="${sR3.txt}">3</text>
+
+          <!-- Palanca lateral Si♭ + Trinos Tr1 y Tr2 (abajo) -->
+          <rect x="121" y="59.5" width="17" height="12" rx="3.5" fill="${sRBb.fill}" stroke="${sRBb.stroke}" stroke-width="${sRBb.sw}" ${sRBb.dash ? `stroke-dasharray="${sRBb.dash}"` : ''}/>
+          <text x="129.5" y="67.8" text-anchor="middle" font-size="6.3" font-weight="${sRBb.weight}" fill="${sRBb.txt}">Si♭</text>
+          ${badgeL}
+
+          <rect x="144" y="59.5" width="17" height="12" rx="3.5" fill="${sTr1.fill}" stroke="${sTr1.stroke}" stroke-width="1.35"/>
+          <text x="152.5" y="67.8" text-anchor="middle" font-size="6.3" font-weight="${sTr1.weight}" fill="${sTr1.txt}">Tr1</text>
+
+          <rect x="167" y="59.5" width="17" height="12" rx="3.5" fill="${sTr2.fill}" stroke="${sTr2.stroke}" stroke-width="1.35"/>
+          <text x="175.5" y="67.8" text-anchor="middle" font-size="6.3" font-weight="${sTr2.weight}" fill="${sTr2.txt}">Tr2</text>
+
+          <!-- ==================== PIE DE DO (FLAUTA FÍSICA CONFIRMADA) ==================== -->
+          <!-- Izquierda: Gota vertical Mi♭ -->
+          <path d="M201,29 L210,29 C213,29 215,35 214,43 C213,49.5 210,54 206,54 C201,54 199,49.5 199,42 C199,35 200,29 201,29 Z" fill="${sEb.fill}" stroke="${sEb.stroke}" stroke-width="1.35"/>
+          <text x="206.5" y="44" text-anchor="middle" font-size="6.5" font-weight="${sEb.weight}" fill="${sEb.txt}">Mi♭</text>
+
+          <!-- Arriba derecha: Rodillo superior = Do -->
+          <rect x="218" y="30" width="22" height="11" rx="5" fill="${sDo.fill}" stroke="${sDo.stroke}" stroke-width="1.3"/>
+          <text x="229" y="38" text-anchor="middle" font-size="6.8" font-weight="${sDo.weight}" fill="${sDo.txt}">Do</text>
+
+          <!-- Abajo derecha: Paleta curva plana = Do♯ -->
+          <path d="M218,44 L240,44 L240,51.5 C240,56 235,58.5 229,58.5 C223,58.5 218,56 218,51.5 Z" fill="${sDoS.fill}" stroke="${sDoS.stroke}" stroke-width="1.3"/>
+          <text x="229" y="53.8" text-anchor="middle" font-size="6.3" font-weight="${sDoS.weight}" fill="${sDoS.txt}">Do♯</text>
+        </svg>`;
+      }
+
+      // =========================================================================
+      // 4. RENDERIZADOR DE UNA TARJETA INDIVIDUAL DE NOTA
+      // =========================================================================
+      function renderNoteCard(item) {
+        const flagHtml = item.flag
+          ? `<span class="note-flag ${item.flag.cls}">${item.flag.text}</span>`
+          : '';
+        return `
+          <article class="note-card card-${item.theme}">
+            <div class="note-head">
+              <div class="note-title-wrap">
+                <span class="note-name">${item.name}</span>
+                ${flagHtml}
+              </div>
+              <span class="octave-pill ${item.octClass}">${item.octaveLabel}</span>
+            </div>
+            <div class="note-body">
+              <div class="staff-box">${renderStaffSVG(item.staff)}</div>
+              <div class="diagram-box">${renderBoehmSVG(item.keys, item.alt || {})}</div>
+            </div>
+            <div class="note-tip">${item.tip}</div>
+          </article>`;
+      }
+
+      // =========================================================================
+      // 5. CONSTRUCTOR DE LA LÁMINA 0 — LEYENDA MAESTRA (CON PIE DE DO CORREGIDO)
+      // =========================================================================
+      function buildLamina0() {
+        const sol4SampleCard = `
+          <article class="note-card card-lav" style="width:100%; box-shadow:0 2px 6px rgba(44,48,58,0.05);">
+            <div class="note-head">
+              <div class="note-title-wrap">
+                <span class="note-name">Sol4</span>
+                <span style="font-size:8pt; color:var(--ink-soft); font-weight:700;">(2ª línea = Sol)</span>
+              </div>
+              <span class="octave-pill oct-1">1ª Octava · Grave</span>
+            </div>
+            <div class="note-body" style="padding:0.5mm 0;">
+              <div class="staff-box">${renderStaffSVG([{ step: 2, acc: null }])}</div>
+              <div class="diagram-box">${renderBoehmSVG(['T', 'L1', 'L2', 'L3', 'Eb'])}</div>
+            </div>
+          </article>`;
+
+        return `
+        <div class="sheet-wrapper" data-sheet="0">
+          <main class="sheet">
+            <div class="sheet-frame"></div>
+            <div class="sheet-content">
+              <!-- CABECERA -->
+              <header class="header">
+                ${RAINBOW_CLOUDS_SVG}
+                <div class="header-left">
+                  <div class="title-row">
+                    <span class="sheet-badge">Lámina 0 · Leyenda Maestra</span>
+                    <h1>Atlas de Flauta Travesera de Alessia</h1>
+                  </div>
+                  <div class="header-sub">Sistema Boehm (Pie de Do · Sol desalineado) · 37 notas (Do4–Do7) · Mapa real de tu flauta y guía de lectura</div>
+                </div>
+                <div class="header-pills">
+                  <div class="hand-pill lh"><span class="dot-sample" style="background:var(--lh-color);"></span>Mano Izquierda (MI)</div>
+                  <div class="hand-pill rh"><span class="dot-sample" style="background:var(--rh-color);"></span>Mano Derecha (MD)</div>
+                </div>
+              </header>
+
+              <!-- MAPA ANATÓMICO COMPLETO DE LA FLAUTA -->
+              <section class="flute-card">
+                <div class="flute-card-header">
+                  <div class="section-tag">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10" fill="#EDE7F6" stroke="#8C73B8" stroke-width="1.8"/>
+                      <path d="M10 16.5V8.5L16.5 7V15" stroke="#5C468A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                      <circle cx="8.5" cy="16.5" r="2" fill="#5C468A"/>
+                      <circle cx="15" cy="15" r="2" fill="#5C468A"/>
+                    </svg>
+                    Mapa completo de llaves (vista superior, tal como sostienes la flauta)
+                  </div>
+                  <div class="orientation-hint">← Embocadura (Cabeza) a tu izquierda &nbsp;|&nbsp; Pie de Do a tu derecha →</div>
+                </div>
+
+                <div class="flute-svg-wrap">
+                  <svg viewBox="0 0 1000 280" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="l0Tube" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#D7DDE8"/>
+                        <stop offset="28%" stop-color="#F9FBFE"/>
+                        <stop offset="56%" stop-color="#E4E9F2"/>
+                        <stop offset="86%" stop-color="#BDC6D6"/>
+                        <stop offset="100%" stop-color="#9CA7BC"/>
+                      </linearGradient>
+                      <linearGradient id="l0Ferrule" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ADB7C8"/>
+                        <stop offset="35%" stop-color="#F2F5FA"/>
+                        <stop offset="70%" stop-color="#C4CDDC"/>
+                        <stop offset="100%" stop-color="#8893A8"/>
+                      </linearGradient>
+                      <linearGradient id="l0Lh" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#4569B0"/>
+                        <stop offset="100%" stop-color="#27437A"/>
+                      </linearGradient>
+                      <linearGradient id="l0Rh" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#E67155"/>
+                        <stop offset="100%" stop-color="#C4492E"/>
+                      </linearGradient>
+                      <filter id="l0Shadow" x="-10%" y="-10%" width="120%" height="130%">
+                        <feDropShadow dx="0" dy="1.5" stdDeviation="1.3" flood-color="#2C303A" flood-opacity="0.15"/>
+                      </filter>
+                    </defs>
+
+                    <!-- Zonas de fondo MI y MD -->
+                    <rect x="218" y="4" width="318" height="272" rx="14" fill="#EAF0FA" opacity="0.5"/>
+                    <rect x="548" y="4" width="438" height="272" rx="14" fill="#FDEEE9" opacity="0.5"/>
+
+                    <!-- Insignias de zona -->
+                    <rect x="290" y="9" width="174" height="20" rx="10" fill="#2F4F8F"/>
+                    <text x="377" y="23" text-anchor="middle" font-size="10.8" font-weight="800" fill="#FFFFFF" letter-spacing="0.4">MANO IZQUIERDA (MI)</text>
+
+                    <rect x="680" y="9" width="178" height="20" rx="10" fill="#D65A3E"/>
+                    <text x="769" y="23" text-anchor="middle" font-size="10.8" font-weight="800" fill="#FFFFFF" letter-spacing="0.4">MANO DERECHA (MD)</text>
+
+                    <!-- Orientación real -->
+                    <text x="18" y="122" font-size="9.4" font-weight="800" fill="#6F788C">Lado exterior ↑</text>
+                    <text x="18" y="192" font-size="9.4" font-weight="800" fill="#6F788C">Lado hacia ti ↓</text>
+
+                    <!-- LLAMADAS SUPERIORES -->
+                    <text x="110" y="64" text-anchor="middle" font-size="11.2" font-weight="800" fill="#2C303A">Embocadura</text>
+                    <text x="110" y="77" text-anchor="middle" font-size="9.2" font-weight="600" fill="#646B7D">(Cabeza · bisel)</text>
+                    <line x1="110" y1="83" x2="110" y2="136" stroke="#8C95A8" stroke-width="1.3" stroke-dasharray="3,2"/>
+                    <circle cx="110" cy="136" r="2.2" fill="#8C95A8"/>
+
+                    <text x="286" y="56" text-anchor="middle" font-size="11.2" font-weight="800" fill="#2F4F8F">1 · Índice</text>
+                    <text x="286" y="69" text-anchor="middle" font-size="9.1" font-weight="600" fill="#546B96">(2ª cazoleta)</text>
+                    <line x1="286" y1="74" x2="286" y2="137" stroke="#2F4F8F" stroke-width="1.4"/>
+
+                    <text x="370" y="56" text-anchor="middle" font-size="11.2" font-weight="800" fill="#2F4F8F">2 · Corazón</text>
+                    <line x1="370" y1="63" x2="370" y2="137" stroke="#2F4F8F" stroke-width="1.4"/>
+
+                    <text x="422" y="83" text-anchor="middle" font-size="10.8" font-weight="800" fill="#2F4F8F">3 · Anular</text>
+                    <text x="422" y="95" text-anchor="middle" font-size="8.8" font-weight="600" fill="#546B96">(Sol desalineado)</text>
+                    <line x1="422" y1="100" x2="422" y2="125" stroke="#2F4F8F" stroke-width="1.4"/>
+
+                    <text x="492" y="56" text-anchor="middle" font-size="10.4" font-weight="800" fill="#2F4F8F">Meñique izq. · Sol♯</text>
+                    <polyline points="492,62 492,84 462,84 462,107" fill="none" stroke="#2F4F8F" stroke-width="1.4"/>
+
+                    <text x="634" y="72" text-anchor="middle" font-size="11.2" font-weight="800" fill="#D65A3E">1 · Índice (Fa)</text>
+                    <line x1="634" y1="79" x2="634" y2="137" stroke="#D65A3E" stroke-width="1.4"/>
+
+                    <text x="694" y="52" text-anchor="middle" font-size="11.2" font-weight="800" fill="#D65A3E">2 · Corazón (Mi)</text>
+                    <line x1="694" y1="59" x2="694" y2="137" stroke="#D65A3E" stroke-width="1.4"/>
+
+                    <text x="754" y="72" text-anchor="middle" font-size="11.2" font-weight="800" fill="#D65A3E">3 · Anular (Re)</text>
+                    <line x1="754" y1="79" x2="754" y2="137" stroke="#D65A3E" stroke-width="1.4"/>
+
+                    <!-- TUBO METÁLICO DE LA FLAUTA -->
+                    <g filter="url(#l0Shadow)">
+                      <rect x="20" y="142" width="12" height="24" rx="4" fill="url(#l0Ferrule)" stroke="#7F8A9E" stroke-width="1.2"/>
+                      <rect x="30" y="140" width="6" height="28" rx="1.5" fill="url(#l0Ferrule)" stroke="#7F8A9E" stroke-width="1"/>
+                      <rect x="36" y="141" width="174" height="26" rx="2" fill="url(#l0Tube)" stroke="#8893A8" stroke-width="1.3"/>
+                      <ellipse cx="110" cy="154" rx="22" ry="10.6" fill="#F2F5FA" stroke="#808BA0" stroke-width="1.5"/>
+                      <ellipse cx="110" cy="154" rx="9" ry="5.5" fill="#3B4252" stroke="#6E788C" stroke-width="1.1"/>
+                      <rect x="207" y="138.5" width="11" height="31" rx="2" fill="url(#l0Ferrule)" stroke="#7A869B" stroke-width="1.3"/>
+                      <rect x="218" y="141" width="566" height="26" fill="url(#l0Tube)" stroke="#8893A8" stroke-width="1.3"/>
+                      <line x1="234" y1="170" x2="778" y2="170" stroke="#8B95A8" stroke-width="2.6" stroke-linecap="round"/>
+                      <rect x="782" y="138.5" width="11" height="31" rx="2" fill="url(#l0Ferrule)" stroke="#7A869B" stroke-width="1.3"/>
+                      <rect x="793" y="141" width="182" height="26" rx="2" fill="url(#l0Tube)" stroke="#8893A8" stroke-width="1.3"/>
+                      <line x1="812" y1="138" x2="948" y2="138" stroke="#8B95A8" stroke-width="2.3" stroke-linecap="round"/>
+                      <line x1="896" y1="138" x2="896" y2="144" stroke="#8B95A8" stroke-width="2"/>
+                      <line x1="944" y1="138" x2="944" y2="144" stroke="#8B95A8" stroke-width="2"/>
+                      <rect x="972" y="139" width="7" height="30" rx="2" fill="url(#l0Ferrule)" stroke="#7A869B" stroke-width="1.2"/>
+                    </g>
+
+                    <!-- Divisor MI | MD -->
+                    <line x1="542" y1="28" x2="542" y2="270" stroke="#BDB7CE" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+                    <!-- LAS 10 CAZOLETAS DEL CUERPO (SIN NÚMEROS EN TAPAS MECÁNICAS) -->
+                    <circle cx="244" cy="154" r="9.8" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1.6" stroke-dasharray="3,2"/>
+                    <circle cx="286" cy="154" r="12.8" fill="url(#l0Lh)" stroke="#FFFFFF" stroke-width="2"/>
+                    <text x="286" y="158.5" text-anchor="middle" font-size="12.2" font-weight="800" fill="#FFFFFF">1</text>
+
+                    <circle cx="328" cy="154" r="11" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1.6" stroke-dasharray="3,2"/>
+                    <circle cx="370" cy="154" r="12.8" fill="url(#l0Lh)" stroke="#FFFFFF" stroke-width="2"/>
+                    <text x="370" y="158.5" text-anchor="middle" font-size="12.2" font-weight="800" fill="#FFFFFF">2</text>
+
+                    <!-- Palanca Sol♯ (hacia arriba / lado exterior) -->
+                    <path d="M436,132 L454,110 C459,104 469,106 471,113 C472,119 466,125 458,130 L442,139 Z" fill="url(#l0Lh)" stroke="#FFFFFF" stroke-width="1.8"/>
+                    <text x="458" y="121" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">Sol♯</text>
+
+                    <!-- 5ª MI 3 (Sol desalineado hacia arriba) y 6ª tapa mecánica -->
+                    <circle cx="422" cy="142" r="12.8" fill="url(#l0Lh)" stroke="#FFFFFF" stroke-width="2"/>
+                    <text x="422" y="146.5" text-anchor="middle" font-size="12.2" font-weight="800" fill="#FFFFFF">3</text>
+                    <circle cx="488" cy="142" r="11" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1.6" stroke-dasharray="3,2"/>
+
+                    <!-- 7ª tapa mecánica MD + 8ª, 9ª, 10ª MD 1, 2, 3 -->
+                    <circle cx="576" cy="154" r="11" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1.6" stroke-dasharray="3,2"/>
+                    <circle cx="634" cy="154" r="12.8" fill="url(#l0Rh)" stroke="#FFFFFF" stroke-width="2"/>
+                    <text x="634" y="158.5" text-anchor="middle" font-size="12.2" font-weight="800" fill="#FFFFFF">1</text>
+
+                    <circle cx="694" cy="154" r="12.8" fill="url(#l0Rh)" stroke="#FFFFFF" stroke-width="2"/>
+                    <text x="694" y="158.5" text-anchor="middle" font-size="12.2" font-weight="800" fill="#FFFFFF">2</text>
+
+                    <circle cx="754" cy="154" r="12.8" fill="url(#l0Rh)" stroke="#FFFFFF" stroke-width="2"/>
+                    <text x="754" y="158.5" text-anchor="middle" font-size="12.2" font-weight="800" fill="#FFFFFF">3</text>
+
+                    <!-- LLAVES INFERIORES (LADO HACIA TI) -->
+                    <rect x="256" y="176" width="120" height="36" rx="9" fill="#FFFFFF" fill-opacity="0.93" stroke="#7A96CC" stroke-width="1.2" stroke-dasharray="3,2"/>
+                    <text x="316" y="187" text-anchor="middle" font-size="7.8" font-weight="800" fill="#546B96">Debajo del tubo (Pulgar MI)</text>
+                    <rect x="276" y="191.5" width="26" height="16" rx="5" fill="url(#l0Lh)" stroke="#FFFFFF" stroke-width="1.4"/>
+                    <text x="289" y="202.5" text-anchor="middle" font-size="8.8" font-weight="800" fill="#FFFFFF">Si♭</text>
+                    <rect x="309" y="190.5" width="38" height="18" rx="8" fill="url(#l0Lh)" stroke="#FFFFFF" stroke-width="1.4"/>
+                    <text x="328" y="203" text-anchor="middle" font-size="10.4" font-weight="800" fill="#FFFFFF">P</text>
+
+                    <!-- Palanca Si♭, Tr1 y Tr2 -->
+                    <rect x="590" y="175" width="24" height="14" rx="5" fill="url(#l0Rh)" stroke="#FFFFFF" stroke-width="1.5"/>
+                    <text x="602" y="185" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF">Si♭</text>
+
+                    <rect x="653" y="175" width="22" height="14" rx="4.5" fill="url(#l0Rh)" stroke="#FFFFFF" stroke-width="1.5"/>
+                    <text x="664" y="185" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF">Tr1</text>
+
+                    <rect x="713" y="175" width="22" height="14" rx="4.5" fill="url(#l0Rh)" stroke="#FFFFFF" stroke-width="1.5"/>
+                    <text x="724" y="185" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF">Tr2</text>
+
+                    <!-- PIE DE DO EXACTO: Gota Mi♭ izq. · Rodillo SUPERIOR Do · Paleta INFERIOR Do♯ -->
+                    <path d="M804,174 L816,174 C821,174 824,182 823,192 C822,201 816,207 810,207 C803,207 799,201 800,191 C800,183 802,174 804,174 Z" fill="url(#l0Rh)" stroke="#FFFFFF" stroke-width="1.6"/>
+                    <text x="811" y="194" text-anchor="middle" font-size="8.6" font-weight="800" fill="#FFFFFF">Mi♭</text>
+
+                    <rect x="829" y="175" width="38" height="13.5" rx="6" fill="url(#l0Rh)" stroke="#FFFFFF" stroke-width="1.5"/>
+                    <text x="848" y="184.8" text-anchor="middle" font-size="8.6" font-weight="800" fill="#FFFFFF">Do</text>
+
+                    <path d="M829,191 L867,191 L867,201 C867,208 858,211 848,211 C837,211 829,207 829,200 Z" fill="url(#l0Rh)" stroke="#FFFFFF" stroke-width="1.5"/>
+                    <text x="848" y="204.5" text-anchor="middle" font-size="8.6" font-weight="800" fill="#FFFFFF">Do♯</text>
+
+                    <!-- 2 tapas mecánicas del Pie de Do (sin número) -->
+                    <circle cx="896" cy="154" r="11.5" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1.6" stroke-dasharray="3,2"/>
+                    <circle cx="944" cy="154" r="11.5" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1.6" stroke-dasharray="3,2"/>
+
+                    <!-- LLAMADAS INFERIORES -->
+                    <line x1="40" y1="224" x2="202" y2="224" stroke="#B6BECE" stroke-width="1.3"/>
+                    <line x1="40" y1="219" x2="40" y2="224" stroke="#B6BECE" stroke-width="1.3"/>
+                    <line x1="202" y1="219" x2="202" y2="224" stroke="#B6BECE" stroke-width="1.3"/>
+                    <text x="121" y="240" text-anchor="middle" font-size="10" font-weight="800" fill="#7B8498" letter-spacing="0.8">CABEZA</text>
+
+                    <polyline points="289,212 289,224 284,224 284,234" fill="none" stroke="#2F4F8F" stroke-width="1.4"/>
+                    <rect x="224" y="235" width="124" height="35" rx="8" fill="#FFFFFF" stroke="#A8BEE6" stroke-width="1.2"/>
+                    <text x="286" y="249.5" text-anchor="middle" font-size="10.2" font-weight="800" fill="#2F4F8F">Si♭ (Briccialdi)</text>
+                    <text x="286" y="262.5" text-anchor="middle" font-size="8.8" font-weight="600" fill="#546B96">Pulgar izq. · por debajo</text>
+
+                    <polyline points="328,212 328,224 422,224 422,234" fill="none" stroke="#2F4F8F" stroke-width="1.4"/>
+                    <rect x="358" y="235" width="132" height="35" rx="8" fill="#FFFFFF" stroke="#A8BEE6" stroke-width="1.2"/>
+                    <text x="424" y="249.5" text-anchor="middle" font-size="10.2" font-weight="800" fill="#2F4F8F">Pulgar normal (P)</text>
+                    <text x="424" y="262.5" text-anchor="middle" font-size="8.8" font-weight="600" fill="#546B96">Llave principal · debajo</text>
+
+                    <line x1="602" y1="189" x2="602" y2="234" stroke="#D65A3E" stroke-width="1.4"/>
+                    <rect x="554" y="235" width="96" height="35" rx="8" fill="#FFFFFF" stroke="#F2B5A5" stroke-width="1.2"/>
+                    <text x="602" y="249.5" text-anchor="middle" font-size="10" font-weight="800" fill="#D65A3E">Palanca Si♭</text>
+                    <text x="602" y="262.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#9E5646">Índice der.</text>
+
+                    <line x1="664" y1="189" x2="664" y2="218" stroke="#D65A3E" stroke-width="1.4"/>
+                    <line x1="724" y1="189" x2="724" y2="218" stroke="#D65A3E" stroke-width="1.4"/>
+                    <line x1="664" y1="218" x2="724" y2="218" stroke="#D65A3E" stroke-width="1.4"/>
+                    <line x1="712" y1="218" x2="712" y2="234" stroke="#D65A3E" stroke-width="1.4"/>
+                    <rect x="656" y="235" width="124" height="35" rx="8" fill="#FFFFFF" stroke="#F2B5A5" stroke-width="1.2"/>
+                    <text x="718" y="249.5" text-anchor="middle" font-size="9.8" font-weight="800" fill="#D65A3E">Tr1 / Tr2 · Trinos</text>
+                    <text x="718" y="262.5" text-anchor="middle" font-size="8.6" font-weight="600" fill="#9E5646">(notas agudas)</text>
+
+                    <line x1="811" y1="207" x2="811" y2="221" stroke="#D65A3E" stroke-width="1.4"/>
+                    <line x1="848" y1="211" x2="848" y2="221" stroke="#D65A3E" stroke-width="1.4"/>
+                    <line x1="811" y1="221" x2="848" y2="221" stroke="#D65A3E" stroke-width="1.4"/>
+                    <line x1="834" y1="221" x2="834" y2="234" stroke="#D65A3E" stroke-width="1.4"/>
+                    <rect x="786" y="235" width="194" height="35" rx="8" fill="#FFFFFF" stroke="#F2B5A5" stroke-width="1.2"/>
+                    <text x="883" y="249.5" text-anchor="middle" font-size="10" font-weight="800" fill="#D65A3E">PIE DE DO · Meñique der.</text>
+                    <text x="883" y="262.5" text-anchor="middle" font-size="8.2" font-weight="600" fill="#9E5646">Mi♭ (gota) · Do (rodillo sup.) · Do♯ (paleta inf.)</text>
+                  </svg>
+                </div>
+
+                <div class="memory-rule-bar">
+                  <strong>Regla visual de nivel 0:</strong> los círculos grises discontinuos son tapas mecánicas (bajan solas, <strong>¡NO llevan dedo!</strong>). Pulsa solo las llaves de color.
+                </div>
+              </section>
+
+              <!-- FILA INFERIOR: 3 TARJETAS ALINEADAS -->
+              <section class="l0-bottom-grid">
+                <!-- Tarjeta 1: Código de símbolos + Jirafita -->
+                <article class="info-card card-legend">
+                  <div>
+                    <div class="card-title">
+                      <span>1. Código de símbolos</span>
+                      <span class="card-title-chip">Lectura rápida</span>
+                    </div>
+                    <div class="symbol-list">
+                      <div class="sym-row">
+                        <div class="sym-icon"><svg width="16" height="15" viewBox="0 0 18 16"><circle cx="9" cy="8" r="6" fill="#2F4F8F" stroke="#2F4F8F" stroke-width="1.5"/></svg></div>
+                        <div class="sym-text"><strong>Azul índigo:</strong> pulsar con <strong>Mano Izquierda (MI)</strong>.</div>
+                      </div>
+                      <div class="sym-row">
+                        <div class="sym-icon"><svg width="16" height="15" viewBox="0 0 18 16"><circle cx="9" cy="8" r="6" fill="#D65A3E" stroke="#D65A3E" stroke-width="1.5"/></svg></div>
+                        <div class="sym-text"><strong>Coral vivo:</strong> pulsar con <strong>Mano Derecha (MD)</strong>.</div>
+                      </div>
+                      <div class="sym-row">
+                        <div class="sym-icon"><svg width="16" height="15" viewBox="0 0 18 16"><circle cx="9" cy="8" r="6" fill="#FFFFFF" stroke="#7A8396" stroke-width="1.7"/></svg></div>
+                        <div class="sym-text"><strong>Blanco / vacío:</strong> llave <strong>abierta</strong> (dedo levantado).</div>
+                      </div>
+                      <div class="sym-row">
+                        <div class="sym-icon"><svg width="16" height="15" viewBox="0 0 18 16"><circle cx="9" cy="8" r="6" fill="#ECEFF5" stroke="#9EA8BA" stroke-width="1.5" stroke-dasharray="2.5,1.8"/></svg></div>
+                        <div class="sym-text"><strong>Gris discontinuo:</strong> tapa mecánica (<strong>¡sin dedo!</strong>).</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="special-keys-box">
+                    <strong>P</strong> = pulgar · <strong>Si♭</strong> = Briccialdi · <strong>Sol♯</strong> = meñique izq. · <strong>Tr1/Tr2</strong> = trinos · <strong>Mi♭/Do/Do♯</strong> = pie · <strong>Borde discontinuo</strong> = alternativa (alt, B, L).
+                  </div>
+                  ${GIRAFFE_SVG}
+                </article>
+
+                <!-- Tarjeta 2: Cómo se lee cada ficha (Ejemplo real 1:1 Sol4) -->
+                <article class="info-card card-example">
+                  <div class="card-title">
+                    <span>2. Cómo se lee cada ficha</span>
+                    <span class="card-title-chip" style="background:var(--lav-bg); color:#5C468A; border-color:var(--lav-border);">Réplica 1:1</span>
+                  </div>
+                  <div class="example-wrapper">
+                    ${sol4SampleCard}
+                    <div class="example-steps">
+                      <div class="step-pill"><span class="step-num">1</span>Mira nota y <strong>octava</strong></div>
+                      <div class="step-pill"><span class="step-num">2</span>Ubícala en el <strong>pentagrama</strong></div>
+                      <div class="step-pill"><span class="step-num">3</span>Pulsa las <strong>llaves de color</strong></div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Tarjeta 3: Índice del cuadernillo + Truco nivel 0 + Caballito -->
+                <article class="info-card card-index">
+                  <div>
+                    <div class="card-title">
+                      <span>3. Índice del cuadernillo</span>
+                      <span class="card-title-chip">4 láminas</span>
+                    </div>
+                    <div class="index-grid">
+                      <div class="idx-item"><div class="idx-num">Lámina 1</div><div class="idx-notes">Do · Do♯/Re♭ · Re</div></div>
+                      <div class="idx-item"><div class="idx-num">Lámina 2</div><div class="idx-notes">Re♯/Mi♭ · Mi · Fa</div></div>
+                      <div class="idx-item"><div class="idx-num">Lámina 3</div><div class="idx-notes">Fa♯/Sol♭ · Sol · Sol♯/La♭</div></div>
+                      <div class="idx-item"><div class="idx-num">Lámina 4</div><div class="idx-notes">La · La♯/Si♭ · Si</div></div>
+                    </div>
+                  </div>
+                  <div class="l0-tip-box">
+                    <strong>Truco de nivel 0:</strong> En cada columna ves la misma nota en sus octavas. <strong>1ª y 2ª octava</strong> son casi iguales (¡solo cambia el aire!) y el <strong>meñique derecho en Mi♭</strong> va puesto casi siempre.
+                  </div>
+                  ${SEAHORSE_SVG}
+                </article>
+              </section>
+            </div>
+          </main>
+        </div>`;
+      }
+
+      // =========================================================================
+      // 6. DATOS COMPLETOS Y VERIFICADOS DE LAS 37 NOTAS (LÁMINAS 1 A 4)
+      // =========================================================================
+      const LAMINA_1_NOTES = [
+        // FILA 1: 1ª Octava · Grave
+        {
+          theme: 'sky', name: 'Do4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: -2, acc: null }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'Do', 'DoS'],
+          tip: 'El <strong>rodillo Do</strong> arrastra Do♯ y cierra el pie entero (sin Mi♭).'
+        },
+        {
+          theme: 'lav', name: 'Do♯4 / Re♭4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: -2, acc: '#' }, { step: -1, acc: 'b' }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'DoS'],
+          tip: 'Solo <strong>paleta inferior Do♯</strong> (sin rodillo Do y sin Mi♭).'
+        },
+        {
+          theme: 'mint', name: 'Re4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: -1, acc: null }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R1', 'R2', 'R3'],
+          tip: 'Los 6 dedos principales + pulgar, <strong>¡pero SIN Mi♭!</strong>'
+        },
+        // FILA 2: 2ª Octava · Media
+        {
+          theme: 'sky', name: 'Do5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: null,
+          staff: [{ step: 5, acc: null }],
+          keys: ['L1', 'Eb'],
+          tip: '<strong>¡Sin pulgar!</strong> Solo índice izquierdo y Mi♭.'
+        },
+        {
+          theme: 'lav', name: 'Do♯5 / Re♭5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '¡Al aire!', cls: 'flag-alert' },
+          staff: [{ step: 5, acc: '#' }, { step: 6, acc: 'b' }],
+          keys: ['Eb'],
+          tip: 'La más ligera: <strong>¡todo abierto salvo Mi♭!</strong>'
+        },
+        {
+          theme: 'mint', name: 'Re5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '¡Levanta MI 1!', cls: 'flag-alert' },
+          staff: [{ step: 6, acc: null }],
+          keys: ['T', 'L2', 'L3', 'R1', 'R2', 'R3'],
+          tip: '<strong>¡Ojo!</strong> Levanta el índice izquierdo (L1) y sigue sin Mi♭.'
+        },
+        // FILA 3: 3ª Octava · Aguda
+        {
+          theme: 'sky', name: 'Do6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '= Do5', cls: 'flag-twin' },
+          staff: [{ step: 12, acc: null }],
+          keys: ['L1', 'Eb'],
+          tip: '<strong>Gemela de Do5:</strong> mismos dedos, aire más rápido.'
+        },
+        {
+          theme: 'lav', name: 'Do♯6 / Re♭6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '= Do♯5', cls: 'flag-twin' },
+          staff: [{ step: 12, acc: '#' }, { step: 13, acc: 'b' }],
+          keys: ['Eb'],
+          tip: '<strong>Gemela de Do♯5:</strong> solo Mi♭ y aire bien enfocado.'
+        },
+        {
+          theme: 'mint', name: 'Re6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: null,
+          staff: [{ step: 13, acc: null }],
+          keys: ['T', 'L2', 'L3', 'Eb'],
+          tip: 'Como Re5 pero abriendo la mano derecha y poniendo <strong>Mi♭</strong>.'
+        },
+        // FILA 4: 4ª Octava · Sobreaguda (Col 1)
+        {
+          theme: 'sky', name: 'Do7', octaveLabel: '4ª Octava · Sobreaguda', octClass: 'oct-4', flag: { text: 'Nota nº 37', cls: 'flag-alert' },
+          staff: [{ step: 19, acc: null }],
+          keys: ['L1', 'L2', 'L3', 'LGs', 'R1'],
+          tip: '<strong>Nota techo (nº 37):</strong> sin pulgar y sin Mi♭.'
+        }
+      ];
+
+      const LAMINA_2_NOTES = [
+        // FILA 1
+        {
+          theme: 'peach', name: 'Re♯4 / Mi♭4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: -1, acc: '#' }, { step: 0, acc: 'b' }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'Eb'],
+          tip: 'Igual que Re4, pero ahora <strong>SÍ pulsas Mi♭</strong>.'
+        },
+        {
+          theme: 'sky', name: 'Mi4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: 0, acc: null }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R1', 'R2', 'Eb'],
+          tip: 'Levanta el <strong>anular derecho (3)</strong> desde Mi♭4.'
+        },
+        {
+          theme: 'lav', name: 'Fa4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: 1, acc: null }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R1', 'Eb'],
+          tip: 'Levanta el <strong>corazón derecho (2)</strong> desde Mi4.'
+        },
+        // FILA 2
+        {
+          theme: 'peach', name: 'Re♯5 / Mi♭5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '¡Levanta MI 1!', cls: 'flag-alert' },
+          staff: [{ step: 6, acc: '#' }, { step: 7, acc: 'b' }],
+          keys: ['T', 'L2', 'L3', 'R1', 'R2', 'R3', 'Eb'],
+          tip: '<strong>¡Levanta el índice izquierdo (L1)!</strong> Igual que Re5 + Mi♭.'
+        },
+        {
+          theme: 'sky', name: 'Mi5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '= Mi4', cls: 'flag-twin' },
+          staff: [{ step: 7, acc: null }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R1', 'R2', 'Eb'],
+          tip: '<strong>Gemela exacta de Mi4:</strong> mismos dedos, aire más ágil.'
+        },
+        {
+          theme: 'lav', name: 'Fa5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '= Fa4', cls: 'flag-twin' },
+          staff: [{ step: 8, acc: null }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R1', 'Eb'],
+          tip: '<strong>Gemela exacta de Fa4:</strong> súper cómoda y estable.'
+        },
+        // FILA 3
+        {
+          theme: 'peach', name: 'Re♯6 / Mi♭6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '¡Pleno total!', cls: 'flag-alert' },
+          staff: [{ step: 13, acc: '#' }, { step: 14, acc: 'b' }],
+          keys: ['T', 'L1', 'L2', 'L3', 'LGs', 'R1', 'R2', 'R3', 'Eb'],
+          tip: '<strong>¡Pleno total!</strong> Pulgar, los 6 dedos, Sol♯ y Mi♭.'
+        },
+        {
+          theme: 'sky', name: 'Mi6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '¡Sin MI 3!', cls: 'flag-alert' },
+          staff: [{ step: 14, acc: null }],
+          keys: ['T', 'L1', 'L2', 'R1', 'R2', 'Eb'],
+          tip: 'Como Mi5, pero levanta el <strong>anular izquierdo (3)</strong>.'
+        },
+        {
+          theme: 'lav', name: 'Fa6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '¡Sin MI 2!', cls: 'flag-alert' },
+          staff: [{ step: 15, acc: null }],
+          keys: ['T', 'L1', 'L3', 'R1', 'Eb'],
+          tip: 'Como Fa5, pero levanta el <strong>corazón izquierdo (2)</strong>.'
+        }
+      ];
+
+      const LAMINA_3_NOTES = [
+        // FILA 1
+        {
+          theme: 'mint', name: 'Fa♯4 / Sol♭4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: { text: 'alt MD 2', cls: 'flag-alt' },
+          staff: [{ step: 1, acc: '#' }, { step: 2, acc: 'b' }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R3', 'Eb'],
+          alt: { R2: 'alt' },
+          tip: 'Titular con <strong>anular MD (3)</strong>; corazón (2) solo en pasajes rápidos.'
+        },
+        {
+          theme: 'peach', name: 'Sol4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: 2, acc: null }],
+          keys: ['T', 'L1', 'L2', 'L3', 'Eb'],
+          tip: 'Toda la <strong>mano izquierda cerrada</strong> + solo Mi♭ en la derecha.'
+        },
+        {
+          theme: 'sky', name: 'Sol♯4 / La♭4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: 2, acc: '#' }, { step: 3, acc: 'b' }],
+          keys: ['T', 'L1', 'L2', 'L3', 'LGs', 'Eb'],
+          tip: 'Es un <strong>Sol4</strong> añadiendo el meñique izquierdo en <strong>Sol♯</strong>.'
+        },
+        // FILA 2
+        {
+          theme: 'mint', name: 'Fa♯5 / Sol♭5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '= Fa♯4', cls: 'flag-twin' },
+          staff: [{ step: 8, acc: '#' }, { step: 9, acc: 'b' }],
+          keys: ['T', 'L1', 'L2', 'L3', 'R3', 'Eb'],
+          alt: { R2: 'alt' },
+          tip: '<strong>Gemela de Fa♯4:</strong> mejor afinación con el anular derecho (3).'
+        },
+        {
+          theme: 'peach', name: 'Sol5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '= Sol4', cls: 'flag-twin' },
+          staff: [{ step: 9, acc: null }],
+          keys: ['T', 'L1', 'L2', 'L3', 'Eb'],
+          tip: '<strong>Gemela exacta de Sol4:</strong> la posición reina para equilibrar.'
+        },
+        {
+          theme: 'sky', name: 'Sol♯5 / La♭5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '= Sol♯4', cls: 'flag-twin' },
+          staff: [{ step: 9, acc: '#' }, { step: 10, acc: 'b' }],
+          keys: ['T', 'L1', 'L2', 'L3', 'LGs', 'Eb'],
+          tip: '<strong>Gemela exacta de Sol♯4.</strong>'
+        },
+        // FILA 3
+        {
+          theme: 'mint', name: 'Fa♯6 / Sol♭6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '¡Sin MI 2!', cls: 'flag-alert' },
+          staff: [{ step: 15, acc: '#' }, { step: 16, acc: 'b' }],
+          keys: ['T', 'L1', 'L3', 'R3', 'Eb'],
+          alt: { R2: 'alt' },
+          tip: 'Como Fa♯5, pero levantando el <strong>corazón izquierdo (2)</strong>.'
+        },
+        {
+          theme: 'peach', name: 'Sol6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '¡Sin pulgar!', cls: 'flag-alert' },
+          staff: [{ step: 16, acc: null }],
+          keys: ['L1', 'L2', 'L3', 'Eb'],
+          tip: '<strong>¡Suelta el pulgar izquierdo!</strong> El resto igual que Sol5.'
+        },
+        {
+          theme: 'sky', name: 'Sol♯6 / La♭6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '¡Sin P ni 1!', cls: 'flag-alert' },
+          staff: [{ step: 16, acc: '#' }, { step: 17, acc: 'b' }],
+          keys: ['L2', 'L3', 'LGs', 'Eb'],
+          tip: '<strong>¡Sin pulgar y sin índice izq. (L1)!</strong> Quedan 2, 3, Sol♯ y Mi♭.'
+        }
+      ];
+
+      const LAMINA_4_NOTES = [
+        // FILA 1
+        {
+          theme: 'sky', name: 'La4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: 3, acc: null }],
+          keys: ['T', 'L1', 'L2', 'Eb'],
+          tip: 'Desde Sol4, levanta el <strong>anular izquierdo (3)</strong>.'
+        },
+        {
+          theme: 'lav', name: 'La♯4 / Si♭4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: { text: '3 caminos', cls: 'flag-alt' },
+          staff: [{ step: 3, acc: '#' }, { step: 4, acc: 'b' }],
+          keys: ['T', 'L1', 'R1', 'Eb'],
+          alt: { BbT: 'B', RBb: 'L' },
+          tip: 'Titular <strong>1+1</strong> · Alt <strong>B</strong>: pulgar en Si♭ (sin MD 1) · Alt <strong>L</strong>: palanca lateral.'
+        },
+        {
+          theme: 'mint', name: 'Si4', octaveLabel: '1ª Octava · Grave', octClass: 'oct-1', flag: null,
+          staff: [{ step: 4, acc: null }],
+          keys: ['T', 'L1', 'Eb'],
+          tip: 'Una de las primeras notas: <strong>pulgar + índice izq. + Mi♭</strong>.'
+        },
+        // FILA 2
+        {
+          theme: 'sky', name: 'La5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '= La4', cls: 'flag-twin' },
+          staff: [{ step: 10, acc: null }],
+          keys: ['T', 'L1', 'L2', 'Eb'],
+          tip: '<strong>Gemela exacta de La4.</strong>'
+        },
+        {
+          theme: 'lav', name: 'La♯5 / Si♭5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '= Si♭4', cls: 'flag-twin' },
+          staff: [{ step: 10, acc: '#' }, { step: 11, acc: 'b' }],
+          keys: ['T', 'L1', 'R1', 'Eb'],
+          alt: { BbT: 'B', RBb: 'L' },
+          tip: '<strong>Gemela de Si♭4:</strong> mismos 3 caminos (1+1, Briccialdi B o palanca L).'
+        },
+        {
+          theme: 'mint', name: 'Si5', octaveLabel: '2ª Octava · Media', octClass: 'oct-2', flag: { text: '= Si4', cls: 'flag-twin' },
+          staff: [{ step: 11, acc: null }],
+          keys: ['T', 'L1', 'Eb'],
+          tip: '<strong>Gemela exacta de Si4.</strong>'
+        },
+        // FILA 3
+        {
+          theme: 'sky', name: 'La6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '¡Sin MI 1!', cls: 'flag-alert' },
+          staff: [{ step: 17, acc: null }],
+          keys: ['T', 'L2', 'R1', 'Eb'],
+          tip: '<strong>Pulgar + corazón izq. (2) + índice der. (1) + Mi♭.</strong>'
+        },
+        {
+          theme: 'lav', name: 'La♯6 / Si♭6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '¡Trino Tr1!', cls: 'flag-alert' },
+          staff: [{ step: 17, acc: '#' }, { step: 18, acc: 'b' }],
+          keys: ['L1', 'Tr1'],
+          tip: '<strong>¡Sin pulgar y sin Mi♭!</strong> Índice izquierdo (1) + trino <strong>Tr1</strong>.'
+        },
+        {
+          theme: 'mint', name: 'Si6', octaveLabel: '3ª Octava · Aguda', octClass: 'oct-3', flag: { text: '¡Trino Tr2!', cls: 'flag-alert' },
+          staff: [{ step: 18, acc: null }],
+          keys: ['T', 'L1', 'L3', 'Tr2'],
+          tip: '<strong>Pulgar + 1 y 3 de MI + trino Tr2</strong> (¡sin Mi♭!).'
+        }
+      ];
+
+      // =========================================================================
+      // 7. CONSTRUCTORES DE LAS LÁMINAS 1 A 4
+      // =========================================================================
+      function buildHeader(badge, title, subtitle) {
+        return `
+          <header class="header">
+            ${RAINBOW_CLOUDS_SVG}
+            <div class="header-left">
+              <div class="title-row">
+                <span class="sheet-badge">${badge}</span>
+                <h1>${title}</h1>
+              </div>
+              <div class="header-sub">${subtitle}</div>
+            </div>
+            <div class="header-pills">
+              <div class="hand-pill lh"><span class="dot-sample" style="background:var(--lh-color);"></span>Mano Izquierda (MI)</div>
+              <div class="hand-pill rh"><span class="dot-sample" style="background:var(--rh-color);"></span>Mano Derecha (MD)</div>
+            </div>
+          </header>`;
+      }
+
+      function buildColHeaders(cols) {
+        return `
+          <section class="col-headers">
+            ${cols.map((c) => `
+              <div class="col-head theme-${c.theme}">
+                <span class="col-head-title">${c.title}</span>
+                <span class="col-head-meta">${c.meta}</span>
+              </div>`).join('')}
+          </section>`;
+      }
+
+      function buildLamina1() {
+        const cardsHtml = LAMINA_1_NOTES.map(renderNoteCard).join('');
+        return `
+        <div class="sheet-wrapper" data-sheet="1">
+          <main class="sheet">
+            <div class="sheet-frame"></div>
+            <div class="sheet-content">
+              ${buildHeader(
+                'Lámina 1 de 4',
+                'Do &nbsp;·&nbsp; Do♯ / Re♭ &nbsp;·&nbsp; Re',
+                'Atlas de Flauta Travesera de Alessia · 10 notas ordenadas por familia y octava (Pie de Do)'
+              )}
+              ${buildColHeaders([
+                { theme: 'sky', title: 'Columna Do', meta: '4 alturas · Do4 a Do7' },
+                { theme: 'lav', title: 'Columna Do♯ / Re♭', meta: '3 alturas · Do♯4 a Do♯6' },
+                { theme: 'mint', title: 'Columna Re', meta: '3 alturas · Re4 a Re6' }
+              ])}
+              <section class="notes-grid rows-4">
+                ${cardsHtml}
+                <aside class="tips-panel-l1">
+                  <div class="tips-head-row">
+                    <h2>Truquitos mágicos de la Lámina 1</h2>
+                    <span class="tips-chip">Memoria rápida · Nivel 0</span>
+                  </div>
+                  <div class="tips-grid-3">
+                    <div class="mini-tip">
+                      <div class="mini-tip-title">1. Parejas gemelas</div>
+                      <div class="mini-tip-body"><strong>Do5 = Do6</strong> y <strong>Do♯5 = Do♯6</strong> llevan exactamente los mismos dedos. ¡Solo cambia la velocidad del aire!</div>
+                    </div>
+                    <div class="mini-tip">
+                      <div class="mini-tip-title">2. Excepción famosa</div>
+                      <div class="mini-tip-body">Al subir de Re4 a <strong>Re5</strong> se <strong>levanta el índice izquierdo (L1)</strong> para que suene limpia y afinada.</div>
+                    </div>
+                    <div class="mini-tip">
+                      <div class="mini-tip-title">3. Notas sin Mi♭</div>
+                      <div class="mini-tip-body">En <strong>Do4, Do♯4, Re4, Re5 y Do7</strong> el meñique derecho <strong>NO pisa Mi♭</strong>.</div>
+                    </div>
+                  </div>
+                  ${DUO_CLOUD_SVG}
+                </aside>
+              </section>
+            </div>
+          </main>
+        </div>`;
+      }
+
+      function buildStandardLamina(cfg) {
+        const cardsHtml = cfg.notes.map(renderNoteCard).join('');
+        const tipsHtml = cfg.tips.map((t) => `
+          <div class="mini-tip">
+            <div class="mini-tip-title">${t.title}</div>
+            <div class="mini-tip-body">${t.body}</div>
+          </div>`).join('');
+
+        return `
+        <div class="sheet-wrapper" data-sheet="${cfg.index}">
+          <main class="sheet">
+            <div class="sheet-frame"></div>
+            <div class="sheet-content">
+              ${buildHeader(cfg.badge, cfg.title, cfg.subtitle)}
+              ${buildColHeaders(cfg.cols)}
+              <section class="notes-grid rows-3">
+                ${cardsHtml}
+              </section>
+              <aside class="tips-band ${cfg.bandClass}">
+                <div class="tips-band-head">
+                  <h2>${cfg.tipsTitle}</h2>
+                  <span class="tips-chip">${cfg.tipsChip}</span>
+                </div>
+                <div class="tips-grid-4">
+                  ${tipsHtml}
+                </div>
+                ${GIRAFFE_SVG}
+                ${SEAHORSE_SVG}
+              </aside>
+            </div>
+          </main>
+        </div>`;
+      }
+
+      function buildLamina2() {
+        return buildStandardLamina({
+          index: 2,
+          badge: 'Lámina 2 de 4',
+          title: 'Re♯ / Mi♭ &nbsp;·&nbsp; Mi &nbsp;·&nbsp; Fa',
+          subtitle: 'Atlas de Flauta Travesera de Alessia · 9 notas (1ª, 2ª y 3ª octava) · Sistema Boehm (Pie de Do)',
+          cols: [
+            { theme: 'peach', title: 'Columna Re♯ / Mi♭', meta: '3 alturas · Enarmónicos' },
+            { theme: 'sky', title: 'Columna Mi', meta: '3 alturas · Nota natural' },
+            { theme: 'lav', title: 'Columna Fa', meta: '3 alturas · Nota natural' }
+          ],
+          notes: LAMINA_2_NOTES,
+          bandClass: 'band-l2',
+          tipsTitle: 'Truquitos mágicos de la Lámina 2',
+          tipsChip: 'Escalera de MD · Nivel 0',
+          tips: [
+            { title: '1. Parejas gemelas', body: '<strong>Mi4 = Mi5</strong> y <strong>Fa4 = Fa5</strong> son gemelas exactas: mismos dedos, solo acelera el aire.' },
+            { title: '2. Escalera fácil', body: 'De <strong>Mi♭</strong> a <strong>Mi</strong> y <strong>Fa</strong> solo vas levantando dedos de MD (anular <strong>3 →</strong> corazón <strong>2</strong>).' },
+            { title: '3. Truco de 3ª octava', body: 'En 3ª octava se abre un dedo en MI: el <strong>anular (3) en Mi6</strong> y el <strong>corazón (2) en Fa6</strong>.' },
+            { title: '4. Gota Mi♭ siempre', body: 'Todas las notas de esta lámina (<strong>las 9</strong>) llevan el meñique derecho en <strong>Mi♭</strong>.' }
+          ]
+        });
+      }
+
+      function buildLamina3() {
+        return buildStandardLamina({
+          index: 3,
+          badge: 'Lámina 3 de 4',
+          title: 'Fa♯ / Sol♭ &nbsp;·&nbsp; Sol &nbsp;·&nbsp; Sol♯ / La♭',
+          subtitle: 'Atlas de Flauta Travesera de Alessia · 9 notas (1ª, 2ª y 3ª octava) · Incluye alternativa rápida en Fa♯',
+          cols: [
+            { theme: 'mint', title: 'Columna Fa♯ / Sol♭', meta: 'Enarmónicos · alt MD 2' },
+            { theme: 'peach', title: 'Columna Sol', meta: '3 alturas · Nota natural' },
+            { theme: 'sky', title: 'Columna Sol♯ / La♭', meta: 'Enarmónicos · palanca Sol♯' }
+          ],
+          notes: LAMINA_3_NOTES,
+          bandClass: 'band-l3',
+          tipsTitle: 'Truquitos mágicos de la Lámina 3',
+          tipsChip: 'Familia del Sol · Nivel 0',
+          tips: [
+            { title: '1. ¡3 parejas gemelas!', body: 'Las <strong>tres columnas</strong> tienen <strong>1ª y 2ª octava gemelas</strong> (mismos dedos, distinto aire).' },
+            { title: '2. Fa♯ titular vs. alt', body: 'Usa siempre el <strong>anular (3)</strong> como titular; el <strong>corazón (2, alt)</strong> es atajo para pasajes rápidos.' },
+            { title: '3. Sin pulgar en 3ª oct.', body: 'Al subir a <strong>Sol6</strong> y <strong>Sol♯6</strong> se suelta el <strong>pulgar izquierdo (P)</strong> (y MI 1 en Sol♯6).' },
+            { title: '4. Todas con Mi♭', body: 'Las <strong>9 notas</strong> de esta lámina mantienen siempre apoyada la gota <strong>Mi♭</strong>.' }
+          ]
+        });
+      }
+
+      function buildLamina4() {
+        return buildStandardLamina({
+          index: 4,
+          badge: 'Lámina 4 de 4',
+          title: 'La &nbsp;·&nbsp; La♯ / Si♭ &nbsp;·&nbsp; Si',
+          subtitle: 'Atlas de Flauta Travesera de Alessia · 9 notas finales · Incluye los 3 caminos del Si♭ y trinos de 3ª octava',
+          cols: [
+            { theme: 'sky', title: 'Columna La', meta: '3 alturas · Nota natural' },
+            { theme: 'lav', title: 'Columna La♯ / Si♭', meta: '3 caminos: 1+1, B y L' },
+            { theme: 'mint', title: 'Columna Si', meta: '3 alturas · Nota natural' }
+          ],
+          notes: LAMINA_4_NOTES,
+          bandClass: 'band-l4',
+          tipsTitle: 'Truquitos mágicos de la Lámina 4',
+          tipsChip: '¡Atlas completo · 37 notas!',
+          tips: [
+            { title: '1. ¡3 parejas gemelas!', body: '<strong>La4 = La5</strong>, <strong>Si♭4 = Si♭5</strong> y <strong>Si4 = Si5</strong> son gemelas: ¡solo cambia el aire!' },
+            { title: '2. Los 3 caminos del Si♭', body: '<strong>1+1</strong> (titular), <strong>B</strong> (Briccialdi con pulgar Si♭) y <strong>L</strong> (palanca lateral).' },
+            { title: '3. Trinos en 3ª octava', body: '<strong>Tr1</strong> para <strong>Si♭6</strong> (L1 + Tr1) y <strong>Tr2</strong> para <strong>Si6</strong> (P + L1, L3 + Tr2), ambas sin Mi♭.' },
+            { title: '4. ¡Misión cumplida!', body: '<strong>¡Enhorabuena, Alessia!</strong> Has recorrido las <strong>37 notas</strong> completas de tu flauta.' }
+          ]
+        });
+      }
+
+      // =========================================================================
+      // 8. MONTAJE, NAVEGACIÓN, AUTOESCALADO RESPONSIVO E IMPRESIÓN SEGURA
+      // =========================================================================
+      const container = document.getElementById('sheets-container');
+      const toolbar = document.getElementById('toolbar');
+      const navButtons = Array.from(document.querySelectorAll('.nav-btn'));
+      const printBtn = document.getElementById('btn-print');
+
+      let currentView = 'all';
+
+      function mountAllSheets() {
+        container.innerHTML =
+          buildLamina0() +
+          buildLamina1() +
+          buildLamina2() +
+          buildLamina3() +
+          buildLamina4();
+      }
+
+      function updateScale() {
+        const wrappers = Array.from(document.querySelectorAll('.sheet-wrapper'));
+        const toolbarH = toolbar ? toolbar.offsetHeight : 54;
+        const availW = Math.max(280, window.innerWidth - 28);
+        const availH = Math.max(240, window.innerHeight - toolbarH - 36);
+
+        wrappers.forEach((wrapper) => {
+          if (wrapper.classList.contains('is-hidden')) {
+            wrapper.style.height = '';
+            return;
+          }
+          const sheet = wrapper.querySelector('.sheet');
+          if (!sheet) return;
+
+          sheet.style.transform = 'none';
+          const sheetW = sheet.offsetWidth;
+          const sheetH = sheet.offsetHeight;
+
+          // En vista de una sola lámina ajustamos a ancho y alto para verla íntegra;
+          // en vista "Ver todas (5)" ajustamos al ancho con lectura cómoda.
+          const scale = currentView === 'all'
+            ? Math.min(1, availW / sheetW)
+            : Math.min(1, availW / sheetW, availH / sheetH);
+
+          sheet.style.transform = `scale(${scale})`;
+          wrapper.style.height = `${Math.ceil(sheetH * scale)}px`;
+        });
+      }
+
+      function setView(viewKey, shouldScroll = true) {
+        currentView = String(viewKey);
+
+        navButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.view === currentView);
+        });
+
+        const wrappers = Array.from(document.querySelectorAll('.sheet-wrapper'));
+        wrappers.forEach((wrapper) => {
+          const visible = currentView === 'all' || wrapper.dataset.sheet === currentView;
+          wrapper.classList.toggle('is-hidden', !visible);
+        });
+
+        updateScale();
+        if (shouldScroll) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      // Eventos de navegación
+      navButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setView(btn.dataset.view, true));
+      });
+
+      // Impresión blindada: siempre activa las 5 láminas completas antes de imprimir
+      let viewBeforePrint = null;
+
+      function ensureAllVisibleForPrint() {
+        if (currentView !== 'all') {
+          viewBeforePrint = currentView;
+          setView('all', false);
+        }
+      }
+
+      function restoreViewAfterPrint() {
+        if (viewBeforePrint !== null) {
+          const prev = viewBeforePrint;
+          viewBeforePrint = null;
+          setView(prev, false);
+        } else {
+          updateScale();
+        }
+      }
+
+      if (printBtn) {
+        printBtn.addEventListener('click', () => {
+          ensureAllVisibleForPrint();
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              window.print();
+            }, 60);
+          });
+        });
+      }
+
+      window.addEventListener('beforeprint', ensureAllVisibleForPrint);
+      window.addEventListener('afterprint', restoreViewAfterPrint);
+      window.addEventListener('resize', updateScale);
+      window.addEventListener('load', updateScale);
+
+      // Arranque inicial
+      mountAllSheets();
+      setView('all', false);
+    })();
+  </script>
+</body>
+</html>

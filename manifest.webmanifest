@@ -1,0 +1,17 @@
+{
+  "name": "La flauta de Alessia",
+  "short_name": "Flauta",
+  "description": "Práctica de flauta travesera: digitaciones, metrónomo, afinador y notas largas.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#EFEBF5",
+  "theme_color": "#EFEBF5",
+  "icons": [
+    { "src": "img/icono.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "img/icono-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

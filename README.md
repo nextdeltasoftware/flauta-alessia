@@ -1,0 +1,120 @@
+# La flauta de Alessia
+
+Web para practicar la flauta travesera, nivel 0. Flauta sistema Boehm con pie de Do, de Do4 a Do7
+(37 notas). Es estática y no necesita servidor: funciona en el ordenador, en el iPad y en GitHub Pages.
+
+## Qué hace
+
+- **Notas**: eliges de 3 a 5 notas en columnas por familia (Do 4·5·6·7, Do♯ 4·5·6…), o un grupo
+  rápido para empezar (Si·La·Sol, Do a Sol graves, Sol y su octava). Cada tarjeta tiene el pentagrama en
+  clave de sol, la flauta (mano izquierda en azul, derecha en coral), el nombre con su enarmónico y el
+  sonido (botón o tocando el dibujo). En Si♭ hay tres digitaciones (1 y 1, pulgar, palanca) y en Fa♯ dos
+  (MD 3, MD 2).
+  - **Tapar los dedos**: esconde la flauta para adivinar cómo se toca; al tocarla se ve.
+  - **Bucle**: un compás de cuenta y luego el metrónomo (clic activado por defecto, se puede quitar) recorre
+    las notas elegidas. La tarjeta que suena se ilumina y marca en ámbar, con flecha ↓/↑, las llaves que
+    cambian hacia la siguiente.
+- **Afinador**: con el micrófono. Nombre de la nota, aguja en cents y la tarjeta de la nota que suena.
+- **Notas largas**: tres pulsos para respirar, campanita y a soplar, con objetivo en segundos y mejor marca
+  por nota. Con la casilla del micrófono, el reloj arranca y para solo.
+- **Láminas**: cuatro hojas A4 apaisadas para imprimir (octavas 4, 5 y 6; Do7 con las alternativas y la
+  leyenda).
+- **Sin internet**: es una PWA. En el iPad, desde Safari: Compartir → Añadir a pantalla de inicio.
+- Mientras suena el bucle, el afinador o una nota larga, la pantalla no se apaga.
+- Lo elegido (notas, tempo, digitaciones, marcas) se recuerda en el propio navegador.
+
+## Cómo abrirla
+
+- **Con doble clic** en `index.html`: va todo menos el micrófono (el navegador sólo lo da en https o
+  localhost) y el modo sin internet.
+- **En local con servidor**: `python3 -m http.server 8744` dentro de la carpeta y abrir
+  `http://localhost:8744`.
+- **GitHub Pages**: subir el repositorio y activar Pages sobre la rama `main`, carpeta raíz. Las rutas
+  son relativas y hay `.nojekyll`, así que no hace falta configurar nada más.
+
+## Las digitaciones
+
+Todas viven en una sola tabla, [`js/datos.js`](js/datos.js). De ella salen las tarjetas, el bucle, el
+afinador y las láminas: no hay otra copia.
+
+Cada digitación guarda **lo que dice cada fuente, tal cual se leyó**, y las llaves que se pintan:
+
+| Fuente | Qué es |
+|---|---|
+| Gemini | La lámina de `fuentes/gemini/`. Hace de libro de Trevor Wye: no hay foto del libro y se acordó usar las digitaciones de Gemini. |
+| WFG | Woodwind Fingering Guide, tabla básica (wfg.woodwind.org/flute), en su notación de texto, que traduce `leerWfg()`. |
+| MuseScore | musescore.com/articles/materials/flute/flute-fingering-chart, tabla en texto. |
+
+Si una digitación está confirmada **no se escribe a mano: se calcula**. Está confirmada si la recogen al
+menos dos fuentes y todas dicen lo mismo que lo que se pinta. Si no, la tarjeta y la lámina llevan
+**⚠ A confirmar con la profe**, y la tarjeta enseña qué dice cada fuente.
+
+Hoy quedan cuatro a confirmar:
+
+- **Do4**: la WFG anota sólo la llave de Do del pie; Gemini y MuseScore, las dos (Do y Do♯). Se pintan las dos.
+- **Si♭4 y Si♭5 con palanca**: sólo la WFG la escribe entera. Gemini marca la palanca como alternativa
+  sin decir qué dedos quedan.
+- **Si♭6**: la WFG y MuseScore coinciden en pulgar + MD 1 + trino 1; Gemini traía MI 1 + trino 1, sin
+  pulgar. Se pinta la de las dos webs.
+
+La tabla de Yamaha (la segunda fuente pedida) no se pudo leer: el servidor rechaza la descarga
+automática y el visor de PDF del navegador de trabajo no pintaba la página. Por eso la segunda web es
+MuseScore, que llega a Do7. Detalle en [`fuentes/README.md`](fuentes/README.md).
+
+**Para corregir una digitación** (por ejemplo, cuando la profe confirme una): se cambia en `js/datos.js`
+y se pasa el banco, que dice si la lista de avisos cambia:
+
+```bash
+node pruebas/datos.test.js
+```
+
+El banco comprueba que hay 37 notas cromáticas, que la columna de Gemini es copia fiel de la lámina
+original (la lee del HTML, no de una transcripción), que el lector de la WFG traduce bien y que los avisos
+son exactamente los esperados. Si se confirma una digitación, se actualiza también la lista `esperados`.
+
+## Por qué está hecha así
+
+- **Scripts clásicos, no módulos de JavaScript**: los módulos no cargan abriendo el fichero con doble
+  clic (`file://`), y debía funcionar así.
+- **Sin dependencias ni descargas**: todo el sonido se sintetiza con Web Audio (nota de flauta y clic) y
+  la letra es la redondeada del sistema (SF Rounded en el iPad). Así funciona igual sin internet y no hay
+  nada que mantener.
+- **El metrónomo programa los clics en el reloj de audio** con antelación, no con `setInterval`, que se
+  desfasa cuando el iPad va justo.
+- **El afinador detecta la altura por autocorrelación normalizada** sobre el micrófono, suficiente para la
+  flauta (casi una senoide) de Do4 a Do7.
+- **El dibujo de la flauta sale de una tabla de geometría** con las coordenadas del de Gemini, para poder
+  marcar cualquier llave. El color nunca va solo: las llaves que cambian llevan flecha, y cada dibujo tiene
+  su texto alternativo con las llaves en palabras.
+- **Jirafas y caballitos de mar** (los de Gemini) van en cabecera, pie y cabecera de las láminas; nunca
+  dentro del dibujo de las llaves.
+- **Pantalla siempre clara**: no hay modo oscuro; la web lo declara (`color-scheme: light`) para que el iPad
+  no oscurezca los controles.
+
+## Lo que no está comprobado
+
+- **El modo sin internet** (service worker) no se pudo probar: el navegador de trabajo no admite service
+  workers. Se comprueba en GitHub Pages: abrir la web, ponerla en modo avión y recargar.
+- **El micrófono** (afinador y notas largas con micrófono) no se probó con sonido real; el código de
+  detección no ha oído una flauta todavía.
+- **La impresión real**: las cuatro láminas se midieron en pantalla y ninguna tarjeta se sale de su
+  hueco, pero no se ha impreso ninguna. En el cuadro de impresión: horizontal y sin márgenes.
+- **El sonido** se probó sólo en el navegador de trabajo, no en el iPad.
+
+## Estructura
+
+```
+index.html            la página
+css/estilos.css       estilos de pantalla e impresión
+js/datos.js           LA tabla de digitaciones y sus fuentes
+js/dibujos.js         pentagrama, flauta y mascotas
+js/sonido.js          nota sintetizada, clic, metrónomo
+js/oido.js            micrófono y detección de altura
+js/app.js             las cuatro pantallas
+sw.js, manifest.webmanifest, img/   PWA e iconos
+pruebas/datos.test.js banco de la tabla
+fuentes/              la lámina de Gemini (HTML y PDF) y la nota de fuentes
+```
+
+Las versiones nuevas llegan solas: el iPad enseña la guardada y por detrás descarga la nueva, que se ve en
+la siguiente visita. No hay que tocar nada en `sw.js` al cambiar un fichero.

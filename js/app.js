@@ -1,0 +1,669 @@
+/*
+ * La aplicación: cuatro pantallas (Notas, Afinador, Notas largas, Láminas) sobre una sola tabla
+ * de datos (js/datos.js) y un solo pintor de tarjetas (tarjeta()), que usan todas, también la
+ * impresión. Lo que se elige se guarda en el navegador (localStorage) para la próxima vez.
+ */
+(function () {
+  'use strict';
+  const D = window.FlautaDatos;
+  const F = window.FlautaDibujos;
+  const S = window.FlautaSonido;
+  const O = window.FlautaOido;
+  const $ = (sel) => document.querySelector(sel);
+
+  const MIN_NOTAS = 3, MAX_NOTAS = 5;
+  const CLAVE = 'flauta-alessia';
+
+  // ---------------------------------------------------------------------------
+  // Estado guardado. Lo que viene del navegador se valida contra la tabla: un id que ya no
+  // existe se descarta en vez de romper la pantalla.
+  // ---------------------------------------------------------------------------
+  const estado = Object.assign(
+    { seleccion: ['B4', 'A4', 'G4'], alternativa: {}, tempo: 60, pulsos: 4, conClic: true, conNota: true, tapar: false, marcas: {}, notaLarga: null },
+    leerGuardado()
+  );
+  estado.seleccion = estado.seleccion.filter((id) => D.PORID[id]).slice(0, MAX_NOTAS);
+
+  function leerGuardado() {
+    try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; }
+  }
+  function guardar() {
+    try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { /* modo privado: sin memoria */ }
+  }
+
+  const fmtSeg = (s) => s.toFixed(1).replace('.', ',') + ' s';
+  const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Digitación activa de una nota (la principal salvo que se haya elegido una alternativa).
+  function digitacion(nota) {
+    const id = estado.alternativa[nota.id];
+    return nota.digitaciones.find((d) => d.id === id) || nota.digitaciones[0];
+  }
+
+  // Qué cambia de una digitación a la siguiente.
+  function cambiosEntre(a, b) {
+    return {
+      baja: b.lista.filter((k) => !a.lista.includes(k)),
+      levanta: a.lista.filter((k) => !b.lista.includes(k))
+    };
+  }
+
+  // Pistas que se deducen de los datos (no se escriben a mano).
+  function pistas(nota, dig) {
+    const p = [];
+    const gemela = D.NOTAS.find((n) => n !== nota && n.digitaciones[0].principal &&
+      D.iguales(n.digitaciones[0].lista, dig.lista));
+    if (gemela) p.push('Mismos dedos que ' + gemela.nombre + (gemela.octava < nota.octava ? ': sopla más rápido.' : ': sopla más suave.'));
+    if (!dig.lista.includes('T') && !dig.lista.includes('BbT')) p.push('Sin pulgar.');
+    if (dig.lista.length === 0) p.push('Todo al aire.');
+    return p;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tarjeta de una nota. modo: 'pantalla' (con sonido y alternativas), 'lamina' (impresión),
+  // 'simple' (afinador y notas largas).
+  // ---------------------------------------------------------------------------
+  function tarjeta(nota, opciones) {
+    const op = Object.assign({ modo: 'pantalla', dig: null, cambios: null, activa: false, indice: null, tapada: false }, opciones);
+    const dig = op.dig || digitacion(nota);
+    const tema = ['cielo', 'lavanda', 'menta', 'melocoton'][nota.midi % 4];
+    const aConfirmar = !dig.estado.confirmada;
+
+    let alternativas = '';
+    if (op.modo === 'pantalla' && nota.digitaciones.length > 1) {
+      alternativas = `<fieldset class="alternativas"><legend>Digitación</legend>` +
+        nota.digitaciones.map((d) => `<label class="alt-opcion">
+          <input type="radio" name="alt-${nota.id}" value="${d.id}" data-nota="${nota.id}" ${d === dig ? 'checked' : ''}>
+          <span>${d.etiqueta}${d.estado.confirmada ? '' : ' ⚠'}</span></label>`).join('') +
+        `</fieldset>`;
+    } else if (dig.etiqueta) {
+      alternativas = `<p class="alt-etiqueta">${dig.etiqueta}${dig.principal ? '' : ' · alternativa'}</p>`;
+    }
+
+    let confirmar = '';
+    if (aConfirmar) {
+      const detalle = dig.estado.lecturas.map((l) =>
+        `<li><strong>${l.fuente}:</strong> ${l.llaves.length ? l.llaves.map((k) => D.LLAVES[k].corto).join(', ') : 'nada pulsado'}</li>`).join('');
+      confirmar = op.modo === 'lamina'
+        ? `<p class="sello-confirmar">⚠ A confirmar con la profe</p>`
+        : `<details class="confirmar"><summary><span class="sello-confirmar">⚠ A confirmar con la profe</span></summary>
+            <p>${escapar(dig.nota || 'Las fuentes no coinciden.')}</p><ul>${detalle}</ul></details>`;
+    }
+
+    const lista = pistas(nota, dig);
+    const etiquetaFlauta = nota.nombreCompleto + ': ' + (dig.lista.length
+      ? 'pulsa ' + dig.lista.map((k) => D.LLAVES[k].nombre).join(', ')
+      : 'ninguna llave pulsada') + (op.cambios ? '. Para la siguiente, ' + textoCambios(op.cambios) : '');
+
+    const botones = op.modo === 'pantalla' ? `
+      <div class="tarjeta-botones">
+        <button type="button" class="boton escuchar" data-escuchar="${nota.id}" aria-label="Escuchar ${nota.nombreCompleto}">🔊 Escuchar</button>
+        <button type="button" class="boton quitar" data-quitar="${nota.id}" aria-label="Quitar ${nota.nombreCompleto}">✕</button>
+      </div>` : '';
+
+    return `<article class="tarjeta tema-${tema}${op.activa ? ' activa' : ''}${aConfirmar ? ' pendiente' : ''}" data-nota="${nota.id}">
+      <header class="tarjeta-cabecera">
+        <h3 class="tarjeta-nombre">${nota.nombre}${nota.enarmonico ? ` <span class="enarmonico">· ${nota.enarmonico}</span>` : ''}</h3>
+        <span class="octava octava-${nota.octava}">Octava ${nota.octava}</span>
+      </header>
+      <div class="tarjeta-cuerpo"${op.modo === 'pantalla' ? ` data-escuchar="${nota.id}" title="Toca para escuchar"` : ''}>
+        <div class="tarjeta-pentagrama">${F.pentagrama(nota.pentagrama, 'Pentagrama: ' + nota.nombreCompleto)}</div>
+        <div class="tarjeta-flauta">${op.tapada
+          ? `<button type="button" class="tapa" data-destapar="${nota.id}">🙈 ¿Te la sabes?<br><small>Toca para ver los dedos</small></button>`
+          : F.flauta(dig.lista, { cambios: op.cambios, etiqueta: etiquetaFlauta })}</div>
+      </div>
+      ${alternativas}
+      ${lista.length ? `<p class="pistas">${lista.join(' ')}</p>` : ''}
+      ${confirmar}
+      ${botones}
+    </article>`;
+  }
+
+  function textoCambios(c) {
+    const partes = [];
+    if (c.levanta.length) partes.push('levanta ' + c.levanta.map((k) => D.LLAVES[k].corto).join(', ') + ' ↑');
+    if (c.baja.length) partes.push('baja ' + c.baja.map((k) => D.LLAVES[k].corto).join(', ') + ' ↓');
+    return partes.length ? partes.join(' · ') : 'no cambia ningún dedo';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Cabecera y pie: mascotas siempre fuera de la zona de las llaves.
+  // ---------------------------------------------------------------------------
+  $('#mascota-jirafa').innerHTML = F.JIRAFA;
+  $('#mascota-caballito').innerHTML = F.CABALLITO;
+  $('#arcoiris').innerHTML = F.ARCOIRIS;
+  $('#pie-caballito').innerHTML = F.CABALLITO;
+  $('#pie-jirafa').innerHTML = F.JIRAFA;
+
+  // ---------------------------------------------------------------------------
+  // Pestañas. Salir de una pantalla apaga lo que tenga en marcha (bucle, micrófono).
+  // ---------------------------------------------------------------------------
+  let vistaActual = 'notas';
+  const alSalir = { notas: () => pararBucle(), afinador: () => apagarAfinador(), largas: () => pararLarga(), laminas: () => {} };
+
+  function mostrarVista(nombre) {
+    if (nombre === vistaActual) return;
+    alSalir[vistaActual]();
+    vistaActual = nombre;
+    document.querySelectorAll('.vista').forEach((v) => { v.hidden = v.id !== 'vista-' + nombre; });
+    document.querySelectorAll('.pestana').forEach((b) => {
+      if (b.dataset.vista === nombre) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (nombre === 'laminas') pintarLaminas();
+    if (nombre === 'largas') pintarLarga();
+    history.replaceState(null, '', '#' + nombre);
+  }
+  document.querySelectorAll('.pestana').forEach((b) => b.addEventListener('click', () => mostrarVista(b.dataset.vista)));
+
+  // ---------------------------------------------------------------------------
+  // Que el iPad no apague la pantalla mientras se practica (bucle, afinador, nota larga).
+  // Cada pantalla pide y suelta lo suyo; la pantalla se suelta cuando nadie la pide.
+  // Si el navegador no lo admite, no pasa nada: sólo se apagará como siempre.
+  // ---------------------------------------------------------------------------
+  const quienPide = new Set();
+  let cerrojo = null;
+  async function pantallaEncendida(quien, encender) {
+    if (encender) quienPide.add(quien); else quienPide.delete(quien);
+    if (!('wakeLock' in navigator)) return;
+    try {
+      if (quienPide.size && !cerrojo) {
+        cerrojo = await navigator.wakeLock.request('screen');
+        cerrojo.addEventListener('release', () => { cerrojo = null; });
+      } else if (!quienPide.size && cerrojo) {
+        await cerrojo.release();
+        cerrojo = null;
+      }
+    } catch (e) { console.warn('La pantalla puede apagarse sola:', e); }
+  }
+  // Al volver a la app el navegador suelta el cerrojo: se pide otra vez si sigue haciendo falta.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && quienPide.size && !cerrojo) pantallaEncendida([...quienPide][0], true);
+  });
+
+  // ============================================================================
+  // PANTALLA NOTAS
+  // ============================================================================
+  function pintarSelector() {
+    $('#familias').innerHTML = D.FAMILIAS.map((f) => `
+      <fieldset class="familia">
+        <legend>${f.nombre}${f.enarmonico ? `<span class="enarmonico"> ${f.enarmonico}</span>` : ''}</legend>
+        ${f.octavas.map((o) => {
+          const id = f.id + o;
+          const nota = D.PORID[id];
+          const pendiente = nota.digitaciones.some((d) => !d.estado.confirmada);
+          return `<label class="ficha-nota">
+            <input type="checkbox" value="${id}" ${estado.seleccion.includes(id) ? 'checked' : ''}
+              aria-label="${nota.nombreCompleto}${pendiente ? ', con digitación a confirmar' : ''}">
+            <span>${o}${pendiente ? '<sup aria-hidden="true">⚠</sup>' : ''}</span></label>`;
+        }).join('')}
+      </fieldset>`).join('');
+    actualizarSelector();
+  }
+
+  function actualizarSelector() {
+    const lleno = estado.seleccion.length >= MAX_NOTAS;
+    document.querySelectorAll('#familias input').forEach((c) => {
+      c.checked = estado.seleccion.includes(c.value);
+      c.disabled = lleno && !c.checked;
+    });
+    const n = estado.seleccion.length;
+    $('#contador').textContent = n + ' de ' + MAX_NOTAS + (lleno ? ' · quita una para cambiarla' : '');
+    $('#aviso-vacio').textContent = n < MIN_NOTAS
+      ? (n === 0 ? 'Elige notas arriba para ver sus tarjetas.' : 'Elige ' + (MIN_NOTAS - n) + ' más para practicar el bucle.')
+      : '';
+    $('#bucle-boton').disabled = n < 2;
+  }
+
+  $('#familias').addEventListener('change', (e) => {
+    const c = e.target;
+    if (c.type !== 'checkbox') return;
+    pararBucle();
+    if (c.checked && !estado.seleccion.includes(c.value)) estado.seleccion.push(c.value);
+    if (!c.checked) estado.seleccion = estado.seleccion.filter((id) => id !== c.value);
+    guardar();
+    actualizarSelector();
+    pintarTarjetas();
+  });
+  $('#ordenar').addEventListener('click', () => {
+    pararBucle();
+    estado.seleccion.sort((a, b) => D.PORID[a].midi - D.PORID[b].midi);
+    guardar();
+    pintarTarjetas();
+  });
+  const tapar = $('#tapar');
+  tapar.checked = estado.tapar;
+  tapar.addEventListener('change', () => {
+    estado.tapar = tapar.checked;
+    destapadas.clear();
+    guardar();
+    pintarTarjetas();
+  });
+  document.querySelectorAll('[data-grupo]').forEach((b) => b.addEventListener('click', () => {
+    pararBucle();
+    estado.seleccion = b.dataset.grupo.split(' ');
+    destapadas.clear();
+    guardar();
+    actualizarSelector();
+    pintarTarjetas();
+  }));
+
+  $('#limpiar').addEventListener('click', () => {
+    pararBucle();
+    estado.seleccion = [];
+    guardar();
+    actualizarSelector();
+    pintarTarjetas();
+  });
+
+  // Tarjetas. En el bucle, la activa enseña qué llaves cambian hacia la siguiente.
+  let activa = null;
+  const destapadas = new Set();
+  function pintarTarjetas() {
+    const notas = estado.seleccion.map((id) => D.PORID[id]);
+    $('#tarjetas').innerHTML = notas.map((nota, i) => {
+      let cambios = null;
+      if (activa === i && notas.length > 1) {
+        const sig = notas[(i + 1) % notas.length];
+        cambios = cambiosEntre(digitacion(nota), digitacion(sig));
+      }
+      const tapada = estado.tapar && !metronomo && !destapadas.has(nota.id);
+      return tarjeta(nota, { activa: activa === i, cambios, indice: i, tapada });
+    }).join('');
+  }
+
+  $('#tarjetas').addEventListener('click', (e) => {
+    const destapar = e.target.closest('[data-destapar]');
+    if (destapar) {
+      destapadas.add(destapar.dataset.destapar);
+      pintarTarjetas();
+      const flauta = document.querySelector(`.tarjeta[data-nota="${destapar.dataset.destapar}"] .flauta`);
+      if (flauta) { flauta.setAttribute('tabindex', '-1'); flauta.focus(); }
+      return;
+    }
+    const escuchar = e.target.closest('[data-escuchar]');
+    if (escuchar) {
+      const nota = D.PORID[escuchar.dataset.escuchar];
+      S.tocarNota(nota.frecuencia, 1.6);
+      return;
+    }
+    const quitar = e.target.closest('[data-quitar]');
+    if (quitar) {
+      pararBucle();
+      estado.seleccion = estado.seleccion.filter((id) => id !== quitar.dataset.quitar);
+      guardar();
+      actualizarSelector();
+      pintarTarjetas();
+    }
+  });
+  $('#tarjetas').addEventListener('change', (e) => {
+    const r = e.target;
+    if (r.type !== 'radio') return;
+    estado.alternativa[r.dataset.nota] = r.value;
+    guardar();
+    pintarTarjetas();
+    const vuelta = document.querySelector(`input[name="alt-${r.dataset.nota}"][value="${r.value}"]`);
+    if (vuelta) vuelta.focus();
+  });
+
+  // --------------------------- Bucle con metrónomo ---------------------------
+  let metronomo = null;
+  const tempo = $('#tempo'), pulsos = $('#pulsos'), conNota = $('#con-nota'), conClic = $('#con-clic');
+  tempo.value = estado.tempo; $('#tempo-valor').textContent = estado.tempo;
+  pulsos.value = String(estado.pulsos);
+  conNota.checked = estado.conNota;
+  conClic.checked = estado.conClic !== false;
+
+  function ajustesBucle() {
+    estado.tempo = Number(tempo.value);
+    estado.pulsos = Number(pulsos.value);
+    estado.conNota = conNota.checked;
+    estado.conClic = conClic.checked;
+    $('#tempo-valor').textContent = estado.tempo;
+    guardar();
+    if (metronomo) Object.assign(metronomo.op, { tempo: estado.tempo, pulsosPorNota: estado.pulsos, conNota: estado.conNota, conClic: estado.conClic });
+  }
+  [tempo, pulsos, conNota, conClic].forEach((c) => c.addEventListener('input', ajustesBucle));
+
+  function empezarBucle() {
+    const notas = estado.seleccion.map((id) => D.PORID[id]);
+    if (notas.length < 2) return;
+    metronomo = new S.Metronomo({
+      tempo: estado.tempo, pulsosPorNota: estado.pulsos, numNotas: notas.length, conNota: estado.conNota, conClic: estado.conClic,
+      frecuencias: notas.map((n) => n.frecuencia),
+      cuenta: estado.pulsos,
+      alPulso(indice, pulso) {
+        if (indice === -1) {
+          const numeros = Array.from({ length: metronomo.cuenta }, (_, i) => `<span class="cuenta${i === pulso ? ' ahora' : ''}">${i + 1}</span>`).join('');
+          $('#bucle-estado').innerHTML = `<span class="cuenta-fila" aria-hidden="true">${numeros}</span><span>Prepárate: empieza <strong>${notas[0].nombre}</strong></span>`;
+          return;
+        }
+        if (indice !== activa) {
+          activa = indice;
+          pintarTarjetas();
+          const t = document.querySelectorAll('#tarjetas .tarjeta')[indice];
+          if (t) t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }
+        const nota = notas[indice], sig = notas[(indice + 1) % notas.length];
+        const puntos = Array.from({ length: metronomo.op.pulsosPorNota }, (_, i) =>
+          `<span class="punto${i === pulso ? ' ahora' : ''}${i < pulso ? ' hecho' : ''}"></span>`).join('');
+        $('#bucle-estado').innerHTML = `<span class="pulsos-puntos" aria-hidden="true">${puntos}</span>
+          <span>Ahora <strong>${nota.nombre}</strong> → siguiente <strong>${sig.nombre}</strong>: ${textoCambios(cambiosEntre(digitacion(nota), digitacion(sig)))}</span>`;
+      }
+    });
+    metronomo.empezar();
+    pintarTarjetas();
+    pantallaEncendida('bucle', true);
+    $('#bucle-boton').textContent = '■ Parar el bucle';
+  }
+  function pararBucle() {
+    if (!metronomo) return;
+    metronomo.parar();
+    metronomo = null;
+    activa = null;
+    pantallaEncendida('bucle', false);
+    $('#bucle-boton').textContent = '▶ Empezar el bucle';
+    $('#bucle-estado').textContent = '';
+    pintarTarjetas();
+  }
+  $('#bucle-boton').addEventListener('click', () => {
+    S.contexto();
+    if (metronomo) pararBucle(); else empezarBucle();
+  });
+
+  // ============================================================================
+  // AFINADOR
+  // ============================================================================
+  let escuchaAfinador = null;
+  const botonAfinador = $('#afinador-boton');
+
+  async function encenderAfinador() {
+    botonAfinador.disabled = true;
+    botonAfinador.textContent = 'Abriendo el micrófono…';
+    $('#afinador-error').textContent = '';
+    try {
+      let ultimaNota = null;
+      escuchaAfinador = await O.escuchar((l) => {
+        const aguja = $('#medidor-aguja');
+        if (!l.frecuencia) {
+          aguja.className = 'medidor-aguja apagada';
+          $('#afinador-consejo').textContent = 'Esperando un sonido…';
+          return;
+        }
+        const nombre = D.nombreDeMidi(l.midi);
+        $('#afinador-nota').textContent = nombre;
+        $('#afinador-hz').textContent = l.frecuencia.toFixed(1).replace('.', ',') + ' Hz · ' + (l.cents > 0 ? '+' : '') + l.cents + ' cents';
+        const c = Math.max(-50, Math.min(50, l.cents));
+        aguja.style.left = (50 + c) + '%';
+        const zona = Math.abs(l.cents) <= 5 ? 'bien' : Math.abs(l.cents) <= 15 ? 'cerca' : 'lejos';
+        aguja.className = 'medidor-aguja ' + zona;
+        $('#afinador-consejo').textContent = zona === 'bien' ? '¡Afinada! 🦒'
+          : l.cents < 0 ? 'Un poco baja (' + l.cents + ')' : 'Un poco alta (+' + l.cents + ')';
+        const nota = D.NOTAS.find((n) => n.midi === l.midi);
+        if (nota && nota.id !== ultimaNota) {
+          ultimaNota = nota.id;
+          $('#afinador-tarjeta').innerHTML = tarjeta(nota, { modo: 'simple' });
+        } else if (!nota && ultimaNota !== null) {
+          ultimaNota = null;
+          $('#afinador-tarjeta').innerHTML = '<p class="explicacion">Esa nota está fuera de Do4–Do7.</p>';
+        }
+      });
+      botonAfinador.textContent = '■ Apagar el micrófono';
+      pantallaEncendida('afinador', true);
+    } catch (err) {
+      escuchaAfinador = null;
+      botonAfinador.textContent = '🎤 Encender el micrófono';
+      $('#afinador-error').textContent = mensajeMicro(err);
+    } finally {
+      botonAfinador.disabled = false;
+    }
+  }
+  function apagarAfinador() {
+    if (!escuchaAfinador) return;
+    escuchaAfinador.parar();
+    escuchaAfinador = null;
+    pantallaEncendida('afinador', false);
+    botonAfinador.textContent = '🎤 Encender el micrófono';
+    $('#medidor-aguja').className = 'medidor-aguja apagada';
+    $('#afinador-consejo').textContent = '';
+  }
+  botonAfinador.addEventListener('click', () => (escuchaAfinador ? apagarAfinador() : encenderAfinador()));
+
+  function mensajeMicro(err) {
+    if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+      return 'El micrófono no tiene permiso. Dale permiso en el navegador; si abriste el archivo con doble clic, ábrelo desde la web (https).';
+    }
+    if (err && err.name === 'NotFoundError') return 'No se encuentra ningún micrófono.';
+    return 'No se pudo abrir el micrófono: ' + (err && err.message ? err.message : err);
+  }
+
+  // ============================================================================
+  // NOTAS LARGAS
+  // ============================================================================
+  const selNota = $('#largas-nota'), objetivo = $('#largas-objetivo'), usarMicro = $('#largas-micro');
+  selNota.innerHTML = D.NOTAS.map((n) => `<option value="${n.id}">${n.nombreCompleto}</option>`).join('');
+  objetivo.value = estado.objetivoLarga || 8;
+  usarMicro.checked = Boolean(estado.microLarga);
+
+  function notaLarga() {
+    return D.PORID[estado.notaLarga] || D.PORID[estado.seleccion[0]] || D.PORID.G4;
+  }
+  function pintarLarga() {
+    const nota = notaLarga();
+    selNota.value = nota.id;
+    $('#largas-objetivo-valor').textContent = objetivo.value + ' s';
+    $('#largas-tarjeta').innerHTML = tarjeta(nota, { modo: 'simple' });
+    const marca = estado.marcas[nota.id];
+    $('#largas-marca').textContent = marca ? 'Tu mejor marca en ' + nota.nombre + ': ' + fmtSeg(marca) : 'Todavía no hay marca en ' + nota.nombre + '.';
+  }
+  selNota.addEventListener('change', () => { pararLarga(); estado.notaLarga = selNota.value; guardar(); pintarLarga(); });
+  objetivo.addEventListener('input', () => { estado.objetivoLarga = Number(objetivo.value); guardar(); $('#largas-objetivo-valor').textContent = objetivo.value + ' s'; });
+  usarMicro.addEventListener('change', () => { pararLarga(); estado.microLarga = usarMicro.checked; guardar(); });
+  $('#largas-escuchar').addEventListener('click', () => S.tocarNota(notaLarga().frecuencia, 2.5));
+
+  const CIRCUNFERENCIA = 2 * Math.PI * 52;
+  const anillo = $('#largas-anillo');
+  anillo.style.strokeDasharray = CIRCUNFERENCIA;
+
+  let larga = null; // { fase, inicio, reloj, escucha, ultimoSonido, conseguido }
+  function ponerFase(texto, clase) {
+    $('#largas-fase').textContent = texto;
+    $('#largas-fase').className = 'largas-fase ' + (clase || '');
+  }
+  function dibujarTiempo(seg) {
+    $('#largas-numero').textContent = fmtSeg(seg);
+    const meta = Number(objetivo.value);
+    anillo.style.strokeDashoffset = CIRCUNFERENCIA * (1 - Math.min(1, seg / meta));
+    if (larga && !larga.conseguido && seg >= meta) {
+      larga.conseguido = true;
+      S.campana();
+      ponerFase('¡Objetivo conseguido! Sigue si puedes 🌟', 'conseguido');
+    }
+  }
+
+  async function empezarLarga() {
+    S.contexto();
+    $('#largas-error').textContent = '';
+    larga = { fase: 'respira', conseguido: false };
+    pantallaEncendida('largas', true);
+    $('#largas-boton').textContent = '■ Parar';
+    dibujarTiempo(0);
+    // Tres pulsos para respirar, luego campana y a soplar.
+    const c = S.contexto();
+    for (let i = 0; i < 3; i++) S.clic(c.currentTime + 0.05 + i * 1, i === 0);
+    let cuenta = 3;
+    ponerFase('Respira hondo… 3', 'respira');
+    larga.reloj = setInterval(() => {
+      cuenta--;
+      if (cuenta > 0) { ponerFase('Respira hondo… ' + cuenta, 'respira'); return; }
+      clearInterval(larga.reloj);
+      if (usarMicro.checked) esperarSonido(); else soplar();
+    }, 1000);
+  }
+
+  function soplar() {
+    S.campana();
+    larga.fase = 'sopla';
+    larga.inicio = performance.now();
+    ponerFase('¡Sopla!', 'sopla');
+    larga.reloj = setInterval(() => dibujarTiempo((performance.now() - larga.inicio) / 1000), 100);
+  }
+
+  // Con micrófono: el reloj corre mientras suena y para solo tras medio segundo de silencio.
+  async function esperarSonido() {
+    larga.fase = 'espera';
+    ponerFase('Abriendo el micrófono…', 'respira');
+    try {
+      larga.escucha = await O.escuchar((l) => {
+        if (!larga) return;
+        const suena = Boolean(l.frecuencia);
+        const ahora = performance.now();
+        if (larga.fase === 'espera' && suena) {
+          larga.fase = 'sopla';
+          larga.inicio = ahora;
+          larga.ultimoSonido = ahora;
+          ponerFase('¡Así! Aguanta…', 'sopla');
+          larga.reloj = setInterval(() => dibujarTiempo(((larga.ultimoSonido || performance.now()) - larga.inicio) / 1000), 100);
+        } else if (larga.fase === 'sopla') {
+          if (suena) larga.ultimoSonido = ahora;
+          else if (ahora - larga.ultimoSonido > 500) terminarLarga();
+        }
+      });
+      if (larga && larga.fase === 'espera') ponerFase('¡Sopla cuando quieras!', 'respira');
+    } catch (err) {
+      $('#largas-error').textContent = mensajeMicro(err) + ' Sigo sin micrófono.';
+      if (larga) soplar();
+    }
+  }
+
+  function terminarLarga() {
+    if (!larga) return;
+    const nota = notaLarga();
+    let seg = 0;
+    if (larga.fase === 'sopla') seg = (((larga.escucha && larga.ultimoSonido) || performance.now()) - larga.inicio) / 1000;
+    pararLarga();
+    if (seg > 0) {
+      dibujarTiempo(seg);
+      const antes = estado.marcas[nota.id] || 0;
+      if (seg > antes) {
+        estado.marcas[nota.id] = Math.round(seg * 10) / 10;
+        guardar();
+        ponerFase('¡Nueva marca! ' + fmtSeg(seg) + ' 🎉', 'conseguido');
+      } else {
+        ponerFase('Bien: ' + fmtSeg(seg), '');
+      }
+      $('#largas-marca').textContent = 'Tu mejor marca en ' + nota.nombre + ': ' + fmtSeg(estado.marcas[nota.id]);
+    }
+  }
+  function pararLarga() {
+    if (!larga) return;
+    clearInterval(larga.reloj);
+    if (larga.escucha) larga.escucha.parar();
+    larga = null;
+    pantallaEncendida('largas', false);
+    $('#largas-boton').textContent = '▶ Empezar';
+    ponerFase('Preparada', '');
+  }
+  $('#largas-boton').addEventListener('click', () => (larga ? terminarLarga() : empezarLarga()));
+
+  // ============================================================================
+  // LÁMINAS (impresión): misma tarjeta, cuatro hojas A4 apaisadas.
+  // ============================================================================
+  function hoja(numero, titulo, subtitulo, contenido) {
+    return `<div class="lamina-marco"><section class="lamina" aria-label="Lámina ${numero}">
+      <header class="lamina-cabecera">
+        <div class="lamina-mascota">${F.JIRAFA}</div>
+        <div class="lamina-titulos">
+          <span class="lamina-numero">Lámina ${numero}</span>
+          <h3>${titulo}</h3>
+          <p>${subtitulo}</p>
+        </div>
+        <div class="lamina-leyenda-mini">
+          <span class="punto-mano mi"></span> Mano izquierda <span class="punto-mano md"></span> Mano derecha
+        </div>
+        <div class="lamina-mascota">${F.CABALLITO}</div>
+      </header>
+      <div class="lamina-rejilla">${contenido}</div>
+    </section></div>`;
+  }
+
+  function pintarLaminas() {
+    const porOctava = (o) => D.NOTAS.filter((n) => n.octava === o).map((n) => tarjeta(n, { modo: 'lamina', dig: n.digitaciones[0] })).join('');
+    const alternativas = D.NOTAS.flatMap((n) => n.digitaciones.slice(1).map((d) => tarjeta(n, { modo: 'lamina', dig: d })));
+    const pendientes = [];
+    D.NOTAS.forEach((n) => n.digitaciones.forEach((d) => { if (!d.estado.confirmada) pendientes.push(n.nombre + (d.etiqueta ? ' (' + d.etiqueta + ')' : '')); }));
+    const leyenda = `<div class="leyenda">
+      <h4>Cómo se lee</h4>
+      <div class="leyenda-ejemplo">${F.flauta(['T', 'L1', 'L2', 'L3', 'Eb'], { etiqueta: 'Ejemplo: Sol4' })}</div>
+      <ul>
+        <li><strong>Relleno</strong>: llave pulsada. <strong>Blanco</strong>: llave levantada.</li>
+        <li><strong style="color:#2F4F8F">Azul</strong>: mano izquierda (MI). <strong style="color:#D65A3E">Coral</strong>: mano derecha (MD).</li>
+        <li><strong>P</strong>: pulgar · <strong>Si♭</strong> junto a P: pulgar de Si♭ · <strong>Tr1, Tr2</strong>: trinos · pie: Mi♭, Do♯ y Do.</li>
+        <li>Mismos dedos en dos octavas: la de arriba se sopla más rápido.</li>
+        <li><span class="sello-confirmar">⚠ A confirmar</span>: ${pendientes.join(', ')}.</li>
+      </ul>
+    </div>`;
+    $('#laminas').innerHTML =
+      hoja(1, 'Octava 4 · grave', 'De Do4 a Si4', porOctava(4)) +
+      hoja(2, 'Octava 5 · media', 'De Do5 a Si5', porOctava(5)) +
+      hoja(3, 'Octava 6 · aguda', 'De Do6 a Si6', porOctava(6)) +
+      hoja(4, 'Do7 y alternativas', 'La nota más aguda, los tres Si♭ y los dos Fa♯', porOctava(7) + alternativas.join('') + leyenda);
+    escalarLaminas();
+  }
+
+  // En pantalla las hojas (297 × 210 mm) se encogen para caber; al imprimir van a tamaño real.
+  function escalarLaminas() {
+    document.querySelectorAll('.lamina-marco').forEach((m) => {
+      const hojaEl = m.firstElementChild;
+      const escala = Math.min(1, m.clientWidth / hojaEl.offsetWidth);
+      hojaEl.style.transform = 'scale(' + escala + ')';
+      m.style.height = (hojaEl.offsetHeight * escala) + 'px';
+    });
+  }
+  window.addEventListener('resize', () => { if (vistaActual === 'laminas') escalarLaminas(); });
+  window.addEventListener('beforeprint', () => { if (!$('#laminas').innerHTML) pintarLaminas(); });
+  $('#imprimir').addEventListener('click', () => window.print());
+
+  // ============================================================================
+  // AYUDA (?) de cada pantalla
+  // ============================================================================
+  const AYUDA = {
+    notas: `<p><strong>Para qué sirve:</strong> ver cómo se toca cada nota y practicar el paso de una a otra.</p>
+      <ul><li>Marca de 3 a 5 notas en las columnas. Cada columna es una nota y los números, su octava.</li>
+      <li>Cada tarjeta enseña la nota en el pentagrama y la flauta: <strong>azul</strong> mano izquierda, <strong>coral</strong> mano derecha; relleno = pulsada.</li>
+      <li><strong>Para empezar</strong> elige de golpe un grupo de notas fácil.</li>
+      <li>🔊 <strong>Escuchar</strong> (o tocar el dibujo) hace sonar la nota. ✕ la quita.</li>
+      <li><strong>Tapar los dedos</strong>: la flauta se esconde para que pienses cómo se toca; tócala para comprobarlo.</li>
+      <li>En Si♭ y Fa♯ puedes elegir la digitación.</li>
+      <li><strong>Empezar el bucle</strong>: primero cuenta un compás para prepararte; luego el metrónomo pasa por las notas en orden. La pantalla no se apaga mientras suena. La tarjeta que toca se ilumina y marca en ámbar las llaves que cambian para la siguiente: ↓ bajar, ↑ levantar.</li>
+      <li>⚠ quiere decir que las fuentes no coinciden: pregúntale a la profe.</li></ul>`,
+    afinador: `<p><strong>Para qué sirve:</strong> saber si la nota está afinada.</p>
+      <ul><li>Pulsa <strong>Encender el micrófono</strong> y dale permiso.</li>
+      <li>Toca una nota: sale su nombre, y la aguja dice si está baja (izquierda) o alta (derecha). En el centro y verde, afinada.</li>
+      <li>Debajo aparece la tarjeta de la nota que suena.</li></ul>`,
+    largas: `<p><strong>Para qué sirve:</strong> practicar notas largas y ver cuánto aguantas.</p>
+      <ul><li>Elige la nota y el objetivo en segundos.</li>
+      <li><strong>Empezar</strong>: tres clics para respirar, una campanita y a soplar. Pulsa <strong>Parar</strong> al acabar el aire.</li>
+      <li>Con <strong>Que lo mida el micrófono</strong>, el reloj empieza solo al sonar y para solo al callar.</li>
+      <li>Se guarda tu mejor marca en cada nota.</li></ul>`,
+    laminas: `<p><strong>Para qué sirve:</strong> imprimir las 37 notas en cuatro hojas A4 apaisadas.</p>
+      <ul><li>Pulsa <strong>Imprimir las láminas</strong>. En el cuadro de impresión, elige orientación horizontal y sin márgenes si lo pregunta.</li>
+      <li>La lámina 4 trae Do7, las alternativas de Si♭ y Fa♯, y cómo leer los dibujos.</li></ul>`
+  };
+  $('#abrir-ayuda').addEventListener('click', () => {
+    $('#ayuda-texto').innerHTML = AYUDA[vistaActual];
+    $('#ayuda').showModal();
+  });
+
+  // ============================================================================
+  // Arranque
+  // ============================================================================
+  pintarSelector();
+  pintarTarjetas();
+  const inicial = location.hash.replace('#', '');
+  if (AYUDA[inicial] && inicial !== 'notas') mostrarVista(inicial);
+
+  // Sin internet (PWA): sólo cuando se sirve por http(s); con doble clic no hay service worker.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Sin modo sin conexión:', e));
+  }
+})();
