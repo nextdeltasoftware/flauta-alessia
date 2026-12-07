@@ -1,0 +1,8 @@
+# Índice de Backlog
+
+Cada ítem vive en su propio archivo (`docs/backlog/backlog-[tema].md`). Este índice es sólo título,
+enlace y una línea: **el estado vive en la cabecera YAML de cada ficha**.
+
+| Ítem | Resumen |
+|---|---|
+| [Producto — aplicación para la escuela de música](backlog-producto-escuela-de-musica.md) | **07/12/2026.** Requisitos de la primera conversación: materias, profesores, matrícula, aulas, cuadrante, faltas, recuperaciones, calendario y excursiones, mensajería. Se muda al repo privado del producto en la sesión de diseño |
