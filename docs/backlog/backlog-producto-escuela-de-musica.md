@@ -137,8 +137,9 @@ familias planifiquen las extraescolares sin choques.
 
 - Las hojas de cálculo del director (al buzón de entrada del repo del producto).
 - ~~El nombre del producto.~~ **Compás** (07/12/2026 21:22, Jefe de Proyecto). Como marca, la «a» lleva
-  las dos tildes a la vez, la abierta del catalán y la cerrada del castellano. Repo: `compas`. Falta
-  comprobar que no choque con una marca o un producto del sector antes de crear el repo.
+  las dos tildes a la vez, la abierta del catalán y la cerrada del castellano. Repo: `compas`. Comprobado (07/12/2026 21:26): no hay ningún software de
+  escuelas de música ni app escolar española con ese nombre (Capterra, GetApp, App Store). Sin mirar el
+  registro de marcas (OEPM/EUIPO): se mira si el producto sale a otros centros.
 
 ## Añadido después: previsión de asistencia para un día concreto
 
