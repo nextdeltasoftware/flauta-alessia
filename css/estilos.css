@@ -352,3 +352,5 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .trucos-lamina.estrecho .trucos-rejilla { margin-right: 18mm; gap: 1.8mm; }
 .flechas-explica { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: #FFF6E6; border-left: 4px solid #E8A33D; color: var(--tinta-suave); line-height: 1.4; }
 .pulsar { color: #2E9E5B; font-weight: 800; } .soltar { color: #8E5BC9; font-weight: 800; }
+.retapar { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+.retapar:focus-visible { outline: 3px solid var(--mi); outline-offset: 2px; }

@@ -43,6 +43,9 @@
   }
 
   // Qué cambia de una digitación a la siguiente.
+  // Nombre del registro de cada octava (Do4-Si4 grave … Do7 sobreaguda).
+  const REGISTRO = { 4: 'grave', 5: 'media', 6: 'aguda', 7: 'sobreaguda' };
+
   function cambiosEntre(a, b) {
     return {
       baja: b.lista.filter((k) => !a.lista.includes(k)),
@@ -66,7 +69,7 @@
   // 'simple' (afinador y notas largas).
   // ---------------------------------------------------------------------------
   function tarjeta(nota, opciones) {
-    const op = Object.assign({ modo: 'pantalla', dig: null, cambios: null, activa: false, indice: null, tapada: false }, opciones);
+    const op = Object.assign({ modo: 'pantalla', dig: null, cambios: null, activa: false, indice: null, tapada: false, retapable: false }, opciones);
     const dig = op.dig || digitacion(nota);
     const tema = ['cielo', 'lavanda', 'menta', 'melocoton'][nota.midi % 4];
     const aConfirmar = !dig.estado.confirmada;
@@ -106,13 +109,15 @@
     return `<article class="tarjeta tema-${tema}${op.activa ? ' activa' : ''}${aConfirmar ? ' pendiente' : ''}" data-nota="${nota.id}">
       <header class="tarjeta-cabecera">
         <h3 class="tarjeta-nombre">${nota.nombre}${nota.enarmonico ? ` <span class="enarmonico">· ${nota.enarmonico}</span>` : ''}</h3>
-        <span class="octava octava-${nota.octava}">Octava ${nota.octava}</span>
+        <span class="octava octava-${nota.octava}">Octava ${nota.octava} · ${REGISTRO[nota.octava]}</span>
       </header>
       <div class="tarjeta-cuerpo"${op.modo === 'pantalla' ? ` data-escuchar="${nota.id}" title="Toca para escuchar"` : ''}>
         <div class="tarjeta-pentagrama">${F.pentagrama(nota.pentagrama, 'Pentagrama: ' + nota.nombreCompleto)}</div>
         <div class="tarjeta-flauta">${op.tapada
           ? `<button type="button" class="tapa" data-destapar="${nota.id}">🙈 ¿Te la sabes?<br><small>Toca para ver los dedos</small></button>`
-          : F.flauta(dig.lista, { cambios: op.cambios, etiqueta: etiquetaFlauta })}</div>
+          : op.retapable
+            ? `<button type="button" class="retapar" data-retapar="${nota.id}" aria-label="${etiquetaFlauta}. Toca para volver a ocultar" title="Toca para volver a ocultar">${F.flauta(dig.lista, { cambios: op.cambios, etiqueta: etiquetaFlauta })}</button>`
+            : F.flauta(dig.lista, { cambios: op.cambios, etiqueta: etiquetaFlauta })}</div>
       </div>
       ${alternativas}
       ${lista.length ? `<p class="pistas">${lista.join(' ')}</p>` : ''}
@@ -254,10 +259,17 @@
 
   const tapar = $('#tapar');
   tapar.checked = estado.tapar;
+  const ocultarTodas = $('#ocultar-todas');
+  ocultarTodas.hidden = !estado.tapar;
   tapar.addEventListener('change', () => {
     estado.tapar = tapar.checked;
+    ocultarTodas.hidden = !estado.tapar;
     destapadas.clear();
     guardar();
+    pintarTarjetas();
+  });
+  ocultarTodas.addEventListener('click', () => {
+    destapadas.clear();
     pintarTarjetas();
   });
   document.querySelectorAll('[data-grupo]').forEach((b) => b.addEventListener('click', () => {
@@ -291,7 +303,9 @@
           : cambiosEntre(digitacion(nota), digitacion(notas[(i + 1) % notas.length]));
       }
       const tapada = estado.tapar && !metronomo && !destapadas.has(nota.id);
-      return tarjeta(nota, { activa: activa === i, cambios, indice: i, tapada });
+      // Destapada con «¿te la sabes?» puesto: tocar los dedos los vuelve a tapar.
+      const retapable = estado.tapar && !metronomo && destapadas.has(nota.id);
+      return tarjeta(nota, { activa: activa === i, cambios, indice: i, tapada, retapable });
     }).join('');
   }
 
@@ -302,6 +316,14 @@
       pintarTarjetas();
       const flauta = document.querySelector(`.tarjeta[data-nota="${destapar.dataset.destapar}"] .flauta`);
       if (flauta) { flauta.setAttribute('tabindex', '-1'); flauta.focus(); }
+      return;
+    }
+    const retapar = e.target.closest('[data-retapar]');
+    if (retapar) {
+      destapadas.delete(retapar.dataset.retapar);
+      pintarTarjetas();
+      const tapa = document.querySelector(`.tarjeta[data-nota="${retapar.dataset.retapar}"] .tapa`);
+      if (tapa) tapa.focus();
       return;
     }
     const escuchar = e.target.closest('[data-escuchar]');
@@ -750,7 +772,7 @@
       <li>Cada tarjeta enseña la nota en el pentagrama y la flauta: <strong>azul</strong> mano izquierda, <strong>coral</strong> mano derecha; relleno = pulsada.</li>
       <li><strong>Para empezar</strong> elige de golpe un grupo de notas fácil.</li>
       <li>🔊 <strong>Escuchar</strong> (o tocar el dibujo) hace sonar la nota. ✕ la quita.</li>
-      <li><strong>Tapar los dedos</strong>: la flauta se esconde para que pienses cómo se toca; tócala para comprobarlo.</li>
+      <li><strong>Tapar los dedos</strong>: la flauta se esconde para que pienses cómo se toca; tócala para comprobarlo y vuelve a tocar los dedos para taparla otra vez. <strong>Ocultar todas</strong> las tapa de golpe.</li>
       <li>En Si♭ y Fa♯ puedes elegir la digitación.</li>
       <li><strong>Empezar el bucle</strong>: primero cuenta un compás para prepararte; luego el metrónomo pasa por las notas en orden. La pantalla no se apaga mientras suena. La tarjeta que toca se ilumina y marca las llaves que cambian: <span class="pulsar">↓ verde, pulsar</span> y <span class="soltar">↑ morado, soltar</span>.</li>
       <li><strong>Solo el metrónomo</strong>: suenan los clics al tempo elegido, sin pasar por las notas. Úsalo para tocar a tu ritmo lo que quieras.</li>
