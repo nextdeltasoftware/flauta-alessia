@@ -90,8 +90,8 @@ son exactamente los esperados. Si se confirma una digitación, se actualiza tamb
 - **El dibujo de la flauta sale de una tabla de geometría** con las coordenadas del de Gemini, para poder
   marcar cualquier llave. El color nunca va solo: las llaves que cambian llevan flecha, y cada dibujo tiene
   su texto alternativo con las llaves en palabras.
-- **Jirafas y caballitos de mar** (los de Gemini) van en cabecera, pie y cabecera de las láminas; nunca
-  dentro del dibujo de las llaves.
+- **El elenco de mascotas**: jirafa y caballito de mar (los de Gemini), unicornio, león marino y panda rojo,
+  repartidos por la cabecera, el pie, las láminas y los truquitos; nunca dentro del dibujo de las llaves.
 - **Pantalla siempre clara**: no hay modo oscuro; la web lo declara (`color-scheme: light`) para que el iPad
   no oscurezca los controles.
 

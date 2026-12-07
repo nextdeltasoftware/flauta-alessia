@@ -1,6 +1,6 @@
 ---
 inicio: 2026-12-07 11:34
-fin: 2026-12-07 15:38
+fin: 2026-12-07 15:42
 usuario: tommy
 maquina: iMac-de-Familia-TP
 modelo: Opus 5.5 · Alto
@@ -29,6 +29,11 @@ Primer handoff del repo. Hereda de la sesión que construyó la web (commit `df7
   notas en filas sólo porque la rejilla ya era de 4 columnas, sin mirar el precedente que había en el
   repo; el de Gemini ganaba (coincide con la pantalla Notas, con las láminas plastificadas y con altura =
   agudo). Comprobado en el navegador: 37 tarjetas y 4 cuadros de trucos sin recortes, sin errores.
+- **Segunda actualización del cierre (15:42)**: truquitos con el diseño de Gemini (panel en degradado,
+  tarjetas por truco, mascota); el elenco de mascotas preferido de Alessia (jirafa, caballito de mar,
+  unicornio, león marino y panda rojo, los tres últimos dibujados nuevos) se reparte por la cabecera, el
+  pie, cada lámina y cada cuadro de trucos; y los enlaces a las láminas de Gemini pasan a botones.
+  Comprobado en el navegador, sin errores y sin recortes.
 - **Las láminas originales de Gemini** ya estaban en `fuentes/gemini/` y se publican con la web (HTML y
   PDF, comprobados con 200). No se añadieron a la pantalla: el Jefe de Proyecto prefirió probar antes las
   nuestras, y las de Gemini ya las tiene impresas. Discrepancias de Gemini, tal cual.
