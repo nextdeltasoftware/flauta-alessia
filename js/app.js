@@ -598,13 +598,18 @@
     const alternativas = D.NOTAS.flatMap((n) => n.digitaciones.slice(1).map((d) => tarjeta(n, { modo: 'lamina', dig: d })));
     const pendientes = [];
     D.NOTAS.forEach((n) => n.digitaciones.forEach((d) => { if (!d.estado.confirmada) pendientes.push(n.nombre + (d.etiqueta ? ' (' + d.etiqueta + ')' : '')); }));
+    // El dibujo de ejemplo ocupa los huecos que dejan las tarjetas en la segunda fila (la rejilla es de
+    // 4 × 3 y la tercera es la leyenda), y así la leyenda tiene la fila entera para las explicaciones.
+    const ejemplo = (tarjetas) => `<aside class="leyenda-ejemplo trucos-lamina" style="grid-column: ${tarjetas - 3} / -1">
+      <div class="trucos-cabecera"><h4>Así se lee: Sol4</h4></div>
+      <div class="leyenda-dibujo">${F.flauta(['T', 'L1', 'L2', 'L3', 'Eb'], { etiqueta: 'Ejemplo: Sol4' })}</div>
+    </aside>`;
     const leyenda = `<aside class="leyenda trucos-lamina">
       <div class="trucos-cabecera"><h4>Cómo se lee</h4><span class="trucos-chip">Guía de los dibujos</span></div>
       <div class="leyenda-cuerpo">
-        <div class="leyenda-ejemplo truco">${F.flauta(['T', 'L1', 'L2', 'L3', 'Eb'], { etiqueta: 'Ejemplo: Sol4' })}<div class="truco-cuerpo">Ejemplo: <strong>Sol4</strong></div></div>
         <div class="trucos-rejilla">
           <div class="truco"><div class="truco-titulo">⚫ Pulsada o levantada</div><div class="truco-cuerpo"><strong>Relleno</strong>: llave pulsada. <strong>Blanco</strong>: llave levantada.</div></div>
-          <div class="truco"><div class="truco-titulo">🎨 Las dos manos</div><div class="truco-cuerpo"><strong style="color:#2F4F8F">Azul</strong>: mano izquierda (MI). <strong style="color:#D65A3E">Coral</strong>: mano derecha (MD).</div></div>
+          <div class="truco"><div class="truco-titulo">🎨 Las dos manos</div><div class="truco-cuerpo"><strong style="color:#2F4F8F">Azul: mano izquierda (MI).</strong> <strong style="color:#D65A3E">Coral: mano derecha (MD).</strong></div></div>
           <div class="truco"><div class="truco-titulo">🔤 Las letras</div><div class="truco-cuerpo"><strong>P</strong>: pulgar · <strong>Si♭</strong> junto a P: pulgar de Si♭ · <strong>Tr1, Tr2</strong>: trinos · pie: Mi♭, Do♯ y Do.</div></div>
           <div class="truco"><div class="truco-titulo">👯 Octavas gemelas</div><div class="truco-cuerpo">Mismos dedos en dos octavas: la de arriba se sopla más rápido.</div></div>
           <div class="truco"><div class="truco-titulo">⚠ A confirmar con la profe</div><div class="truco-cuerpo">${pendientes.join(', ')}.</div></div>
@@ -612,11 +617,11 @@
       </div>
     </aside>`;
     $('#laminas').innerHTML = estado.ordenLaminas === 'notas'
-      ? hojasPorNota(alternativas, leyenda)
+      ? hojasPorNota(alternativas, ejemplo(alternativas.length) + leyenda)
       : hoja(1, 'Octava 4 · grave', 'De Do4 a Si4', porOctava(4)) +
         hoja(2, 'Octava 5 · media', 'De Do5 a Si5', porOctava(5)) +
         hoja(3, 'Octava 6 · aguda', 'De Do6 a Si6', porOctava(6)) +
-        hoja(4, 'Do7 y alternativas', 'La nota más aguda, los tres Si♭ y los dos Fa♯', porOctava(7) + alternativas.join('') + leyenda);
+        hoja(4, 'Do7 y alternativas', 'La nota más aguda, los tres Si♭ y los dos Fa♯', porOctava(7) + alternativas.join('') + ejemplo(alternativas.length + 1) + leyenda);
     escalarLaminas();
   }
 

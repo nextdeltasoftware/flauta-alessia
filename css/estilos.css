@@ -310,14 +310,16 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .lamina .pistas, .lamina .alt-etiqueta { font-size: 7.5pt; }
 .lamina .sello-confirmar { font-size: 7pt; padding: 0 2mm; margin: 0; }
 .lamina p.sello-confirmar { align-self: flex-start; }
-/* La leyenda ocupa la última fila entera de la lámina 4: ejemplo a la izquierda, texto a la derecha. */
+/* La leyenda ocupa la última fila entera de la última lámina; su dibujo de ejemplo, los huecos de la fila 2. */
 .leyenda { grid-column: 1 / -1; grid-row: 3; }
-.leyenda-cuerpo { flex: 1; display: grid; grid-template-columns: 62mm 1fr; gap: 3mm; min-height: 0; }
-.leyenda-ejemplo { align-items: center; justify-content: center; }
-.leyenda-ejemplo svg { width: 100%; height: auto; }
+.leyenda-cuerpo { flex: 1; display: flex; min-height: 0; }
+.leyenda-cuerpo .trucos-rejilla { flex: 1; }
+.leyenda-ejemplo { grid-row: 2; }
+.leyenda-dibujo { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.94); border-radius: 9px; }
+.leyenda-dibujo svg { max-width: 100%; max-height: 100%; }
 .leyenda .trucos-rejilla { margin-right: 0; grid-template-columns: repeat(5, 1fr); }
-.leyenda .truco-cuerpo { font-size: 9.5pt; }
-.leyenda .truco-titulo { font-size: 11pt; }
+.leyenda .truco-cuerpo { font-size: 10.5pt; }
+.leyenda .truco-titulo { font-size: 12pt; }
 
 /* -------------------------- Pantallas estrechas -------------------------- */
 @media (max-width: 900px) {

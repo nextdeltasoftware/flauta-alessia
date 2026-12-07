@@ -1,6 +1,6 @@
 ---
 inicio: 2026-12-07 11:34
-fin: 2026-12-07 15:47
+fin: 2026-12-07 15:50
 usuario: tommy
 maquina: iMac-de-Familia-TP
 modelo: Opus 5.5 · Alto
@@ -40,6 +40,9 @@ Primer handoff del repo. Hereda de la sesión que construyó la web (commit `df7
   guardado). Comprobado en la web publicada: el primer refresco tras este cambio aún sirve la versión
   anterior, porque lo sirve el service worker viejo; desde el segundo, y en adelante en el primero, sale
   lo nuevo. Sin recortes en los dos órdenes de láminas.
+- **Cuarta actualización del cierre (15:50)**: en la última lámina, el dibujo de ejemplo pasa a los huecos
+  de la segunda fila, al lado de la última alternativa, y la leyenda gana la fila entera; los textos de
+  las manos van enteros en su color. Sin recortes en los dos órdenes.
 - **Las láminas originales de Gemini** ya estaban en `fuentes/gemini/` y se publican con la web (HTML y
   PDF, comprobados con 200). No se añadieron a la pantalla: el Jefe de Proyecto prefirió probar antes las
   nuestras, y las de Gemini ya las tiene impresas. Discrepancias de Gemini, tal cual.
