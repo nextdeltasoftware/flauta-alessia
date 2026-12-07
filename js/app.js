@@ -634,20 +634,24 @@
   function trucos(grupo, columnas) {
     const notas = D.NOTAS.filter((n) => grupo.some((f) => f.id === n.familia));
     const items = [];
+    const gemelas = [];
     grupo.forEach((f) => {
       const suyas = notas.filter((n) => n.familia === f.id);
       for (let a = 0; a < suyas.length; a++) for (let b = a + 1; b < suyas.length; b++) {
-        if (D.iguales(suyas[a].digitaciones[0].lista, suyas[b].digitaciones[0].lista)) {
-          items.push(`<strong>${suyas[a].nombre} = ${suyas[b].nombre}</strong>: mismos dedos; la aguda, con el aire más rápido.`);
-        }
+        if (D.iguales(suyas[a].digitaciones[0].lista, suyas[b].digitaciones[0].lista)) gemelas.push(`<strong>${suyas[a].nombre} = ${suyas[b].nombre}</strong>`);
       }
     });
+    if (gemelas.length) items.push(['👯 Parejas gemelas', `${gemelas.join(', ')}: mismos dedos. ¡Sólo cambia la velocidad del aire!`]);
     const sinPulgar = notas.filter((n) => !n.digitaciones[0].lista.includes('T') && !n.digitaciones[0].lista.includes('BbT'));
-    if (sinPulgar.length) items.push(`Sin pulgar: <strong>${sinPulgar.map((n) => n.nombre).join(', ')}</strong>.`);
-    items.push('Para subir de octava no se sopla más fuerte: el aire va más rápido y los labios más juntos.');
+    if (sinPulgar.length) items.push(['👍 Pulgar fuera', `Se tocan sin pulgar: <strong>${sinPulgar.map((n) => n.nombre).join(', ')}</strong>.`]);
+    items.push(['🌬️ Subir de octava', 'No soples más fuerte: aire <strong>más rápido</strong> y labios <strong>más juntos</strong>.']);
     return `<aside class="trucos-lamina" style="grid-column: span ${columnas}">
-      <h4>Truquitos de esta lámina</h4><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></aside>`;
+      <div class="trucos-cabecera"><h4>Truquitos mágicos</h4><span class="trucos-chip">Memoria rápida</span></div>
+      <div class="trucos-rejilla">${items.map(([ti, cu]) => `<div class="truco"><div class="truco-titulo">${ti}</div><div class="truco-cuerpo">${cu}</div></div>`).join('')}</div>
+      <div class="trucos-mascota" aria-hidden="true">${F.CABALLITO}</div>
+    </aside>`;
   }
+
 
   document.querySelectorAll('input[name="orden-laminas"]').forEach((r) => {
     r.checked = r.value === estado.ordenLaminas;
