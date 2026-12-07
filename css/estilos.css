@@ -83,6 +83,9 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .panel-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .panel h2, .panel h3 { color: var(--lavanda-texto); }
 .explicacion { color: var(--tinta-suave); margin: 4px 0 12px; }
+.orden-laminas { border: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.orden-laminas legend { font-weight: 700; margin-bottom: 4px; }
+.orden-laminas label { display: flex; align-items: center; gap: 6px; }
 
 .boton {
   min-height: 44px; padding: 8px 16px; border-radius: 12px; border: 1.5px solid transparent;

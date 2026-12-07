@@ -19,9 +19,10 @@
   // existe se descarta en vez de romper la pantalla.
   // ---------------------------------------------------------------------------
   const estado = Object.assign(
-    { seleccion: ['B4', 'A4', 'G4'], alternativa: {}, tempo: 60, pulsos: 4, conClic: true, conNota: true, tapar: false, marcas: {}, notaLarga: null },
+    { seleccion: ['B4', 'A4', 'G4'], alternativa: {}, tempo: 60, pulsos: 4, conClic: true, conNota: true, tapar: false, marcas: {}, notaLarga: null, ordenLaminas: 'octavas' },
     leerGuardado()
   );
+  if (estado.ordenLaminas !== 'notas') estado.ordenLaminas = 'octavas';
   estado.seleccion = estado.seleccion.filter((id) => D.PORID[id]).slice(0, MAX_NOTAS);
 
   function leerGuardado() {
@@ -602,13 +603,36 @@
         <li><span class="sello-confirmar">⚠ A confirmar</span>: ${pendientes.join(', ')}.</li>
       </ul>
     </div>`;
-    $('#laminas').innerHTML =
-      hoja(1, 'Octava 4 · grave', 'De Do4 a Si4', porOctava(4)) +
-      hoja(2, 'Octava 5 · media', 'De Do5 a Si5', porOctava(5)) +
-      hoja(3, 'Octava 6 · aguda', 'De Do6 a Si6', porOctava(6)) +
-      hoja(4, 'Do7 y alternativas', 'La nota más aguda, los tres Si♭ y los dos Fa♯', porOctava(7) + alternativas.join('') + leyenda);
+    $('#laminas').innerHTML = estado.ordenLaminas === 'notas'
+      ? hojasPorNota(alternativas, leyenda)
+      : hoja(1, 'Octava 4 · grave', 'De Do4 a Si4', porOctava(4)) +
+        hoja(2, 'Octava 5 · media', 'De Do5 a Si5', porOctava(5)) +
+        hoja(3, 'Octava 6 · aguda', 'De Do6 a Si6', porOctava(6)) +
+        hoja(4, 'Do7 y alternativas', 'La nota más aguda, los tres Si♭ y los dos Fa♯', porOctava(7) + alternativas.join('') + leyenda);
     escalarLaminas();
   }
+
+  // Por notas: cada fila es una nota y cada columna una octava (4, 5, 6 y 7), para comparar la misma
+  // nota en sus octavas de un vistazo. Tres notas por hoja (la rejilla es de 4 × 3); donde la flauta
+  // no llega (Do♯7 y siguientes) queda un hueco, para que las columnas sigan alineadas por octava.
+  function hojasPorNota(alternativas, leyenda) {
+    const OCTAVAS = [4, 5, 6, 7];
+    const fila = (f) => OCTAVAS.map((o) => {
+      const n = D.NOTAS.find((x) => x.familia === f.id && x.octava === o);
+      return n ? tarjeta(n, { modo: 'lamina', dig: n.digitaciones[0] }) : '<div class="hueco-lamina" aria-hidden="true"></div>';
+    }).join('');
+    let html = '';
+    for (let i = 0; i < D.FAMILIAS.length; i += 3) {
+      const grupo = D.FAMILIAS.slice(i, i + 3);
+      html += hoja(i / 3 + 1, grupo.map((f) => f.nombre).join(' · '), 'Columnas: octava 4 · 5 · 6 · 7', grupo.map(fila).join(''));
+    }
+    return html + hoja(D.FAMILIAS.length / 3 + 1, 'Alternativas', 'Los tres Si♭ y los dos Fa♯, y cómo leer los dibujos', alternativas.join('') + leyenda);
+  }
+
+  document.querySelectorAll('input[name="orden-laminas"]').forEach((r) => {
+    r.checked = r.value === estado.ordenLaminas;
+    r.addEventListener('change', () => { estado.ordenLaminas = r.value; guardar(); pintarLaminas(); });
+  });
 
   // En pantalla las hojas (297 × 210 mm) se encogen para caber; al imprimir van a tamaño real.
   function escalarLaminas() {
@@ -645,9 +669,10 @@
       <li><strong>Empezar</strong>: tres clics para respirar, una campanita y a soplar. Pulsa <strong>Parar</strong> al acabar el aire.</li>
       <li>Con <strong>Que lo mida el micrófono</strong>, el reloj empieza solo al sonar y para solo al callar.</li>
       <li>Se guarda tu mejor marca en cada nota.</li></ul>`,
-    laminas: `<p><strong>Para qué sirve:</strong> imprimir las 37 notas en cuatro hojas A4 apaisadas.</p>
-      <ul><li>Pulsa <strong>Imprimir las láminas</strong>. En el cuadro de impresión, elige orientación horizontal y sin márgenes si lo pregunta.</li>
-      <li>La lámina 4 trae Do7, las alternativas de Si♭ y Fa♯, y cómo leer los dibujos.</li></ul>`
+    laminas: `<p><strong>Para qué sirve:</strong> imprimir las 37 notas en hojas A4 apaisadas.</p>
+      <ul><li>Elige el <strong>orden</strong>: <strong>por octavas</strong> (cuatro hojas, una por octava) o <strong>por notas</strong> (cinco hojas: cada fila es una nota con sus octavas en columnas, para comparar Do4, Do5, Do6 y Do7 juntas). Se recuerda para la próxima vez.</li>
+      <li>Pulsa <strong>Imprimir las láminas</strong>. En el cuadro de impresión, elige orientación horizontal y sin márgenes si lo pregunta.</li>
+      <li>La última lámina trae las alternativas de Si♭ y Fa♯ y cómo leer los dibujos (por octavas, también Do7).</li></ul>`
   };
   $('#abrir-ayuda').addEventListener('click', () => {
     $('#ayuda-texto').innerHTML = AYUDA[vistaActual];

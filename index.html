@@ -141,7 +141,12 @@
   <section class="vista" id="vista-laminas" hidden aria-labelledby="titulo-laminas">
     <div class="panel laminas-cabecera">
       <h2 id="titulo-laminas">Láminas para imprimir</h2>
-      <p class="explicacion">Cuatro hojas A4 apaisadas con las 37 notas y las alternativas. Salen de la misma tabla que las tarjetas.</p>
+      <p class="explicacion">Hojas A4 apaisadas con las 37 notas y las alternativas. Salen de la misma tabla que las tarjetas.</p>
+      <fieldset class="orden-laminas">
+        <legend>Orden de las láminas</legend>
+        <label><input type="radio" name="orden-laminas" value="octavas"> Por octavas (una hoja por octava)</label>
+        <label><input type="radio" name="orden-laminas" value="notas"> Por notas (Do4, Do5, Do6 y Do7 en la misma fila)</label>
+      </fieldset>
       <button type="button" class="boton principal" id="imprimir">🖨️ Imprimir las láminas</button>
     </div>
     <div class="laminas" id="laminas"></div>
