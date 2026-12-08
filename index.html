@@ -29,6 +29,7 @@
 <nav class="pestanas" aria-label="Secciones">
   <button type="button" class="pestana" data-vista="notas" aria-current="page">🎵 Notas</button>
   <button type="button" class="pestana" data-vista="pasajes">🎼 Pasajes</button>
+  <button type="button" class="pestana" data-vista="fundamentos">📚 Fundamentos</button>
   <button type="button" class="pestana" data-vista="afinador">🎯 Afinador</button>
   <button type="button" class="pestana" data-vista="largas">🌬️ Notas largas</button>
   <button type="button" class="pestana" data-vista="laminas">🖨️ Láminas</button>
@@ -119,7 +120,10 @@
     <div id="pj-cuerpo" hidden>
       <div class="panel pj-escribir">
         <div class="panel-cabecera">
-          <h3>Añade notas y silencios</h3>
+          <div class="titulo-con-sub">
+            <h3>Mi primer compositor</h3>
+            <p class="subtitulo-panel">Añade notas y silencios</p>
+          </div>
           <div class="selector-acciones">
             <button type="button" class="boton suave" id="pj-deshacer">↶ Quitar la última</button>
             <button type="button" class="boton suave" id="pj-vaciar">Quitar todas</button>
@@ -130,7 +134,7 @@
           <label class="control casilla"><input type="checkbox" id="pj-puntillo"> Con puntillo</label>
           <button type="button" class="boton principal" id="pj-silencio">＋ Silencio</button>
         </div>
-        <p class="explicacion pj-explica">Elige la figura y toca las notas: se añaden al final, en orden.</p>
+        <p class="explicacion pj-explica">Elige la figura y toca las notas: se añaden al final, en orden. Si quieres, luego puedes cambiar el orden con las flechas ◀ ▶ de cada ficha.</p>
         <div class="familias" id="pj-familias"></div>
       </div>
 
@@ -163,6 +167,12 @@
   </section>
 
   <!-- ============================ AFINADOR ============================ -->
+  <!-- ============================ FUNDAMENTOS ============================ -->
+  <section class="vista" id="vista-fundamentos" hidden aria-labelledby="titulo-fundamentos">
+    <h2 id="titulo-fundamentos" class="solo-lector">Fundamentos de música</h2>
+    <div id="fu"></div>
+  </section>
+
   <section class="vista" id="vista-afinador" hidden aria-labelledby="titulo-afinador">
     <div class="panel afinador">
       <h2 id="titulo-afinador">Afinador</h2>
@@ -257,6 +267,8 @@
 <script src="js/pasajes.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pantalla-pasajes.js"></script>
+<script src="js/fundamentos-datos.js"></script>
+<script src="js/pantalla-fundamentos.js"></script>
 <script type="module" src="js/nube.js"></script>
 </body>
 </html>

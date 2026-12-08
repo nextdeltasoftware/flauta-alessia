@@ -16,10 +16,17 @@ Web para practicar la flauta travesera, nivel 0. Flauta sistema Boehm con pie de
     cambian hacia la siguiente.
 - **Pasajes**: trozos de una canción para repasar con su ritmo. Cada perfil (basta un nombre, sin
   contraseña) guarda sus canciones, y cada canción sus pasajes; se ven desde cualquier aparato. Se añaden
-  notas y silencios eligiendo la figura (redonda a semicorchea) y el puntillo; cada ficha dice en qué compás
+  notas y silencios eligiendo la figura (redonda a semifusa) y el puntillo; cada ficha dice en qué compás
   y pulso cae. Cada pasaje tiene su compás (2/4, 3/4, 4/4), su tempo, sus **compases de espera** antes de
   empezar y los de **entre vueltas** (por defecto, los mismos). El bucle repite el pasaje iluminando la ficha
   que suena; si el último compás queda corto, avisa y lo completa con silencio.
+- **Fundamentos**: lo básico de la música para niñas de 7 a 10 años, presentado por las mascotas, en seis
+  apartados: **Historia** (una línea del tiempo, de la flauta de hueso de hace 35.000 años a hoy),
+  **Notación** (una partitura de dos compases en la que se toca cada parte para saber qué es y de dónde
+  viene), **Figuras** (la «pizza» de las figuras, la tabla de la redonda a la semifusa con su silencio y un
+  compás de cada una para oír), **Instrumentos** (piano, violín y flauta, un teclado que suena y las familias
+  de la orquesta), **Matices** (pp a ff, crescendo, tempos, legato, staccato y calderón, todos con sonido) y
+  un **¡Quiz!** de 10 preguntas sacadas de 46, de todos los temas, con estrellas y mejor marca.
 - **Afinador**: con el micrófono. Nombre de la nota, aguja en cents y la tarjeta de la nota que suena.
 - **Notas largas**: tres pulsos para respirar, campanita y a soplar, con objetivo en segundos y mejor marca
   por nota. Con la casilla del micrófono, el reloj arranca y para solo.
@@ -100,8 +107,15 @@ son exactamente los esperados. Si se confirma una digitación, se actualiza tamb
   forma de lo que se guarda y no dejan borrar perfiles. Cada perfil es un documento con las canciones y los
   pasajes en mapas por identificador, para que cada cambio se escriba en su campo: dos aparatos que tocan
   pasajes distintos no se pisan; si tocan el mismo, gana el último en subir.
+- **El contenido de Fundamentos se contrastó con fuentes** (08/12/2026), no se escribió de memoria: la flauta
+  de Hohle Fels (unos 35.000 años, hueso de buitre), Guido d'Arezzo y el himno *Ut queant laxis* (el Ut
+  pasó a Do en el siglo XVII), Cristofori y el piano (hacia 1700; las fuentes dudan entre 1700 y 1709) y la
+  flauta de Boehm (1847). Donde las fuentes no dan una fecha exacta, el texto dice «hacia» o «unos». Las
+  preguntas del quiz viven en `js/fundamentos-datos.js`, con la respuesta buena siempre la primera (la
+  partida las baraja), y su banco comprueba que cada una tiene una sola buena y que la partida la apunta bien.
 - **Pasajes cuenta en negras**: los compases que se ofrecen (2/4, 3/4, 4/4) tienen la negra como pulso. El
-  6/8 se dejó fuera porque su pulso es la negra con puntillo y cambiaría el metrónomo. El ritmo se calcula
+  6/8 se dejó fuera porque su pulso es la negra con puntillo y cambiaría el metrónomo. Con fusa y semifusa
+  los pulsos caen en treintaidosavos de negra, y cada ficha los escribe en fracción (1³⁄₁₆), nunca en decimales. El ritmo se calcula
   en `js/pasajes.js`, sin pantalla ni sonido, y lo comprueba su banco.
 - **El metrónomo programa los clics en el reloj de audio** con antelación, no con `setInterval`, que se
   desfasa cuando el iPad va justo.
@@ -124,6 +138,9 @@ son exactamente los esperados. Si se confirma una digitación, se actualiza tamb
 - **La impresión real**: las cuatro láminas se midieron en pantalla y ninguna tarjeta se sale de su
   hueco, pero no se ha impreso ninguna. En el cuadro de impresión: horizontal y sin márgenes.
 - **El sonido** se probó sólo en el navegador de trabajo, no en el iPad.
+- **Fundamentos en el iPad**: el sonido de los matices (el volumen de pp a ff) y el teclado sólo se han oído en el
+  navegador de trabajo. Se ha medido que las seis pestañas caben en una fila desde 744 px de ancho (iPad mini en
+  vertical), no en un iPad de verdad.
 - **Pasajes sin internet**: la copia local de Firestore no se ha probado en modo avión; se comprueba igual
   que el resto, en GitHub Pages.
 
@@ -139,11 +156,14 @@ js/oido.js            micrófono y detección de altura
 js/pasajes.js         el ritmo de los pasajes: figuras, compases, la vuelta del bucle
 js/app.js             Notas, Afinador, Notas largas y Láminas
 js/pantalla-pasajes.js  la pantalla Pasajes
+js/fundamentos-datos.js las preguntas del quiz de Fundamentos y cómo se arma una partida
+js/pantalla-fundamentos.js  la pantalla Fundamentos de música
 js/nube.js            Firestore: perfiles, canciones y pasajes (módulo)
 firestore.rules       reglas de la base, que se publican a mano en la consola de Firebase
 sw.js, manifest.webmanifest, img/   PWA e iconos
 pruebas/datos.test.js banco de la tabla
 pruebas/pasajes.test.js  banco del ritmo de los pasajes
+pruebas/fundamentos.test.js  banco del quiz
 fuentes/              la lámina de Gemini (HTML y PDF) y la nota de fuentes
 ```
 

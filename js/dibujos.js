@@ -119,6 +119,20 @@
    * Pentagrama en clave de sol (el de Gemini). notas: [{ paso, alt }], paso Do4 = -2 … Do7 = 19.
    * Con dos notas (enarmónicos) las pinta lado a lado con un «=».
    */
+  /*
+   * Clave de sol para un pentagrama cuya primera línea está en y0 y cuyas líneas distan gap. El rizo
+   * se enrosca en la segunda línea (la del Sol). La usan el pentagrama de las tarjetas y Fundamentos.
+   */
+  function claveSol(y0, gap, x) {
+    const s = gap / 8;
+    return `
+      <g class="clave-sol" transform="translate(${x || 0}, ${(y0 - 18 * s).toFixed(2)}) scale(${s.toFixed(4)})" fill="none" stroke="#2C303A" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23,59 C18,63 12,60 13,55 C14,51 19,51 20,55 C20.5,57 19,59 17.5,58" stroke-width="1.95" fill="#2C303A" fill-opacity="0.12"/>
+        <path d="M22.5,58.5 L20,11 C20,5.5 25.5,4.5 27.5,9 C29.5,14 23,21 16.5,27.5 C10,34 9,43.5 14.5,48.5 C20,53 29.5,50 30,43 C30.5,36.5 24.5,33.5 19.5,35.5 C15.5,37 15,42 18,44.5 C20.5,46.5 24,45 23.5,41.5" stroke-width="2.15"/>
+        <circle cx="20" cy="42" r="1.4" fill="#6B53A0" stroke="none"/>
+      </g>`;
+  }
+
   // figura (opcional, sólo con una nota): { id: 'redonda'…'semifusa', puntillo } para Pasajes. Sin ella
   // se pinta como hasta ahora (cabeza rellena y plica), que es lo que usan Notas y las láminas.
   function pentagrama(notas, etiqueta, figura) {
@@ -137,13 +151,7 @@
       const y = (y0 + i * gap).toFixed(2);
       lineas += `<line x1="4" y1="${y}" x2="${W - 4}" y2="${y}" stroke="#545B6E" stroke-width="1.05"/>`;
     }
-    const s = gap / 8;
-    const clave = `
-      <g transform="translate(0, ${(y0 - 18 * s).toFixed(2)}) scale(${s.toFixed(4)})" fill="none" stroke="#2C303A" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M23,59 C18,63 12,60 13,55 C14,51 19,51 20,55 C20.5,57 19,59 17.5,58" stroke-width="1.95" fill="#2C303A" fill-opacity="0.12"/>
-        <path d="M22.5,58.5 L20,11 C20,5.5 25.5,4.5 27.5,9 C29.5,14 23,21 16.5,27.5 C10,34 9,43.5 14.5,48.5 C20,53 29.5,50 30,43 C30.5,36.5 24.5,33.5 19.5,35.5 C15.5,37 15,42 18,44.5 C20.5,46.5 24,45 23.5,41.5" stroke-width="2.15"/>
-        <circle cx="20" cy="42" r="1.4" fill="#6B53A0" stroke="none"/>
-      </g>`;
+    const clave = claveSol(y0, gap);
 
     const xs = notas.length === 1 ? [66] : [55, 94];
     let cabezas = '';
@@ -365,5 +373,5 @@
     return `<svg class="figura" viewBox="0 0 40 56" role="img" aria-label="${etiqueta || ''}">${cuerpo}</svg>`;
   }
 
-  raiz.FlautaDibujos = { flauta, pentagrama, figura, JIRAFA, CABALLITO, UNICORNIO, LEON_MARINO, PANDA_ROJO, ARCOIRIS, GEOMETRIA };
+  raiz.FlautaDibujos = { flauta, pentagrama, figura, claveSol, JIRAFA, CABALLITO, UNICORNIO, LEON_MARINO, PANDA_ROJO, ARCOIRIS, GEOMETRIA };
 })(typeof window !== 'undefined' ? window : globalThis);
