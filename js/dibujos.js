@@ -115,7 +115,9 @@
    * Pentagrama en clave de sol (el de Gemini). notas: [{ paso, alt }], paso Do4 = -2 … Do7 = 19.
    * Con dos notas (enarmónicos) las pinta lado a lado con un «=».
    */
-  function pentagrama(notas, etiqueta) {
+  // figura (opcional, sólo con una nota): { id: 'redonda'…'semicorchea', puntillo } para Pasajes. Sin ella
+  // se pinta como hasta ahora (cabeza rellena y plica), que es lo que usan Notas y las láminas.
+  function pentagrama(notas, etiqueta, figura) {
     const W = 116, H = 86;
     const maxPaso = Math.max(...notas.map((n) => n.paso));
     let y0 = 23, gap = 7.4;
@@ -173,14 +175,33 @@
           <path d="M${ax - 1.9},${(cy - 0.9).toFixed(2)} C${ax + 3},${(cy - 3.8).toFixed(2)} ${ax + 3.8},${(cy + 1).toFixed(2)} ${ax - 1.9},${(cy + 3.3).toFixed(2)}" stroke-width="1.45"/></g>`;
       }
       const rx = Math.max(3.8, gap * 0.67), ry = Math.max(2.65, gap * 0.47);
-      cabezas += `<ellipse cx="${cx}" cy="${cy.toFixed(2)}" rx="${rx.toFixed(2)}" ry="${ry.toFixed(2)}" transform="rotate(-18 ${cx} ${cy.toFixed(2)})" fill="#2C303A"/>`;
+      const fid = figura ? figura.id : 'negra';
+      const hueca = fid === 'redonda' || fid === 'blanca';
+      cabezas += hueca
+        ? `<ellipse cx="${cx}" cy="${cy.toFixed(2)}" rx="${(rx - 0.6).toFixed(2)}" ry="${(ry - 0.6).toFixed(2)}" transform="rotate(-18 ${cx} ${cy.toFixed(2)})" fill="none" stroke="#2C303A" stroke-width="1.5"/>`
+        : `<ellipse cx="${cx}" cy="${cy.toFixed(2)}" rx="${rx.toFixed(2)}" ry="${ry.toFixed(2)}" transform="rotate(-18 ${cx} ${cy.toFixed(2)})" fill="#2C303A"/>`;
       const plica = Math.min(20.5, Math.max(15.5, gap * 2.95));
-      if (n.paso < 4) {
-        const sx = cx + rx - 0.55;
-        cabezas += `<line x1="${sx.toFixed(2)}" y1="${(cy - 0.7).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${(cy - plica).toFixed(2)}" stroke="#2C303A" stroke-width="1.4" stroke-linecap="round"/>`;
-      } else {
-        const sx = cx - rx + 0.55;
-        cabezas += `<line x1="${sx.toFixed(2)}" y1="${(cy + 0.7).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${(cy + plica).toFixed(2)}" stroke="#2C303A" stroke-width="1.4" stroke-linecap="round"/>`;
+      // Corchea: una bandera; semicorchea: dos. Salen del extremo de la plica hacia la derecha.
+      const banderas = { corchea: 1, semicorchea: 2 }[fid] || 0;
+      if (fid !== 'redonda' && n.paso < 4) {
+        const sx = cx + rx - 0.55, fin = cy - plica;
+        cabezas += `<line x1="${sx.toFixed(2)}" y1="${(cy - 0.7).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${fin.toFixed(2)}" stroke="#2C303A" stroke-width="1.4" stroke-linecap="round"/>`;
+        for (let b = 0; b < banderas; b++) {
+          const y = fin + b * gap * 0.75;
+          cabezas += `<path d="M${sx.toFixed(2)},${y.toFixed(2)} C${(sx + 1).toFixed(2)},${(y + gap * 0.9).toFixed(2)} ${(sx + 6.5).toFixed(2)},${(y + gap * 1.1).toFixed(2)} ${(sx + 5).toFixed(2)},${(y + gap * 2.3).toFixed(2)}" fill="none" stroke="#2C303A" stroke-width="1.5" stroke-linecap="round"/>`;
+        }
+      } else if (fid !== 'redonda') {
+        const sx = cx - rx + 0.55, fin = cy + plica;
+        cabezas += `<line x1="${sx.toFixed(2)}" y1="${(cy + 0.7).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${fin.toFixed(2)}" stroke="#2C303A" stroke-width="1.4" stroke-linecap="round"/>`;
+        for (let b = 0; b < banderas; b++) {
+          const y = fin - b * gap * 0.75;
+          cabezas += `<path d="M${sx.toFixed(2)},${y.toFixed(2)} C${(sx + 1).toFixed(2)},${(y - gap * 0.9).toFixed(2)} ${(sx + 6.5).toFixed(2)},${(y - gap * 1.1).toFixed(2)} ${(sx + 5).toFixed(2)},${(y - gap * 2.3).toFixed(2)}" fill="none" stroke="#2C303A" stroke-width="1.5" stroke-linecap="round"/>`;
+        }
+      }
+      // Puntillo a la derecha de la cabeza; si la nota está en una línea, sube al espacio de encima.
+      if (figura && figura.puntillo) {
+        const enLinea = n.paso % 2 === 0;
+        cabezas += `<circle cx="${(cx + rx + 3.6).toFixed(2)}" cy="${(cy - (enLinea ? half : 0)).toFixed(2)}" r="${Math.max(1.4, gap * 0.22).toFixed(2)}" fill="#2C303A"/>`;
       }
     });
     return `<svg class="pentagrama" viewBox="0 0 ${W} ${H}" role="img" aria-label="${etiqueta || 'Pentagrama'}" xmlns="http://www.w3.org/2000/svg">${lineas}${clave}${cabezas}</svg>`;
@@ -298,5 +319,39 @@
     <path d="M41,56 Q45,59.5 49,56" fill="none" stroke="#8C5A44" stroke-width="1.6" stroke-linecap="round"/>
   </svg>`;
 
-  raiz.FlautaDibujos = { flauta, pentagrama, JIRAFA, CABALLITO, UNICORNIO, LEON_MARINO, PANDA_ROJO, ARCOIRIS, GEOMETRIA };
+  /*
+   * Figura rítmica suelta (redonda … semicorchea), de nota o de silencio, con su puntillo. Los
+   * silencios llevan un pentagrama tenue detrás porque la redonda y la blanca sólo se distinguen
+   * por la línea de la que cuelgan o sobre la que se apoyan.
+   */
+  function figura(id, puntillo, silencio, etiqueta) {
+    const tinta = '#2C303A';
+    let cuerpo = '';
+    if (silencio) {
+      for (let i = 0; i < 5; i++) cuerpo += `<line x1="4" y1="${12 + i * 8}" x2="36" y2="${12 + i * 8}" stroke="#C9C3D8" stroke-width="1"/>`;
+      if (id === 'redonda') cuerpo += `<rect x="12" y="20" width="15" height="5" fill="${tinta}"/>`;
+      else if (id === 'blanca') cuerpo += `<rect x="12" y="23" width="15" height="5" fill="${tinta}"/>`;
+      else if (id === 'negra') cuerpo += `<path d="M16,12 L23,20 L17.5,27 L24.5,35 C18,32 14.5,36 20,42" fill="none" stroke="${tinta}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      else {
+        const dobles = id === 'semicorchea';
+        cuerpo += `<path d="M14,22 Q20,25 26,19 L19,${dobles ? 44 : 38}" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="15" cy="20" r="2.9" fill="${tinta}"/>`;
+        if (dobles) cuerpo += `<path d="M11,30 Q17,33 23,28" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="28.5" r="2.9" fill="${tinta}"/>`;
+      }
+      if (puntillo) cuerpo += `<circle cx="32" cy="${id === 'redonda' ? 26 : 22}" r="2.3" fill="${tinta}"/>`;
+    } else {
+      const hueca = id === 'redonda' || id === 'blanca';
+      cuerpo += `<ellipse cx="16" cy="44" rx="6.6" ry="4.6" transform="rotate(-20 16 44)" fill="${hueca ? 'none' : tinta}" stroke="${tinta}" stroke-width="${hueca ? 2.2 : 1}"/>`;
+      if (id !== 'redonda') cuerpo += `<line x1="21.8" y1="42.5" x2="21.8" y2="9" stroke="${tinta}" stroke-width="1.8"/>`;
+      const banderas = { corchea: 1, semicorchea: 2 }[id] || 0;
+      for (let b = 0; b < banderas; b++) {
+        const y = 9 + b * 7;
+        cuerpo += `<path d="M21.8,${y} C23,${y + 7} 31,${y + 9} 29,${y + 19}" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round"/>`;
+      }
+      if (puntillo) cuerpo += `<circle cx="30" cy="43" r="2.4" fill="${tinta}"/>`;
+    }
+    return `<svg class="figura" viewBox="0 0 40 56" role="img" aria-label="${etiqueta || ''}">${cuerpo}</svg>`;
+  }
+
+  raiz.FlautaDibujos = { flauta, pentagrama, figura, JIRAFA, CABALLITO, UNICORNIO, LEON_MARINO, PANDA_ROJO, ARCOIRIS, GEOMETRIA };
 })(typeof window !== 'undefined' ? window : globalThis);

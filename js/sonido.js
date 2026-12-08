@@ -180,5 +180,58 @@
     this.avisos = [];
   };
 
-  raiz.FlautaSonido = { contexto, tocarNota, clic, campana, Metronomo };
+  /*
+   * Reproductor de un pasaje en bucle, con el mismo planificador de anticipación que el Metronomo.
+   * No sabe de música: recibe una función vuelta(primera) que devuelve { golpes, duracion } en pulsos
+   * (la de FlautaPasajes) y las frecuencias de cada evento, y programa cada golpe en el reloj de audio.
+   *   opciones: { tempo, conClic, conNota, frecuencias: [Hz | null], vuelta(primera), alGolpe(golpe) }
+   * alGolpe se llama cuando el golpe SUENA. Los clics de espera suenan siempre, como la cuenta del bucle.
+   */
+  function Reproductor(opciones) {
+    this.op = opciones;
+    this.temporizador = null;
+    this.avisos = [];
+  }
+  Reproductor.prototype.empezar = function () {
+    const c = contexto();
+    const ANTICIPACION = 0.15;
+    let inicioVuelta = c.currentTime + 0.12;
+    let actual = this.op.vuelta(true);
+    let i = 0;
+    // El tempo se fija al empezar cada vuelta: cambiarlo a mitad movería los golpes ya calculados de
+    // esa vuelta (su hora es inicio + pulso × segundos por pulso). Lo nuevo entra en la vuelta siguiente.
+    let seg = 60 / this.op.tempo;
+    const programar = () => {
+      const op = this.op;
+      for (;;) {
+        // Vuelta acabada (o vacía): la siguiente empieza donde acaba ésta, con su propia espera.
+        if (i >= actual.golpes.length) {
+          if (actual.duracion <= 0) return;
+          inicioVuelta += actual.duracion * seg;
+          seg = 60 / op.tempo;
+          actual = op.vuelta(false);
+          i = 0;
+          continue;
+        }
+        const g = actual.golpes[i];
+        const t = inicioVuelta + g.pulso * seg;
+        if (t >= c.currentTime + ANTICIPACION) break;
+        if (g.tipo === 'espera') clic(t, g.acento);
+        else if (g.tipo === 'clic' && op.conClic) clic(t, g.acento);
+        else if (g.tipo === 'nota' && op.conNota && op.frecuencias[g.indice]) {
+          // Un poco más corta que la figura, para que dos notas iguales seguidas se oigan separadas.
+          tocarNota(op.frecuencias[g.indice], Math.max(0.12, g.pulsos * seg - Math.min(0.08, g.pulsos * seg * 0.15)), t);
+        }
+        const retraso = Math.max(0, (t - c.currentTime) * 1000);
+        this.avisos.push(setTimeout(() => op.alGolpe(g), retraso));
+        i++;
+      }
+      if (this.avisos.length > 128) this.avisos.splice(0, this.avisos.length - 128);
+    };
+    programar();
+    this.temporizador = setInterval(programar, 25);
+  };
+  Reproductor.prototype.parar = Metronomo.prototype.parar;
+
+  raiz.FlautaSonido = { contexto, tocarNota, clic, campana, Metronomo, Reproductor };
 })(window);

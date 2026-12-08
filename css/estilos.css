@@ -354,3 +354,49 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .pulsar { color: #2E9E5B; font-weight: 800; } .soltar { color: #8E5BC9; font-weight: 800; }
 .retapar { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
 .retapar:focus-visible { outline: 3px solid var(--mi); outline-offset: 2px; }
+
+/* ------------------------------- Pasajes ------------------------------- */
+.fila-elegir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.fila-elegir + .fila-elegir { margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed #E3D9F0; }
+.fila-elegir select { min-width: 12em; }
+.pj-nube { font-weight: 700; font-size: 15px; color: var(--tinta-suave); }
+.pj-nube.bien { color: var(--menta-texto); }
+.pj-nube.mal { color: var(--md); }
+.pj-figuras-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.pj-figuras { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pj-figuras legend { float: left; margin-right: 8px; font-weight: 700; color: var(--tinta-suave); align-self: center; }
+.pj-figura { position: relative; }
+.pj-figura input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pj-figura span {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 68px; padding: 4px 6px;
+  border-radius: 12px; border: 1.5px solid #D7CEE8; background: #fff; font-weight: 700; font-size: 13px;
+}
+.pj-figura .figura { width: 26px; height: 36px; }
+.pj-figura input:checked + span { background: var(--mi-claro); border-color: var(--mi); box-shadow: 0 0 0 2px var(--mi); }
+.pj-figura input:checked + span small::before { content: '✓ '; }
+.pj-figura input:focus-visible + span { outline: 3px solid var(--mi); outline-offset: 2px; }
+.pj-explica { margin: 10px 0 8px; }
+.pj-anadir { border: 0; padding: 0; background: none; width: 100%; cursor: pointer; font: inherit; }
+.pj-anadir:active span { background: var(--mi); color: #fff; border-color: var(--mi); }
+.pj-anadir:focus-visible span { outline: 3px solid var(--mi); outline-offset: 2px; }
+.pj-medida { margin: 10px 0 0; font-weight: 700; color: var(--tinta-suave); }
+.pj-fichas { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.ficha-pj { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: calc(var(--radio) + 4px); background: rgba(255,255,255,.45); }
+.ficha-pj.nuevo-compas { border-left: 4px solid var(--lavanda-borde); }
+.ficha-pj.activa { background: #FFF6E6; }
+.ficha-pj .tarjeta { flex: 1; }
+.ficha-pj-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 14px; font-weight: 700; color: var(--tinta-suave); }
+/* Dónde cae, en su propia línea debajo del número y los botones: así no se parte en tres. */
+.ficha-pj-donde { order: 3; flex-basis: 100%; padding-left: 2px; }
+.ficha-pj-num { min-width: 26px; height: 26px; border-radius: 50%; background: var(--lavanda); color: var(--lavanda-texto); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+.ficha-pj-donde.inicio { color: var(--lavanda-texto); }
+.ficha-pj-acciones { margin-left: auto; display: flex; gap: 4px; }
+.mini { min-width: 34px; min-height: 34px; border-radius: 10px; border: 1.5px solid #D7CEE8; background: #fff; cursor: pointer; font-weight: 800; }
+.mini:disabled { opacity: .35; cursor: not-allowed; }
+.mini.quitar { color: var(--md); }
+.ficha-pj-ritmo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; color: var(--tinta-suave); }
+.ficha-pj-ritmo .figura { width: 24px; height: 34px; flex: none; }
+.ficha-pj-ritmo select { min-height: 36px; border-radius: 10px; border: 1.5px solid #D7CEE8; background: #fff; padding: 2px 6px; }
+.ficha-pj-ritmo .casilla { display: flex; align-items: center; gap: 6px; }
+.silencio-pj { align-items: center; justify-content: center; min-height: 180px; --borde-t: #D7CEE8; }
+.silencio-pj .figura { width: 90px; height: 126px; }

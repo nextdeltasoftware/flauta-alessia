@@ -14,6 +14,12 @@ Web para practicar la flauta travesera, nivel 0. Flauta sistema Boehm con pie de
   - **Bucle**: un compás de cuenta y luego el metrónomo (clic activado por defecto, se puede quitar) recorre
     las notas elegidas. La tarjeta que suena se ilumina y marca en ámbar, con flecha ↓/↑, las llaves que
     cambian hacia la siguiente.
+- **Pasajes**: trozos de una canción para repasar con su ritmo. Cada perfil (basta un nombre, sin
+  contraseña) guarda sus canciones, y cada canción sus pasajes; se ven desde cualquier aparato. Se añaden
+  notas y silencios eligiendo la figura (redonda a semicorchea) y el puntillo; cada ficha dice en qué compás
+  y pulso cae. Cada pasaje tiene su compás (2/4, 3/4, 4/4), su tempo, sus **compases de espera** antes de
+  empezar y los de **entre vueltas** (por defecto, los mismos). El bucle repite el pasaje iluminando la ficha
+  que suena; si el último compás queda corto, avisa y lo completa con silencio.
 - **Afinador**: con el micrófono. Nombre de la nota, aguja en cents y la tarjeta de la nota que suena.
 - **Notas largas**: tres pulsos para respirar, campanita y a soplar, con objetivo en segundos y mejor marca
   por nota. Con la casilla del micrófono, el reloj arranca y para solo.
@@ -25,7 +31,8 @@ Web para practicar la flauta travesera, nivel 0. Flauta sistema Boehm con pie de
   para volver a imprimirlas tal cual; la pantalla Láminas enlaza al PDF y a la página.
 - **Sin internet**: es una PWA. En el iPad, desde Safari: Compartir → Añadir a pantalla de inicio.
 - Mientras suena el bucle, el afinador o una nota larga, la pantalla no se apaga.
-- Lo elegido (notas, tempo, digitaciones, marcas) se recuerda en el propio navegador.
+- Lo elegido (notas, tempo, digitaciones) se recuerda en el propio navegador. Las marcas de notas largas,
+  también, salvo con un perfil elegido en Pasajes: entonces son las del perfil.
 
 ## Cómo abrirla
 
@@ -79,10 +86,23 @@ son exactamente los esperados. Si se confirma una digitación, se actualiza tamb
 ## Por qué está hecha así
 
 - **Scripts clásicos, no módulos de JavaScript**: los módulos no cargan abriendo el fichero con doble
-  clic (`file://`), y debía funcionar así.
-- **Sin dependencias ni descargas**: todo el sonido se sintetiza con Web Audio (nota de flauta y clic) y
-  la letra es la redondeada del sistema (SF Rounded en el iPad). Así funciona igual sin internet y no hay
-  nada que mantener.
+  clic (`file://`), y debía funcionar así. La excepción es `js/nube.js`, que carga Firestore: con doble
+  clic, Pasajes dice que no hay nube y el resto funciona igual.
+- **Sin dependencias, salvo la nube de Pasajes**: todo el sonido se sintetiza con Web Audio (nota de flauta
+  y clic) y la letra es la redondeada del sistema (SF Rounded en el iPad). La única librería de fuera es
+  Firestore (Firebase, de Google), con la versión fijada en `js/nube.js`; el service worker la guarda para
+  usarla sin internet.
+- **Perfiles en Firestore, sin contraseña** (08/12/2026): un perfil es un nombre, y lo que guarda son pasajes
+  y marcas, no datos personales. Se eligió Firestore porque trae hecha la copia sin conexión y la subida al
+  volver la red; Supabase duerme los proyectos gratuitos tras una semana sin uso, y un servidor propio no
+  existía. **Lo que cuesta**: cualquiera con la URL puede cambiar o vaciar un perfil. Las reglas
+  ([`firestore.rules`](firestore.rules), que se publican a mano en la consola de Firebase) sólo limitan la
+  forma de lo que se guarda y no dejan borrar perfiles. Cada perfil es un documento con las canciones y los
+  pasajes en mapas por identificador, para que cada cambio se escriba en su campo: dos aparatos que tocan
+  pasajes distintos no se pisan; si tocan el mismo, gana el último en subir.
+- **Pasajes cuenta en negras**: los compases que se ofrecen (2/4, 3/4, 4/4) tienen la negra como pulso. El
+  6/8 se dejó fuera porque su pulso es la negra con puntillo y cambiaría el metrónomo. El ritmo se calcula
+  en `js/pasajes.js`, sin pantalla ni sonido, y lo comprueba su banco.
 - **El metrónomo programa los clics en el reloj de audio** con antelación, no con `setInterval`, que se
   desfasa cuando el iPad va justo.
 - **El afinador detecta la altura por autocorrelación normalizada** sobre el micrófono, suficiente para la
@@ -104,6 +124,8 @@ son exactamente los esperados. Si se confirma una digitación, se actualiza tamb
 - **La impresión real**: las cuatro láminas se midieron en pantalla y ninguna tarjeta se sale de su
   hueco, pero no se ha impreso ninguna. En el cuadro de impresión: horizontal y sin márgenes.
 - **El sonido** se probó sólo en el navegador de trabajo, no en el iPad.
+- **Pasajes sin internet**: la copia local de Firestore no se ha probado en modo avión; se comprueba igual
+  que el resto, en GitHub Pages.
 
 ## Estructura
 
@@ -114,9 +136,14 @@ js/datos.js           LA tabla de digitaciones y sus fuentes
 js/dibujos.js         pentagrama, flauta y mascotas
 js/sonido.js          nota sintetizada, clic, metrónomo
 js/oido.js            micrófono y detección de altura
-js/app.js             las cuatro pantallas
+js/pasajes.js         el ritmo de los pasajes: figuras, compases, la vuelta del bucle
+js/app.js             Notas, Afinador, Notas largas y Láminas
+js/pantalla-pasajes.js  la pantalla Pasajes
+js/nube.js            Firestore: perfiles, canciones y pasajes (módulo)
+firestore.rules       reglas de la base, que se publican a mano en la consola de Firebase
 sw.js, manifest.webmanifest, img/   PWA e iconos
 pruebas/datos.test.js banco de la tabla
+pruebas/pasajes.test.js  banco del ritmo de los pasajes
 fuentes/              la lámina de Gemini (HTML y PDF) y la nota de fuentes
 ```
 
