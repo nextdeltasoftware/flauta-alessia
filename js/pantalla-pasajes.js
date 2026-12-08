@@ -340,7 +340,7 @@
         const nota = D.PORID[ev.nota];
         const sig = siguienteNota(p.eventos, i);
         const cambios = esActiva && sig && sig !== ev ? A.cambiosEntre(A.digitacion(nota), A.digitacion(D.PORID[sig.nota])) : null;
-        cuerpo = A.tarjeta(nota, { modo: 'simple', activa: esActiva, cambios });
+        cuerpo = A.tarjeta(nota, { modo: 'simple', activa: esActiva, cambios, figura: { id: ev.figura, puntillo: ev.puntillo, nombre: nombreFigura(ev) } });
       } else {
         cuerpo = `<article class="tarjeta silencio-pj${esActiva ? ' activa' : ''}">
             <h3 class="tarjeta-nombre">Silencio</h3>

@@ -69,7 +69,8 @@
   // 'simple' (afinador y notas largas).
   // ---------------------------------------------------------------------------
   function tarjeta(nota, opciones) {
-    const op = Object.assign({ modo: 'pantalla', dig: null, cambios: null, activa: false, indice: null, tapada: false, retapable: false }, opciones);
+    // figura: { id, puntillo, nombre } en Pasajes, para que el pentagrama pinte la duración de la nota.
+    const op = Object.assign({ modo: 'pantalla', dig: null, cambios: null, activa: false, indice: null, tapada: false, retapable: false, figura: null }, opciones);
     const dig = op.dig || digitacion(nota);
     const tema = ['cielo', 'lavanda', 'menta', 'melocoton'][nota.midi % 4];
     const aConfirmar = !dig.estado.confirmada;
@@ -112,7 +113,7 @@
         <span class="octava octava-${nota.octava}">Octava ${nota.octava} · ${REGISTRO[nota.octava]}</span>
       </header>
       <div class="tarjeta-cuerpo"${op.modo === 'pantalla' ? ` data-escuchar="${nota.id}" title="Toca para escuchar"` : ''}>
-        <div class="tarjeta-pentagrama">${F.pentagrama(nota.pentagrama, 'Pentagrama: ' + nota.nombreCompleto)}</div>
+        <div class="tarjeta-pentagrama">${F.pentagrama(nota.pentagrama, 'Pentagrama: ' + nota.nombreCompleto + (op.figura ? ', ' + op.figura.nombre : ''), op.figura)}</div>
         <div class="tarjeta-flauta">${op.tapada
           ? `<button type="button" class="tapa" data-destapar="${nota.id}">🙈 ¿Te la sabes?<br><small>Toca para ver los dedos</small></button>`
           : op.retapable
