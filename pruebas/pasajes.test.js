@@ -20,9 +20,9 @@ const s = (figura, puntillo) => ({ tipo: 'silencio', figura, puntillo: !!puntill
 const pasaje = (eventos, extra) => Object.assign(P.pasajeNuevo('prueba'), { eventos }, extra);
 
 // 1. Duraciones en negras, con y sin puntillo, iguales para notas y silencios.
-igual(P.FIGURAS.map((f) => P.pulsosDe(n(f.id))), [4, 2, 1, 0.5, 0.25], 'figuras sin puntillo');
-igual(P.FIGURAS.map((f) => P.pulsosDe(n(f.id, true))), [6, 3, 1.5, 0.75, 0.375], 'figuras con puntillo');
-igual(P.FIGURAS.map((f) => P.pulsosDe(s(f.id, true))), [6, 3, 1.5, 0.75, 0.375], 'silencios con puntillo');
+igual(P.FIGURAS.map((f) => P.pulsosDe(n(f.id))), [4, 2, 1, 0.5, 0.25, 0.125, 0.0625], 'figuras sin puntillo');
+igual(P.FIGURAS.map((f) => P.pulsosDe(n(f.id, true))), [6, 3, 1.5, 0.75, 0.375, 0.1875, 0.09375], 'figuras con puntillo');
+igual(P.FIGURAS.map((f) => P.pulsosDe(s(f.id, true))), [6, 3, 1.5, 0.75, 0.375, 0.1875, 0.09375], 'silencios con puntillo');
 
 // 2. Dónde cae cada evento. Negra con puntillo + corchea + blanca en 4/4 llena un compás justo.
 const tamborilero = pasaje([n('negra', true), n('corchea'), n('blanca'), s('negra'), n('negra')]);
@@ -58,8 +58,16 @@ igual([siguiente.golpes[0].tipo, siguiente.golpes[0].pulso, siguiente.duracion],
 afirmar(v.golpes.every((g, i) => i === 0 || g.pulso >= v.golpes[i - 1].pulso), 'los golpes salen ordenados por pulso');
 
 // 5. Lo que llega de fuera se limpia: figura desconocida o nota que no existe se descartan.
-const limpio = P.limpiarPasaje({ nombre: 'x', compas: '6/8', tempo: 999, entrada: 9, eventos: [n('negra'), n('fusa'), n('negra', false, 'Z9'), s('blanca'), null] }, (id) => id === 'G4');
+const limpio = P.limpiarPasaje({ nombre: 'x', compas: '6/8', tempo: 999, entrada: 9, eventos: [n('negra'), n('inventada'), n('negra', false, 'Z9'), s('blanca'), null] }, (id) => id === 'G4');
 igual([limpio.compas, limpio.tempo, limpio.entrada, limpio.eventos.length], ['4/4', 180, 4, 2], 'limpieza de un pasaje roto');
+
+// 6. Fusas y semifusas: dónde caen y cómo se escribe su pulso. Una semifusa con puntillo dura 3/32 de negra.
+const rapido = pasaje([n('semifusa', true), n('semifusa', true), n('fusa'), n('fusa', true), n('semifusa')]);
+igual(P.medir(rapido).posiciones.map((p) => P.fmtPulso(p.pulso)), ['1', '1³⁄₃₂', '1³⁄₁₆', '1⁵⁄₁₆', '1½'], 'pulsos en treintaidosavos');
+igual(P.medir(rapido).total, 0.5625, 'cinco figuras rápidas suman 9/16 de negra');
+igual(['1', '1½', '2¼', '3¾', '⅛', '4'].map((t, i) => P.fmtPulso([1, 1.5, 2.25, 3.75, 0.125, 3.9999999999][i])), ['1', '1½', '2¼', '3¾', '⅛', '4'], 'fracciones de siempre');
+igual([P.BANDERAS.corchea, P.BANDERAS.semicorchea, P.BANDERAS.fusa, P.BANDERAS.semifusa], [1, 2, 3, 4], 'banderas de cada figura');
+afirmar(P.FIGURAS.every((f, i) => i === 0 || f.pulsos === P.FIGURAS[i - 1].pulsos / 2), 'cada figura dura la mitad que la anterior');
 
 console.log((fallos ? '✗ ' : '✓ ') + comprobaciones + ' comprobaciones, ' + fallos + ' fallo(s)');
 process.exit(fallos ? 1 : 0);

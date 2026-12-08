@@ -13,6 +13,10 @@
 (function (raiz) {
   'use strict';
 
+  // Banderas y ganchos de cada figura: la tabla es la de pasajes.js. Se lee al dibujar, no al cargar,
+  // porque pasajes.js se carga después que este fichero.
+  const banderasDe = (id) => ((raiz.FlautaPasajes && raiz.FlautaPasajes.BANDERAS) || {})[id] || 0;
+
   const COLOR = {
     MI: { lleno: '#2F4F8F', borde: '#92ABD8', texto: '#6F89BA' },
     MD: { lleno: '#D65A3E', borde: '#E2A292', texto: '#C27A69' },
@@ -115,7 +119,7 @@
    * Pentagrama en clave de sol (el de Gemini). notas: [{ paso, alt }], paso Do4 = -2 … Do7 = 19.
    * Con dos notas (enarmónicos) las pinta lado a lado con un «=».
    */
-  // figura (opcional, sólo con una nota): { id: 'redonda'…'semicorchea', puntillo } para Pasajes. Sin ella
+  // figura (opcional, sólo con una nota): { id: 'redonda'…'semifusa', puntillo } para Pasajes. Sin ella
   // se pinta como hasta ahora (cabeza rellena y plica), que es lo que usan Notas y las láminas.
   function pentagrama(notas, etiqueta, figura) {
     const W = 116, H = 86;
@@ -180,9 +184,10 @@
       cabezas += hueca
         ? `<ellipse cx="${cx}" cy="${cy.toFixed(2)}" rx="${(rx - 0.6).toFixed(2)}" ry="${(ry - 0.6).toFixed(2)}" transform="rotate(-18 ${cx} ${cy.toFixed(2)})" fill="none" stroke="#2C303A" stroke-width="1.5"/>`
         : `<ellipse cx="${cx}" cy="${cy.toFixed(2)}" rx="${rx.toFixed(2)}" ry="${ry.toFixed(2)}" transform="rotate(-18 ${cx} ${cy.toFixed(2)})" fill="#2C303A"/>`;
-      const plica = Math.min(20.5, Math.max(15.5, gap * 2.95));
-      // Corchea: una bandera; semicorchea: dos. Salen del extremo de la plica hacia la derecha.
-      const banderas = { corchea: 1, semicorchea: 2 }[fid] || 0;
+      // Corchea: una bandera; semicorchea: dos; fusa: tres; semifusa: cuatro. Salen del extremo de la
+      // plica hacia la derecha, y a partir de la tercera la plica se alarga para que no tapen la cabeza.
+      const banderas = banderasDe(fid);
+      const plica = Math.min(20.5, Math.max(15.5, gap * 2.95)) + Math.max(0, banderas - 2) * gap * 0.75;
       if (fid !== 'redonda' && n.paso < 4) {
         const sx = cx + rx - 0.55, fin = cy - plica;
         cabezas += `<line x1="${sx.toFixed(2)}" y1="${(cy - 0.7).toFixed(2)}" x2="${sx.toFixed(2)}" y2="${fin.toFixed(2)}" stroke="#2C303A" stroke-width="1.4" stroke-linecap="round"/>`;
@@ -320,7 +325,7 @@
   </svg>`;
 
   /*
-   * Figura rítmica suelta (redonda … semicorchea), de nota o de silencio, con su puntillo. Los
+   * Figura rítmica suelta (redonda … semifusa), de nota o de silencio, con su puntillo. Los
    * silencios llevan un pentagrama tenue detrás porque la redonda y la blanca sólo se distinguen
    * por la línea de la que cuelgan o sobre la que se apoyan.
    */
@@ -333,19 +338,26 @@
       else if (id === 'blanca') cuerpo += `<rect x="12" y="23" width="15" height="5" fill="${tinta}"/>`;
       else if (id === 'negra') cuerpo += `<path d="M16,12 L23,20 L17.5,27 L24.5,35 C18,32 14.5,36 20,42" fill="none" stroke="${tinta}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
       else {
-        const dobles = id === 'semicorchea';
-        cuerpo += `<path d="M14,22 Q20,25 26,19 L19,${dobles ? 44 : 38}" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round"/>
-          <circle cx="15" cy="20" r="2.9" fill="${tinta}"/>`;
-        if (dobles) cuerpo += `<path d="M11,30 Q17,33 23,28" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="28.5" r="2.9" fill="${tinta}"/>`;
+        // Corchea a semifusa: un gancho por bandera, colgados de un trazo inclinado que se alarga.
+        const ganchos = banderasDe(id) || 1;
+        const arriba = ganchos > 2 ? 12 : 19, paso = ganchos > 2 ? 7.2 : 8.5, inclina = 7 / 19;
+        const largo = 19 + (ganchos - 1) * paso + (ganchos > 2 ? 2 : 0);
+        cuerpo += `<path d="M26,${arriba} L${(26 - largo * inclina).toFixed(1)},${(arriba + largo).toFixed(1)}" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round"/>`;
+        for (let k = 0; k < ganchos; k++) {
+          const y = arriba + k * paso, x = 26 - k * paso * inclina;
+          cuerpo += `<path d="M${(x - 12).toFixed(1)},${(y + 3).toFixed(1)} Q${(x - 6).toFixed(1)},${(y + 6).toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="${(x - 11).toFixed(1)}" cy="${(y + 1).toFixed(1)}" r="2.9" fill="${tinta}"/>`;
+        }
       }
       if (puntillo) cuerpo += `<circle cx="32" cy="${id === 'redonda' ? 26 : 22}" r="2.3" fill="${tinta}"/>`;
     } else {
       const hueca = id === 'redonda' || id === 'blanca';
       cuerpo += `<ellipse cx="16" cy="44" rx="6.6" ry="4.6" transform="rotate(-20 16 44)" fill="${hueca ? 'none' : tinta}" stroke="${tinta}" stroke-width="${hueca ? 2.2 : 1}"/>`;
-      if (id !== 'redonda') cuerpo += `<line x1="21.8" y1="42.5" x2="21.8" y2="9" stroke="${tinta}" stroke-width="1.8"/>`;
-      const banderas = { corchea: 1, semicorchea: 2 }[id] || 0;
+      const banderas = banderasDe(id);
+      const tope = banderas > 2 ? 4 : 9, paso = banderas > 2 ? 5.5 : 7;
+      if (id !== 'redonda') cuerpo += `<line x1="21.8" y1="42.5" x2="21.8" y2="${tope}" stroke="${tinta}" stroke-width="1.8"/>`;
       for (let b = 0; b < banderas; b++) {
-        const y = 9 + b * 7;
+        const y = tope + b * paso;
         cuerpo += `<path d="M21.8,${y} C23,${y + 7} 31,${y + 9} 29,${y + 19}" fill="none" stroke="${tinta}" stroke-width="2.2" stroke-linecap="round"/>`;
       }
       if (puntillo) cuerpo += `<circle cx="30" cy="43" r="2.4" fill="${tinta}"/>`;
