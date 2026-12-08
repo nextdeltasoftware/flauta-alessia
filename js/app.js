@@ -147,24 +147,28 @@
   $('#acceso-gemini-web').innerHTML = F.CABALLITO;
 
   // ---------------------------------------------------------------------------
-  // Pestañas. Salir de una pantalla apaga lo que tenga en marcha (bucle, micrófono).
+  // Pestañas. Salir de una pantalla apaga lo que tenga en marcha (bucle, micrófono). Pasajes vive en
+  // su propio fichero y se apunta con FlautaApp.registrarVista (abajo).
   // ---------------------------------------------------------------------------
   let vistaActual = 'notas';
   const alSalir = { notas: () => { pararBucle(); pararSolo(); }, afinador: () => apagarAfinador(), largas: () => pararLarga(), laminas: () => {} };
+  const alEntrar = { laminas: () => pintarLaminas(), largas: () => pintarLarga() };
+  const NOMBRES_VISTA = {};
+  document.querySelectorAll('.pestana[data-vista]').forEach((b) => { NOMBRES_VISTA[b.dataset.vista] = b.textContent.trim(); });
 
   function mostrarVista(nombre) {
-    if (nombre === vistaActual) return;
-    alSalir[vistaActual]();
+    if (nombre === vistaActual || !NOMBRES_VISTA[nombre]) return;
+    (alSalir[vistaActual] || (() => {}))();
     vistaActual = nombre;
     document.querySelectorAll('.vista').forEach((v) => { v.hidden = v.id !== 'vista-' + nombre; });
-    document.querySelectorAll('.pestana').forEach((b) => {
+    document.querySelectorAll('.pestana[data-vista]').forEach((b) => {
       if (b.dataset.vista === nombre) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    if (nombre === 'laminas') pintarLaminas();
-    if (nombre === 'largas') pintarLarga();
+    (alEntrar[nombre] || (() => {}))();
     history.replaceState(null, '', '#' + nombre);
   }
-  document.querySelectorAll('.pestana').forEach((b) => b.addEventListener('click', () => mostrarVista(b.dataset.vista)));
+  document.querySelectorAll('.pestana[data-vista]').forEach((b) => b.addEventListener('click', () => mostrarVista(b.dataset.vista)));
+
 
   // ---------------------------------------------------------------------------
   // Que el iPad no apague la pantalla mientras se practica (bucle, afinador, nota larga).
@@ -529,13 +533,22 @@
   function notaLarga() {
     return D.PORID[estado.notaLarga] || D.PORID[estado.seleccion[0]] || D.PORID.G4;
   }
+  // Marcas: las del perfil elegido en Pasajes si hay uno (se ven desde cualquier aparato); si no, las
+  // de este navegador. La pantalla Pasajes enchufa el perfil con FlautaApp.usarMarcas().
+  let marcasPerfil = null;
+  const leerMarca = (id) => (marcasPerfil ? marcasPerfil.leer(id) : estado.marcas[id]);
+  const deQuien = () => (marcasPerfil ? ' (' + marcasPerfil.nombre + ')' : '');
+  function ponerMarca(id, seg) {
+    if (marcasPerfil) marcasPerfil.poner(id, seg);
+    else { estado.marcas[id] = seg; guardar(); }
+  }
   function pintarLarga() {
     const nota = notaLarga();
     selNota.value = nota.id;
     $('#largas-objetivo-valor').textContent = objetivo.value + ' s';
     $('#largas-tarjeta').innerHTML = tarjeta(nota, { modo: 'simple' });
-    const marca = estado.marcas[nota.id];
-    $('#largas-marca').textContent = marca ? 'Tu mejor marca en ' + nota.nombre + ': ' + fmtSeg(marca) : 'Todavía no hay marca en ' + nota.nombre + '.';
+    const marca = leerMarca(nota.id);
+    $('#largas-marca').textContent = marca ? 'Tu mejor marca en ' + nota.nombre + deQuien() + ': ' + fmtSeg(marca) : 'Todavía no hay marca en ' + nota.nombre + deQuien() + '.';
   }
   selNota.addEventListener('change', () => { pararLarga(); estado.notaLarga = selNota.value; guardar(); pintarLarga(); });
   objetivo.addEventListener('input', () => { estado.objetivoLarga = Number(objetivo.value); guardar(); $('#largas-objetivo-valor').textContent = objetivo.value + ' s'; });
@@ -625,15 +638,14 @@
     pararLarga();
     if (seg > 0) {
       dibujarTiempo(seg);
-      const antes = estado.marcas[nota.id] || 0;
+      const antes = leerMarca(nota.id) || 0;
       if (seg > antes) {
-        estado.marcas[nota.id] = Math.round(seg * 10) / 10;
-        guardar();
+        ponerMarca(nota.id, Math.round(seg * 10) / 10);
         ponerFase('¡Nueva marca! ' + fmtSeg(seg) + ' 🎉', 'conseguido');
       } else {
         ponerFase('Bien: ' + fmtSeg(seg), '');
       }
-      $('#largas-marca').textContent = 'Tu mejor marca en ' + nota.nombre + ': ' + fmtSeg(estado.marcas[nota.id]);
+      $('#largas-marca').textContent = 'Tu mejor marca en ' + nota.nombre + deQuien() + ': ' + fmtSeg(leerMarca(nota.id));
     }
   }
   function pararLarga() {
@@ -792,10 +804,26 @@
       <li>Pulsa <strong>Imprimir las láminas</strong>. En el cuadro de impresión, elige orientación horizontal y sin márgenes si lo pregunta.</li>
       <li>La última lámina trae las alternativas de Si♭ y Fa♯ y cómo leer los dibujos (por octavas, también Do7).</li></ul>`
   };
-  $('#abrir-ayuda').addEventListener('click', () => {
-    $('#ayuda-texto').innerHTML = AYUDA[vistaActual];
+  document.querySelectorAll('.abrir-ayuda').forEach((b) => b.addEventListener('click', () => {
+    $('#ayuda-texto').innerHTML = AYUDA[vistaActual] || '';
     $('#ayuda').showModal();
-  });
+  }));
+
+  // Lo que necesita la pantalla Pasajes (js/pantalla-pasajes.js), que vive en su propio fichero pero
+  // pinta las mismas tarjetas y comparte el menú, la ayuda y el cerrojo de la pantalla.
+  window.FlautaApp = {
+    tarjeta, digitacion, cambiosEntre, escapar, pantallaEncendida,
+    registrarVista(nombre, { entrar, salir, ayuda }) {
+      if (entrar) alEntrar[nombre] = entrar;
+      if (salir) alSalir[nombre] = salir;
+      if (ayuda) AYUDA[nombre] = ayuda;
+      if (location.hash === '#' + nombre && vistaActual !== nombre) mostrarVista(nombre);
+    },
+    usarMarcas(fuente) {
+      marcasPerfil = fuente;
+      if (vistaActual === 'largas' && !larga) pintarLarga();
+    }
+  };
 
   // ============================================================================
   // Arranque
@@ -803,7 +831,7 @@
   pintarSelector();
   pintarTarjetas();
   const inicial = location.hash.replace('#', '');
-  if (AYUDA[inicial] && inicial !== 'notas') mostrarVista(inicial);
+  if (NOMBRES_VISTA[inicial] && inicial !== 'notas') mostrarVista(inicial);
 
   // Sin internet (PWA): sólo cuando se sirve por http(s); con doble clic no hay service worker.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

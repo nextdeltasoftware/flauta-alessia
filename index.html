@@ -28,10 +28,11 @@
 
 <nav class="pestanas" aria-label="Secciones">
   <button type="button" class="pestana" data-vista="notas" aria-current="page">🎵 Notas</button>
+  <button type="button" class="pestana" data-vista="pasajes">🎼 Pasajes</button>
   <button type="button" class="pestana" data-vista="afinador">🎯 Afinador</button>
   <button type="button" class="pestana" data-vista="largas">🌬️ Notas largas</button>
   <button type="button" class="pestana" data-vista="laminas">🖨️ Láminas</button>
-  <button type="button" class="boton-ayuda" id="abrir-ayuda" aria-label="Ayuda de esta pantalla">?</button>
+  <button type="button" class="boton-ayuda abrir-ayuda" aria-label="Ayuda de esta pantalla">?</button>
 </nav>
 
 <main>
@@ -89,6 +90,76 @@
 
     <div class="tarjetas" id="tarjetas"></div>
     <p class="aviso-vacio" id="aviso-vacio"></p>
+  </section>
+
+  <!-- ============================ PASAJES ============================ -->
+  <section class="vista" id="vista-pasajes" hidden aria-labelledby="titulo-pasajes">
+    <h2 id="titulo-pasajes" class="solo-lector">Pasajes</h2>
+
+    <div class="panel pj-elegir">
+      <div class="fila-elegir">
+        <label class="control">Perfil <select id="pj-perfil"></select></label>
+        <button type="button" class="boton suave" id="pj-perfil-nuevo">＋ Nuevo perfil</button>
+        <span class="pj-nube" id="pj-nube" aria-live="polite"></span>
+      </div>
+      <div class="fila-elegir" id="pj-fila-cancion" hidden>
+        <label class="control">Canción <select id="pj-cancion"></select></label>
+        <button type="button" class="boton suave" id="pj-cancion-nueva">＋ Nueva canción</button>
+        <button type="button" class="boton suave" id="pj-cancion-renombrar">✏️ Renombrar</button>
+        <button type="button" class="boton suave" id="pj-cancion-borrar">🗑 Borrar</button>
+      </div>
+      <div class="fila-elegir" id="pj-fila-pasaje" hidden>
+        <label class="control">Pasaje <select id="pj-pasaje"></select></label>
+        <button type="button" class="boton suave" id="pj-pasaje-nuevo">＋ Nuevo pasaje</button>
+        <button type="button" class="boton suave" id="pj-pasaje-renombrar">✏️ Renombrar</button>
+        <button type="button" class="boton suave" id="pj-pasaje-borrar">🗑 Borrar</button>
+      </div>
+    </div>
+
+    <div id="pj-cuerpo" hidden>
+      <div class="panel pj-escribir">
+        <div class="panel-cabecera">
+          <h3>Añade notas y silencios</h3>
+          <div class="selector-acciones">
+            <button type="button" class="boton suave" id="pj-deshacer">↶ Quitar la última</button>
+            <button type="button" class="boton suave" id="pj-vaciar">Quitar todas</button>
+          </div>
+        </div>
+        <div class="pj-figuras-fila">
+          <fieldset class="pj-figuras" id="pj-figuras"><legend>Figura</legend></fieldset>
+          <label class="control casilla"><input type="checkbox" id="pj-puntillo"> Con puntillo</label>
+          <button type="button" class="boton principal" id="pj-silencio">＋ Silencio</button>
+        </div>
+        <p class="explicacion pj-explica">Elige la figura y toca las notas: se añaden al final, en orden.</p>
+        <div class="familias" id="pj-familias"></div>
+      </div>
+
+      <div class="panel bucle">
+        <div class="bucle-controles">
+          <button type="button" class="boton principal" id="pj-bucle">▶ Empezar el bucle</button>
+          <label class="control">Compás
+            <select id="pj-compas"><option>2/4</option><option>3/4</option><option>4/4</option></select>
+          </label>
+          <label class="control">Tempo
+            <input type="range" id="pj-tempo" min="30" max="180" step="2" value="60">
+            <output id="pj-tempo-valor" for="pj-tempo">60</output>
+          </label>
+          <label class="control">Compases de espera
+            <select id="pj-entrada"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+          </label>
+          <label class="control">Entre vueltas
+            <select id="pj-entre"><option value="">igual</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+          </label>
+          <label class="control casilla"><input type="checkbox" id="pj-clic" checked> Clic del metrónomo</label>
+          <label class="control casilla"><input type="checkbox" id="pj-nota" checked> Tocar las notas</label>
+        </div>
+        <p class="pj-medida" id="pj-medida"></p>
+        <div class="bucle-estado" id="pj-estado" aria-live="polite"></div>
+      </div>
+
+      <div class="tarjetas pj-fichas" id="pj-fichas"></div>
+    </div>
+    <p class="aviso-vacio" id="pj-aviso"></p>
   </section>
 
   <!-- ============================ AFINADOR ============================ -->
@@ -183,6 +254,9 @@
 <script src="js/dibujos.js"></script>
 <script src="js/sonido.js"></script>
 <script src="js/oido.js"></script>
+<script src="js/pasajes.js"></script>
 <script src="js/app.js"></script>
+<script src="js/pantalla-pasajes.js"></script>
+<script type="module" src="js/nube.js"></script>
 </body>
 </html>
