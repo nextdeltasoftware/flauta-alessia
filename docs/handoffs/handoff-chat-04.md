@@ -1,6 +1,6 @@
 ---
 inicio: 2026-12-08 09:49
-fin: 2026-12-08 12:44
+fin: 2026-12-08 12:50
 usuario: tommy
 maquina: iMac-de-Familia-TP
 modelo: Sonnet 5.5 · Alto
@@ -23,8 +23,12 @@ sesión vuelve a la web de la flauta.
   sin contraseña, con copia sin conexión. Las marcas de Notas largas pasan al perfil elegido.
 - **Reglas de Firestore** en [`firestore.rules`](../../firestore.rules), publicadas a mano por el Jefe de
   Proyecto en la consola: una sola colección, con forma limitada y sin borrar perfiles.
-- **Sección «Flauta de Alessia» en la barra lateral de la app de Claude**, con esta sesión y las tres
-  anteriores de la web.
+- **Sección en la barra lateral de la app de Claude**, con esta sesión y las tres anteriores de la web.
+  Nació como «Flauta de Alessia» y pasó a «Mi estudio de flauta» con el nombre nuevo (abajo).
+- **La web se llama «Mi estudio de flauta»** (08/12/2026 12:50, después del primer cierre): título,
+  cabecera, nombre de la app instalada («Mi estudio» bajo el icono) y README. Publicado (51bb395). El
+  repositorio sigue llamándose `flauta-alessia`: renombrarlo cambia la dirección de la web y queda a su
+  decisión.
 - Fusionado en `main` (0066b71) y **publicado**: GitHub Pages sirve ya la pestaña Pasajes (leído de vuelta
   desde la web publicada). La rama `pasajes` se borró en local y en `origin`.
 
@@ -44,6 +48,8 @@ proyecto hace de ADR.
 - **Marcas de Notas largas**: van al perfil si hay uno elegido; si no, se quedan en el navegador — yo.
 - **Analytics de Firebase**: fuera — yo.
 - **Fusionar y publicar**: sí, sin probarlo antes él — Jefe de Proyecto.
+- **Nombre de la web y del proyecto**: «Mi estudio de flauta» — Jefe de Proyecto.
+- **Nombre corto bajo el icono del iPad**: «Mi estudio» — yo.
 
 ## Lo que no está comprobado
 
@@ -89,6 +95,9 @@ tamborilero y el otro el villancico, no se pierde nada.
 Hubo un malentendido que vale contar: el «sidebar» que pedía el Jefe de Proyecto era una sección en la barra
 lateral de la propia herramienta de trabajo, para tener juntas las sesiones de este proyecto, y no un menú
 en la web. Se construyó el menú, se deshizo y se hizo la sección.
+
+Y la web estrena nombre: deja de ser «La flauta de Alessia» para llamarse «Mi estudio de flauta», que vale
+para quien la use y es también el nombre que toma el proyecto.
 
 ## Material para El Delta
 
