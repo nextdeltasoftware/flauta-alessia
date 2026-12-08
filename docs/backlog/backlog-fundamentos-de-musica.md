@@ -1,6 +1,6 @@
 ---
 titulo: Fundamentos de música (pestaña nueva) y fusas y semifusas en Pasajes
-estado: backlog
+estado: sin_certificar
 creada: 2026-12-08 13:21
 creada_por: tommy
 ---
@@ -41,3 +41,15 @@ submenús. Lo que pide:
 
 - Ninguna que bloquee. Lo de historia e instrumentos se contrasta con fuentes al escribirlo, no de
   memoria: es contenido que va a leer una niña.
+
+## Hecho (08/12/2026 15:48)
+
+- Fusas y semifusas en Pasajes, con su dibujo y su pulso en treintaidosavos.
+- Pestaña **Fundamentos**, ampliada en la misma sesión a petición del Jefe de Proyecto: **Lenguaje musical**
+  (lo común), **Mi instrumento** (flauta, piano, violín, cada uno con lo suyo) y **Retos** de siete tipos en
+  lugar del quiz. El detalle, en el README.
+
+## TPAH
+
+- [ ] Probar Fundamentos en el iPad: el sonido de los matices, el teclado y los juegos con el dedo @tommy
+- [ ] Que un profesor (la profe de Alessia o Tony Salvá) revise el contenido @tommy

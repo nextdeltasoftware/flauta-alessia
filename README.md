@@ -16,10 +16,22 @@ Web para practicar la flauta travesera, nivel 0. Flauta sistema Boehm con pie de
     cambian hacia la siguiente.
 - **Pasajes**: trozos de una canción para repasar con su ritmo. Cada perfil (basta un nombre, sin
   contraseña) guarda sus canciones, y cada canción sus pasajes; se ven desde cualquier aparato. Se añaden
-  notas y silencios eligiendo la figura (redonda a semicorchea) y el puntillo; cada ficha dice en qué compás
+  notas y silencios eligiendo la figura (redonda a semifusa) y el puntillo; cada ficha dice en qué compás
   y pulso cae. Cada pasaje tiene su compás (2/4, 3/4, 4/4), su tempo, sus **compases de espera** antes de
   empezar y los de **entre vueltas** (por defecto, los mismos). El bucle repite el pasaje iluminando la ficha
   que suena; si el último compás queda corto, avisa y lo completa con silencio.
+- **Fundamentos**: lo básico de la música para niñas de 7 a 10 años, presentado por las mascotas, en tres
+  zonas, como en el conservatorio:
+  - **Lenguaje musical**, lo común a cualquier instrumento: el sonido y sus cualidades, ritmo (pulso,
+    acento, compás, figuras, puntillo y ligadura), notas y claves (pentagrama que suena, claves de sol, fa
+    y do, octava, tono y semitono, alteraciones), signos (una partitura en la que se toca cada parte,
+    repeticiones, da capo, calderón, ligaduras), expresión (matices, tempos y articulación, todo con
+    sonido), historia de la música y la orquesta.
+  - **Mi instrumento**: flauta, piano y violín, cada uno con su historia, sus partes, cómo suena, cómo se
+    cuida y música e intérpretes.
+  - **Retos**: partidas de 10 retos de siete tipos (elegir, verdadero o falso, unir con flechas, completar
+    frases, rellenar casillas, ordenar y leer notas), sacados de más de 200 y siempre en otro orden, de
+    todos los temas o de uno. Estrellas y mejor marca.
 - **Afinador**: con el micrófono. Nombre de la nota, aguja en cents y la tarjeta de la nota que suena.
 - **Notas largas**: tres pulsos para respirar, campanita y a soplar, con objetivo en segundos y mejor marca
   por nota. Con la casilla del micrófono, el reloj arranca y para solo.
@@ -100,8 +112,19 @@ son exactamente los esperados. Si se confirma una digitación, se actualiza tamb
   forma de lo que se guarda y no dejan borrar perfiles. Cada perfil es un documento con las canciones y los
   pasajes en mapas por identificador, para que cada cambio se escriba en su campo: dos aparatos que tocan
   pasajes distintos no se pisan; si tocan el mismo, gana el último en subir.
+- **El contenido de Fundamentos se contrastó con fuentes** (08/12/2026), no se escribió de memoria: la flauta
+  de Hohle Fels (unos 35.000 años, hueso de buitre), Guido d'Arezzo y el himno *Ut queant laxis* (el Ut
+  pasó a Do en el siglo XVII), Cristofori y el piano (hacia 1700; las fuentes dudan entre 1700 y 1709), la
+  flauta de Boehm (1847), los violines de Andrea Amati (hacia 1560; el más antiguo fechado, 1564, con la
+  etiqueta en duda) y los tres pedales del piano de cola. Donde las fuentes no dan una fecha exacta, el texto dice «hacia» o «unos». Las
+  lecciones viven en `js/fundamentos-lecciones.js` y los retos en `js/fundamentos-datos.js`, con la respuesta
+  buena siempre en su sitio (la primera opción, las palabras en orden, la lista ordenada) y la partida
+  barajando; su banco comprueba cada reto según su tipo, la partida y la corrección.
+- **Lenguaje musical y Mi instrumento van aparte** (08/12/2026, a petición del Jefe de Proyecto): lo común a
+  todas las alumnas no debe ir teñido de un instrumento, y lo de cada instrumento lo mira quien lo toca.
 - **Pasajes cuenta en negras**: los compases que se ofrecen (2/4, 3/4, 4/4) tienen la negra como pulso. El
-  6/8 se dejó fuera porque su pulso es la negra con puntillo y cambiaría el metrónomo. El ritmo se calcula
+  6/8 se dejó fuera porque su pulso es la negra con puntillo y cambiaría el metrónomo. Con fusa y semifusa
+  los pulsos caen en treintaidosavos de negra, y cada ficha los escribe en fracción (1³⁄₁₆), nunca en decimales. El ritmo se calcula
   en `js/pasajes.js`, sin pantalla ni sonido, y lo comprueba su banco.
 - **El metrónomo programa los clics en el reloj de audio** con antelación, no con `setInterval`, que se
   desfasa cuando el iPad va justo.
@@ -124,6 +147,10 @@ son exactamente los esperados. Si se confirma una digitación, se actualiza tamb
 - **La impresión real**: las cuatro láminas se midieron en pantalla y ninguna tarjeta se sale de su
   hueco, pero no se ha impreso ninguna. En el cuadro de impresión: horizontal y sin márgenes.
 - **El sonido** se probó sólo en el navegador de trabajo, no en el iPad.
+- **Fundamentos en el iPad**: el sonido de los matices (el volumen de pp a ff) y el teclado sólo se han oído en el
+  navegador de trabajo, y los juegos se han probado con ratón, no con el dedo. **El contenido** está contrastado
+  con fuentes, pero no lo ha revisado ningún profesor. Se ha medido que las seis pestañas caben en una fila desde 744 px de ancho (iPad mini en
+  vertical), no en un iPad de verdad.
 - **Pasajes sin internet**: la copia local de Firestore no se ha probado en modo avión; se comprueba igual
   que el resto, en GitHub Pages.
 
@@ -139,11 +166,15 @@ js/oido.js            micrófono y detección de altura
 js/pasajes.js         el ritmo de los pasajes: figuras, compases, la vuelta del bucle
 js/app.js             Notas, Afinador, Notas largas y Láminas
 js/pantalla-pasajes.js  la pantalla Pasajes
+js/fundamentos-datos.js los retos de Fundamentos, la partida y la corrección
+js/fundamentos-lecciones.js  las lecciones de Fundamentos: texto, dibujos y sonidos
+js/pantalla-fundamentos.js  la pantalla Fundamentos de música
 js/nube.js            Firestore: perfiles, canciones y pasajes (módulo)
 firestore.rules       reglas de la base, que se publican a mano en la consola de Firebase
 sw.js, manifest.webmanifest, img/   PWA e iconos
 pruebas/datos.test.js banco de la tabla
 pruebas/pasajes.test.js  banco del ritmo de los pasajes
+pruebas/fundamentos.test.js  banco de los retos
 fuentes/              la lámina de Gemini (HTML y PDF) y la nota de fuentes
 ```
 

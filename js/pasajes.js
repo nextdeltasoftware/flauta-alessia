@@ -16,8 +16,13 @@
     { id: 'blanca', nombre: 'Blanca', pulsos: 2 },
     { id: 'negra', nombre: 'Negra', pulsos: 1 },
     { id: 'corchea', nombre: 'Corchea', pulsos: 0.5 },
-    { id: 'semicorchea', nombre: 'Semicorchea', pulsos: 0.25 }
+    { id: 'semicorchea', nombre: 'Semicorchea', pulsos: 0.25 },
+    // Fusa y semifusa (08/12/2026): no se esperan en los pasajes de nivel 0, están para que se vean.
+    { id: 'fusa', nombre: 'Fusa', pulsos: 0.125 },
+    { id: 'semifusa', nombre: 'Semifusa', pulsos: 0.0625 }
   ];
+  // Banderas de la nota y ganchos del silencio: los mismos para cada figura.
+  const BANDERAS = { corchea: 1, semicorchea: 2, fusa: 3, semifusa: 4 };
   const PORFIGURA = Object.fromEntries(FIGURAS.map((f) => [f.id, f]));
 
   const COMPASES = { '2/4': 2, '3/4': 3, '4/4': 4 };
@@ -88,6 +93,24 @@
     return { golpes, duracion: inicio + cuerpo };
   }
 
+  /*
+   * Un pulso para leer: entero y fracción. Con la semifusa con puntillo las posiciones caen en
+   * treintaidosavos de negra, así que la fracción se reduce y se escribe con el carácter Unicode si
+   * existe (½, ¼, ⅛…) o con números pequeños si no (³⁄₁₆). Nunca decimales: «2,0625» no lo lee nadie.
+   */
+  const UNICODE = { '1/2': '½', '1/4': '¼', '3/4': '¾', '1/8': '⅛', '3/8': '⅜', '5/8': '⅝', '7/8': '⅞' };
+  const ARRIBA = '⁰¹²³⁴⁵⁶⁷⁸⁹', ABAJO = '₀₁₂₃₄₅₆₇₈₉';
+  function fmtPulso(x) {
+    const entero = Math.floor(x + 1e-9);
+    let num = Math.round((x - entero) * 32), den = 32;
+    if (num === 32) return String(entero + 1);
+    if (!num) return String(entero);
+    while (num % 2 === 0) { num /= 2; den /= 2; }
+    const clave = num + '/' + den;
+    const frac = UNICODE[clave] || [...String(num)].map((c) => ARRIBA[c]).join('') + '⁄' + [...String(den)].map((c) => ABAJO[c]).join('');
+    return (entero ? String(entero) : '') + frac;
+  }
+
   // Identificador corto y sólo con letras y cifras: va dentro de rutas de campo de Firestore.
   function nuevoId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -112,7 +135,7 @@
     return q;
   }
 
-  const API = { FIGURAS, PORFIGURA, COMPASES, MAX_ESPERA, pulsosDe, pulsosPorCompas, espera, medir, vuelta, nuevoId, pasajeNuevo, limpiarPasaje };
+  const API = { FIGURAS, PORFIGURA, BANDERAS, fmtPulso, COMPASES, MAX_ESPERA, pulsosDe, pulsosPorCompas, espera, medir, vuelta, nuevoId, pasajeNuevo, limpiarPasaje };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else raiz.FlautaPasajes = API;
 })(typeof window !== 'undefined' ? window : globalThis);

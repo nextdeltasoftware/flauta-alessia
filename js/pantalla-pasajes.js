@@ -300,11 +300,7 @@
 
   // ============================== FICHAS ==============================
   let activa = null;
-  const FRACCION = { 0.125: '⅛', 0.25: '¼', 0.375: '⅜', 0.5: '½', 0.625: '⅝', 0.75: '¾', 0.875: '⅞' };
-  function fmtPulso(x) {
-    const entero = Math.floor(x + 1e-9), resto = Math.round((x - entero) * 1000) / 1000;
-    return resto ? (FRACCION[resto] ? entero + FRACCION[resto] : String(x).replace('.', ',')) : String(entero);
-  }
+  const fmtPulso = P.fmtPulso;
   const nombreFigura = (ev) => P.PORFIGURA[ev.figura].nombre.toLowerCase() + (ev.puntillo ? ' con puntillo' : '');
 
   // La nota que suena después de la i (saltando silencios), para las flechas de los dedos.
@@ -485,7 +481,7 @@
     ayuda: `<p><strong>Para qué sirve:</strong> practicar trozos de una canción que necesitan más repaso, con su ritmo, para que suenen como tienen que sonar.</p>
       <ul><li><strong>Perfil</strong>: elige el tuyo o crea uno con <strong>Nuevo perfil</strong> (basta un nombre). Lo que guardas en él se ve desde cualquier aparato y navegador. Sin internet también funciona: se sube al volver.</li>
       <li><strong>Canción</strong> y <strong>Pasaje</strong>: cada canción guarda sus pasajes. Puedes crear, renombrar y borrar los dos.</li>
-      <li><strong>Añadir</strong>: elige la figura (redonda, blanca, negra, corchea, semicorchea) y si lleva <strong>puntillo</strong>, y toca las notas: se añaden al final. <strong>Silencio</strong> añade un silencio con la misma figura.</li>
+      <li><strong>Añadir</strong>: elige la figura (redonda, blanca, negra, corchea, semicorchea, fusa o semifusa) y si lleva <strong>puntillo</strong>, y toca las notas: se añaden al final. <strong>Silencio</strong> añade un silencio con la misma figura.</li>
       <li>Cada ficha dice en qué <strong>compás y pulso</strong> cae. Puedes cambiarle la figura y el puntillo, moverla con ◀ ▶, escucharla 🔊 o quitarla ✕.</li>
       <li><strong>Compás</strong> (2/4, 3/4 o 4/4) y <strong>tempo</strong> son de cada pasaje. Si el último compás no está completo, te avisa.</li>
       <li><strong>Compases de espera</strong>: los que cuenta el metrónomo antes de empezar, para preparar la flauta. <strong>Entre vueltas</strong>: los de descanso antes de repetir; «igual» usa los mismos que al empezar.</li>

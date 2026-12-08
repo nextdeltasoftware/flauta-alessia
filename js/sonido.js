@@ -39,14 +39,16 @@
    * Nota de flauta: fundamental casi pura, algo de 2º y 3er armónico, soplo al atacar y un
    * vibrato suave que entra tarde. Devuelve una función que la corta.
    */
-  function tocarNota(frecuencia, duracion, cuando) {
+  // volumen (opcional, 1 por defecto) escala la nota entera: lo usan los matices de Fundamentos (pp … ff).
+  function tocarNota(frecuencia, duracion, cuando, volumen) {
     const c = contexto();
+    const v = volumen == null ? 1 : volumen;
     const t0 = cuando || c.currentTime + 0.01;
     const dur = Math.max(0.15, duracion || 1.2);
     const env = c.createGain();
     env.gain.setValueAtTime(0, t0);
-    env.gain.linearRampToValueAtTime(0.32, t0 + 0.07);
-    env.gain.setValueAtTime(0.32, t0 + dur - 0.12);
+    env.gain.linearRampToValueAtTime(0.32 * v, t0 + 0.07);
+    env.gain.setValueAtTime(0.32 * v, t0 + dur - 0.12);
     env.gain.linearRampToValueAtTime(0, t0 + dur);
     env.connect(salida);
 
@@ -77,8 +79,8 @@
     filtro.Q.value = 1.2;
     const gs = c.createGain();
     gs.gain.setValueAtTime(0.0, t0);
-    gs.gain.linearRampToValueAtTime(0.12, t0 + 0.03);
-    gs.gain.exponentialRampToValueAtTime(0.008, t0 + 0.25);
+    gs.gain.linearRampToValueAtTime(0.12 * v, t0 + 0.03);
+    gs.gain.exponentialRampToValueAtTime(Math.max(0.0005, 0.008 * v), t0 + 0.25);
     gs.gain.linearRampToValueAtTime(0, t0 + dur);
     soplo.connect(filtro).connect(gs).connect(salida);
 
