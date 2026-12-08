@@ -8,5 +8,6 @@ Uno por sesión, heredando del anterior. Las decisiones con su motivo, no un res
 | [02](handoff-chat-02.md) | 07/12/2026 16:48 | iMac-de-Familia-TP | Flechas hacia la siguiente o desde la anterior, con colores; metrónomo solo; volver a tapar y Ocultar todas; registro de cada octava |
 | [03](handoff-chat-03.md) | 07/12/2026 21:28 | iMac-de-Familia-TP | Nombre del producto: Compás (comprobado en el sector); alcance sólo escuela de música; previsión de asistencia apuntada aquí y en DojoCAM |
 | [04](handoff-chat-04.md) | 08/12/2026 12:50 | iMac-de-Familia-TP | Pestaña Pasajes: notas y silencios con figura y puntillo, compases de espera y bucle; perfiles sin contraseña en Firestore; la web pasa a llamarse «Mi estudio de flauta» |
+| [05](handoff-chat-05.md) | 08/12/2026 15:53 | iMac-de-Familia-TP | Fundamentos de música (Lenguaje musical, Mi instrumento, Retos de siete tipos) y fusas en Pasajes; publicado; ficha del método para la Escuela de Música Madre Alberta |
 
 Desde el 07/12/2026 el producto sigue en su repo privado, `nextdeltasoftware/compas`, con su propia numeración de handoffs. Aquí sigue sólo la web de la flauta (desde el 04).
