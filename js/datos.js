@@ -1,5 +1,5 @@
 /*
- * Tabla única de digitaciones de la flauta de Alessia (Boehm, pie de Do, Do4–Do7).
+ * Tabla única de digitaciones de Mi estudio de flauta (Boehm, pie de Do, Do4–Do7).
  *
  * De aquí salen las tarjetas, el bucle, el afinador y la impresión: no hay otra copia.
  *

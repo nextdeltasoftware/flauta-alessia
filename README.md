@@ -1,4 +1,4 @@
-# La flauta de Alessia
+# Mi estudio de flauta
 
 Web para practicar la flauta travesera, nivel 0. Flauta sistema Boehm con pie de Do, de Do4 a Do7
 (37 notas). Es estática y no necesita servidor: funciona en el ordenador, en el iPad y en GitHub Pages.

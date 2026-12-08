@@ -1,6 +1,6 @@
 {
-  "name": "La flauta de Alessia",
-  "short_name": "Flauta",
+  "name": "Mi estudio de flauta",
+  "short_name": "Mi estudio",
   "description": "Práctica de flauta travesera: digitaciones, metrónomo, afinador y notas largas.",
   "lang": "es",
   "start_url": "./",
