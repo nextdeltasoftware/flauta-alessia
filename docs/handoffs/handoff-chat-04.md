@@ -68,9 +68,9 @@ proyecto hace de ADR.
 
 ## Lo siguiente
 
-Que Alessia lo use. Si pide cambios, la sesión que los haga parte de aquí con **Sonnet 5.5 · Alto**. Si
-llega a pedir 6/8 o ligaduras, el 6/8 cambia el pulso del metrónomo (negra con puntillo) y pide **Alto**
-igualmente, empezando por `js/pasajes.js` y su banco.
+La ficha [Fundamentos de música, y fusas y semifusas](../backlog/backlog-fundamentos-de-musica.md), encargada
+al terminar esta sesión: primero fusas y semifusas en Pasajes, luego la pestaña nueva con su quiz. En una
+**sesión nueva, con Sonnet 5.5 · Alto**.
 
 ## Despacho
 
