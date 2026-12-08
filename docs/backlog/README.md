@@ -7,3 +7,4 @@ enlace y una línea: **el estado vive en la cabecera YAML de cada ficha**.
 |---|---|
 | [Producto — aplicación para la escuela de música](backlog-producto-escuela-de-musica.md) | **07/12/2026.** Requisitos de la primera conversación: materias, profesores, matrícula, aulas, cuadrante, faltas, recuperaciones, calendario y excursiones, mensajería. Se muda al repo privado del producto en la sesión de diseño |
 | [Fundamentos de música, y fusas y semifusas](backlog-fundamentos-de-musica.md) | **08/12/2026.** Pestaña nueva para niñas de 7 a 10 años: historia, partes de la notación, figuras, piano, violín y flauta, matices, y un quiz. Antes, fusas y semifusas en Pasajes |
+| [Método o libro de música para la Escuela de Música Madre Alberta](backlog-metodo-escuela-madre-alberta.md) | **08/12/2026.** Idea a partir de Fundamentos; se habla antes con Tony Salvá |

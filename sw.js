@@ -17,6 +17,7 @@ const FICHEROS = [
   'js/app.js',
   'js/pantalla-pasajes.js',
   'js/fundamentos-datos.js',
+  'js/fundamentos-lecciones.js',
   'js/pantalla-fundamentos.js',
   'js/nube.js',
   'manifest.webmanifest',
