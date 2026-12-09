@@ -22,7 +22,8 @@
 
   // --------------------------- Lo que es de este aparato ---------------------------
   const CLAVE = 'flauta-alessia-pasajes';
-  const local = Object.assign({ perfil: null, nombrePerfil: '', cancion: null, pasaje: null, figura: 'negra', puntillo: false }, leer());
+  const local = Object.assign({ perfil: null, nombrePerfil: '', cancion: null, pasaje: null, figura: 'negra', puntillo: false, sinAlteradas: false, tamano: 'grande' }, leer());
+  if (!['mediano', 'grande', 'enorme'].includes(local.tamano)) local.tamano = 'grande';
   if (!P.PORFIGURA[local.figura]) local.figura = 'negra';
   function leer() { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } }
   function guardarLocal() { try { localStorage.setItem(CLAVE, JSON.stringify(local)); } catch (e) { /* modo privado */ } }
@@ -198,7 +199,10 @@
       : '<option value="">— todavía no hay pasajes —</option>';
     selPasaje.value = local.pasaje || '';
     selPasaje.disabled = !pasajes.length;
-    $('#pj-pasaje-renombrar').disabled = $('#pj-pasaje-borrar').disabled = !local.pasaje;
+    $('#pj-pasaje-renombrar').disabled = $('#pj-pasaje-borrar').disabled = $('#pj-pasaje-duplicar').disabled = !local.pasaje;
+    const pos = pasajes.findIndex((p) => p.id === local.pasaje);
+    $('#pj-pasaje-subir').disabled = pos <= 0;
+    $('#pj-pasaje-bajar').disabled = pos < 0 || pos >= pasajes.length - 1;
 
     let aviso = '';
     if (!local.perfil) aviso = estadoNube === 'lista' && !errorPerfiles ? 'Elige tu perfil o crea uno nuevo: lo que guardes en él se ve desde cualquier aparato.' : '';
@@ -235,7 +239,7 @@
   $('#pj-pasaje-nuevo').addEventListener('click', () => {
     const c = cancionActual();
     if (!c) return;
-    const nombre = pedirNombre('Nombre del pasaje:', 'Pasaje ' + (pasajesOrdenados(c).length + 1), 40);
+    const nombre = pedirNombrePasaje(c, 'Nombre del pasaje:', 'Pasaje ' + (pasajesOrdenados(c).length + 1), null);
     if (!nombre) return;
     pararBucle();
     // Hereda compás, tempo y esperas del pasaje que estaba abierto: suelen ser los de la canción.
@@ -247,8 +251,50 @@
   });
   $('#pj-pasaje-renombrar').addEventListener('click', () => {
     const p = pasajeActual();
-    const nombre = p && pedirNombre('Nuevo nombre del pasaje:', p.nombre, 40);
+    const nombre = p && pedirNombrePasaje(cancionActual(), 'Nuevo nombre del pasaje:', p.nombre, local.pasaje);
     if (nombre) escribir({ [rutaPasaje() + '.nombre']: nombre });
+  });
+
+  // Dentro de una canción dos pasajes no pueden llamarse igual (se confundirían en el desplegable).
+  function pedirNombrePasaje(c, pregunta, sugerido, exceptoId) {
+    for (;;) {
+      const n = pedirNombre(pregunta, sugerido, 40);
+      if (!n) return null;
+      if (!pasajesOrdenados(c).some((p) => p.id !== exceptoId && p.nombre.toLowerCase() === n.toLowerCase())) return n;
+      alert('Ya hay un pasaje que se llama «' + n + '» en esta canción. Elige otro nombre.');
+      sugerido = n;
+    }
+  }
+  // El orden de la lista es el campo «creado»: se reescribe para toda la canción, así nunca hay empates.
+  function camposOrden(c, ids, salvo) {
+    const campos = {};
+    ids.forEach((id, i) => { if (id !== salvo) campos['canciones.' + c.id + '.pasajes.' + id + '.creado'] = i + 1; });
+    return campos;
+  }
+  function moverPasaje(delta) {
+    const c = cancionActual();
+    if (!c) return;
+    const ids = pasajesOrdenados(c).map((p) => p.id);
+    const i = ids.indexOf(local.pasaje), j = i + delta;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    escribir(camposOrden(c, ids));
+  }
+  $('#pj-pasaje-subir').addEventListener('click', () => moverPasaje(-1));
+  $('#pj-pasaje-bajar').addEventListener('click', () => moverPasaje(1));
+  // Duplicar: para pasajes casi iguales. La copia queda justo debajo del original.
+  $('#pj-pasaje-duplicar').addEventListener('click', () => {
+    const c = cancionActual(), p = pasajeActual();
+    if (!c || !p) return;
+    const nombre = pedirNombrePasaje(c, 'Nombre de la copia de «' + p.nombre + '»:', p.nombre + ' (copia)', null);
+    if (!nombre) return;
+    pararBucle();
+    const id = P.nuevoId();
+    const ids = pasajesOrdenados(c).map((x) => x.id);
+    ids.splice(ids.indexOf(local.pasaje) + 1, 0, id);
+    const copia = Object.assign({}, p, { nombre, creado: ids.indexOf(id) + 1, eventos: p.eventos.map((e) => Object.assign({}, e)) });
+    local.pasaje = id; guardarLocal();
+    escribir(Object.assign(camposOrden(c, ids, id), { ['canciones.' + c.id + '.pasajes.' + id]: copia }));
   });
   $('#pj-pasaje-borrar').addEventListener('click', () => {
     const p = pasajeActual();
@@ -269,11 +315,17 @@
   puntillo.checked = local.puntillo;
   puntillo.addEventListener('change', () => { local.puntillo = puntillo.checked; guardarLocal(); });
 
-  $('#pj-familias').innerHTML = D.FAMILIAS.map((f) => `
+  function pintarFamilias() {
+  $('#pj-familias').innerHTML = D.FAMILIAS.filter((f) => !(local.sinAlteradas && f.id.includes('#'))).map((f) => `
     <fieldset class="familia">
       <legend>${f.nombre}${f.enarmonico ? `<span class="enarmonico"> ${f.enarmonico}</span>` : ''}</legend>
       ${f.octavas.map((o) => `<button type="button" class="ficha-nota pj-anadir" data-anadir="${f.id + o}" aria-label="Añadir ${esc(D.PORID[f.id + o].nombreCompleto)}"><span>${o}</span></button>`).join('')}
     </fieldset>`).join('');
+  }
+  pintarFamilias();
+  const sinAlt = $('#pj-sin-alteradas');
+  sinAlt.checked = local.sinAlteradas;
+  sinAlt.addEventListener('change', () => { local.sinAlteradas = sinAlt.checked; guardarLocal(); pintarFamilias(); });
 
   function cambiarEventos(fn) {
     const p = pasajeActual();
@@ -312,7 +364,23 @@
     return null;
   }
 
+  // Repintar las fichas destruye las que había: se guarda dónde estaba la pantalla y qué control tenía
+  // el foco, y se devuelven después (si no, cambiar una duración te devuelve arriba del todo).
   function pintarFichas() {
+    const y = window.scrollY, f = document.activeElement;
+    let sel = null;
+    if (f && f.closest && f.closest('#pj-fichas')) {
+      const d = f.dataset;
+      if (d.mover) sel = `[data-mover="${d.mover}"][data-i="${d.i}"]`;
+      else for (const k of ['figura', 'puntillo', 'escuchar', 'quitar']) if (d[k] != null) { sel = `[data-${k}="${d[k]}"]`; break; }
+    }
+    construirFichas();
+    if (sel) { const nuevo = $('#pj-fichas').querySelector(sel); if (nuevo) nuevo.focus({ preventScroll: true }); }
+    if (window.scrollY !== y) window.scrollTo(0, y);
+  }
+  const TAMANOS = { mediano: '230px', grande: '340px', enorme: '480px' };
+  function construirFichas() {
+    $('#pj-fichas').style.setProperty('--pj-min', TAMANOS[local.tamano]);
     const p = pasajeActual();
     $('#pj-cuerpo').hidden = !p;
     if (!p) { $('#pj-fichas').innerHTML = ''; return; }
@@ -348,7 +416,7 @@
           <select data-figura="${i}" aria-label="Figura de la ${i + 1}">
             ${P.FIGURAS.map((f) => `<option value="${f.id}" ${f.id === ev.figura ? 'selected' : ''}>${f.nombre}</option>`).join('')}
           </select>
-          <label class="casilla"><input type="checkbox" data-puntillo="${i}" ${ev.puntillo ? 'checked' : ''}> Puntillo</label>
+          <label class="pj-punto" title="Puntillo"><input type="checkbox" data-puntillo="${i}" ${ev.puntillo ? 'checked' : ''} aria-label="Puntillo"><span aria-hidden="true">•</span></label>
         </div>`;
       return `<div class="ficha-pj${esActiva ? ' activa' : ''}${inicioCompas && i > 0 ? ' nuevo-compas' : ''}" data-i="${i}">${cabecera}${cuerpo}${ritmo}</div>`;
     }).join('');
@@ -388,14 +456,18 @@
   // ============================== AJUSTES DEL BUCLE ==============================
   // Son del pasaje (se guardan con él): cada pasaje tiene su compás, su tempo y sus esperas.
   const compas = $('#pj-compas'), tempo = $('#pj-tempo'), entrada = $('#pj-entrada'), entre = $('#pj-entre');
-  const conClic = $('#pj-clic'), conNota = $('#pj-nota');
+  const conClic = $('#pj-clic'), conNota = $('#pj-nota'), tempoNum = $('#pj-tempo-valor');
+  A.enlazarTempo(tempo, tempoNum);
+  const tamano = $('#pj-tamano');
+  tamano.value = local.tamano;
+  tamano.addEventListener('change', () => { local.tamano = tamano.value; guardarLocal(); pintarFichas(); });
 
   function pintarAjustes() {
     const p = pasajeActual();
     if (!p) return;
     compas.value = p.compas;
     if (document.activeElement !== tempo) tempo.value = p.tempo;
-    $('#pj-tempo-valor').textContent = tempo.value;
+    if (document.activeElement !== tempoNum) tempoNum.value = tempo.value;
     entrada.value = String(p.entrada);
     entre.value = p.entreVueltas == null ? '' : String(p.entreVueltas);
   }
@@ -404,7 +476,6 @@
   entre.addEventListener('change', () => escribir({ [rutaPasaje() + '.entreVueltas']: entre.value === '' ? null : Number(entre.value) }));
   // El tempo se oye al moverlo (entra en la vuelta siguiente) y se guarda al soltarlo, no en cada paso.
   tempo.addEventListener('input', () => {
-    $('#pj-tempo-valor').textContent = tempo.value;
     if (reproductor) reproductor.op.tempo = Number(tempo.value);
   });
   tempo.addEventListener('change', () => escribir({ [rutaPasaje() + '.tempo']: Number(tempo.value) }));
@@ -414,7 +485,21 @@
 
   // ============================== BUCLE ==============================
   let reproductor = null;
+  // El seguimiento (desplazar la pantalla a la ficha que suena) se pausa en cuanto se toca o se desplaza
+  // la pantalla, para poder subir a los controles. El bucle sigue sonando; «Seguir» lo reanuda.
+  let seguir = true;
+  const botonSeguir = $('#pj-seguir');
+  ['touchstart', 'wheel', 'mousedown'].forEach((ev) => window.addEventListener(ev, (e) => {
+    if (!reproductor || !seguir || (e.target.closest && e.target.closest('#pj-seguir'))) return;
+    seguir = false; botonSeguir.hidden = false;
+  }, { passive: true, capture: true }));
+  botonSeguir.addEventListener('click', () => {
+    seguir = true; botonSeguir.hidden = true;
+    const ficha = document.querySelector('#pj-fichas .ficha-pj.activa');
+    if (ficha) ficha.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
   function empezarBucle() {
+    seguir = true; botonSeguir.hidden = true;
     const p = pasajeActual();
     if (!p || !p.eventos.length) return;
     reproductor = new S.Reproductor({
@@ -440,6 +525,7 @@
     activa = null;
     A.pantallaEncendida('pasajes', false);
     $('#pj-bucle').textContent = '▶ Empezar el bucle';
+    botonSeguir.hidden = true;
     $('#pj-estado').textContent = '';
     pintarFichas();
   }
@@ -460,7 +546,7 @@
     activa = g.indice;
     pintarFichas();
     const ficha = document.querySelector(`#pj-fichas .ficha-pj[data-i="${g.indice}"]`);
-    if (ficha) ficha.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    if (ficha && seguir) ficha.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
     $('#pj-estado').innerHTML = ev.tipo === 'nota'
       ? `<span>Ahora <strong>${esc(D.PORID[ev.nota].nombre)}</strong>, ${nombreFigura(ev)}</span>`
       : `<span>Silencio de ${nombreFigura(ev)}</span>`;
@@ -480,12 +566,12 @@
     salir: pararBucle,
     ayuda: `<p><strong>Para qué sirve:</strong> practicar trozos de una canción que necesitan más repaso, con su ritmo, para que suenen como tienen que sonar.</p>
       <ul><li><strong>Perfil</strong>: elige el tuyo o crea uno con <strong>Nuevo perfil</strong> (basta un nombre). Lo que guardas en él se ve desde cualquier aparato y navegador. Sin internet también funciona: se sube al volver.</li>
-      <li><strong>Canción</strong> y <strong>Pasaje</strong>: cada canción guarda sus pasajes. Puedes crear, renombrar y borrar los dos.</li>
+      <li><strong>Canción</strong> y <strong>Pasaje</strong>: cada canción guarda sus pasajes. Puedes crear, renombrar y borrar los dos. Con ▲ ▼ cambias el orden de los pasajes, y <strong>Duplicar</strong> hace una copia (con otro nombre) para pasajes casi iguales.</li>
       <li><strong>Añadir</strong>: elige la figura (redonda, blanca, negra, corchea, semicorchea, fusa o semifusa) y si lleva <strong>puntillo</strong>, y toca las notas: se añaden al final. <strong>Silencio</strong> añade un silencio con la misma figura.</li>
-      <li>Cada ficha dice en qué <strong>compás y pulso</strong> cae. Puedes cambiarle la figura y el puntillo, moverla con ◀ ▶, escucharla 🔊 o quitarla ✕.</li>
-      <li><strong>Compás</strong> (2/4, 3/4 o 4/4) y <strong>tempo</strong> son de cada pasaje. Si el último compás no está completo, te avisa.</li>
+      <li>Cada ficha dice en qué <strong>compás y pulso</strong> cae. Puedes cambiarle la figura y el puntillo (el botón •), moverla con ◀ ▶, escucharla 🔊 o quitarla ✕. <strong>Fichas</strong> las hace más grandes para verlas de lejos, y <strong>Ocultar las alteradas</strong> quita del teclado las notas con ♯ y ♭.</li>
+      <li><strong>Compás</strong> (2/4, 3/4 o 4/4) y <strong>tempo</strong> son de cada pasaje (el tempo se ajusta con la barra o escribiendo el número). Si el último compás no está completo, te avisa.</li>
       <li><strong>Compases de espera</strong>: los que cuenta el metrónomo antes de empezar, para preparar la flauta. <strong>Entre vueltas</strong>: los de descanso antes de repetir; «igual» usa los mismos que al empezar.</li>
-      <li><strong>Empezar el bucle</strong>: suena el pasaje una y otra vez. La ficha que toca se ilumina y marca qué dedos cambian hacia la nota siguiente. Lo que cambies mientras suena entra en la vuelta siguiente.</li>
+      <li><strong>Empezar el bucle</strong>: suena el pasaje una y otra vez. La ficha que toca se ilumina y marca qué dedos cambian hacia la nota siguiente. Lo que cambies mientras suena entra en la vuelta siguiente. Si tocas o desplazas la pantalla, deja de seguir la nota para que puedas subir; el bucle sigue sonando y <strong>Seguir</strong> lo retoma.</li>
       <li>Con un perfil elegido, las marcas de <strong>Notas largas</strong> también son las del perfil.</li></ul>`
   });
 

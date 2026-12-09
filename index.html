@@ -56,6 +56,11 @@
         <button type="button" class="boton suave" data-grupo="B4 A4 G4">Si · La · Sol</button>
         <button type="button" class="boton suave" data-grupo="C4 D4 E4 F4 G4">Do · Re · Mi · Fa · Sol</button>
         <button type="button" class="boton suave" data-grupo="G4 G5">Sol y su octava</button>
+        <button type="button" class="boton suave" data-grupo="B4 C5 D5">Si · Do · Re</button>
+        <button type="button" class="boton suave" data-grupo="G4 A4 B4 C5 D5">Sol · La · Si · Do · Re</button>
+        <button type="button" class="boton suave" data-grupo="D5 E5 F5 G5">Re · Mi · Fa · Sol (agudas)</button>
+        <button type="button" class="boton suave" data-grupo="C5 E5 G5">Do · Mi · Sol</button>
+        <label class="control casilla"><input type="checkbox" id="sin-alteradas"> Ocultar las alteradas (♯ ♭)</label>
         <label class="control casilla tapar"><input type="checkbox" id="tapar"> Tapar los dedos (¿te la sabes?)</label>
         <button type="button" class="boton suave" id="ocultar-todas" hidden>🙈 Ocultar todas</button>
       </div>
@@ -66,8 +71,8 @@
         <button type="button" class="boton principal" id="bucle-boton">▶ Empezar el bucle</button>
         <button type="button" class="boton suave" id="solo-metronomo">♩ Solo el metrónomo</button>
         <label class="control">Tempo
-          <input type="range" id="tempo" min="40" max="120" step="2" value="60">
-          <output id="tempo-valor" for="tempo">60</output>
+          <input type="range" id="tempo" min="40" max="120" step="1" value="60">
+          <input type="number" id="tempo-valor" class="tempo-num" min="40" max="120" step="1" inputmode="numeric" aria-label="Tempo en pulsos por minuto">
         </label>
         <label class="control">Pulsos por nota
           <select id="pulsos">
@@ -112,6 +117,9 @@
       <div class="fila-elegir" id="pj-fila-pasaje" hidden>
         <label class="control">Pasaje <select id="pj-pasaje"></select></label>
         <button type="button" class="boton suave" id="pj-pasaje-nuevo">＋ Nuevo pasaje</button>
+        <button type="button" class="boton suave" id="pj-pasaje-duplicar" title="Copia este pasaje con otro nombre">⧉ Duplicar</button>
+        <button type="button" class="mini" id="pj-pasaje-subir" aria-label="Subir el pasaje en la lista" title="Subir en la lista">▲</button>
+        <button type="button" class="mini" id="pj-pasaje-bajar" aria-label="Bajar el pasaje en la lista" title="Bajar en la lista">▼</button>
         <button type="button" class="boton suave" id="pj-pasaje-renombrar">✏️ Renombrar</button>
         <button type="button" class="boton suave" id="pj-pasaje-borrar">🗑 Borrar</button>
       </div>
@@ -135,6 +143,7 @@
           <button type="button" class="boton principal" id="pj-silencio">＋ Silencio</button>
         </div>
         <p class="explicacion pj-explica">Elige la figura y toca las notas: se añaden al final, en orden. Si quieres, luego puedes cambiar el orden con las flechas ◀ ▶ de cada ficha.</p>
+        <label class="control casilla"><input type="checkbox" id="pj-sin-alteradas"> Ocultar las alteradas (♯ ♭)</label>
         <div class="familias" id="pj-familias"></div>
       </div>
 
@@ -145,8 +154,8 @@
             <select id="pj-compas"><option>2/4</option><option>3/4</option><option>4/4</option></select>
           </label>
           <label class="control">Tempo
-            <input type="range" id="pj-tempo" min="30" max="180" step="2" value="60">
-            <output id="pj-tempo-valor" for="pj-tempo">60</output>
+            <input type="range" id="pj-tempo" min="30" max="180" step="1" value="60">
+            <input type="number" id="pj-tempo-valor" class="tempo-num" min="30" max="180" step="1" inputmode="numeric" aria-label="Tempo en pulsos por minuto">
           </label>
           <label class="control">Compases de espera
             <select id="pj-entrada"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
@@ -156,9 +165,13 @@
           </label>
           <label class="control casilla"><input type="checkbox" id="pj-clic" checked> Clic del metrónomo</label>
           <label class="control casilla"><input type="checkbox" id="pj-nota" checked> Tocar las notas</label>
+          <label class="control">Fichas
+            <select id="pj-tamano"><option value="mediano">Medianas</option><option value="grande">Grandes</option><option value="enorme">Enormes</option></select>
+          </label>
         </div>
         <p class="pj-medida" id="pj-medida"></p>
         <div class="bucle-estado" id="pj-estado" aria-live="polite"></div>
+        <button type="button" class="boton suave" id="pj-seguir" hidden>⤓ Seguir la nota que suena</button>
       </div>
 
       <div class="tarjetas pj-fichas" id="pj-fichas"></div>

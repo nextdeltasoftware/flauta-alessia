@@ -19,7 +19,7 @@
   // existe se descarta en vez de romper la pantalla.
   // ---------------------------------------------------------------------------
   const estado = Object.assign(
-    { seleccion: ['B4', 'A4', 'G4'], alternativa: {}, tempo: 60, pulsos: 4, conClic: true, conNota: true, tapar: false, marcas: {}, notaLarga: null, ordenLaminas: 'octavas', flechas: 'siguiente' },
+    { seleccion: ['B4', 'A4', 'G4'], alternativa: {}, tempo: 60, pulsos: 4, conClic: true, conNota: true, tapar: false, sinAlteradas: false, marcas: {}, notaLarga: null, ordenLaminas: 'octavas', flechas: 'siguiente' },
     leerGuardado()
   );
   if (estado.ordenLaminas !== 'notas') estado.ordenLaminas = 'octavas';
@@ -35,6 +35,23 @@
 
   const fmtSeg = (s) => s.toFixed(1).replace('.', ',') + ' s';
   const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Tempo con dos formas de ajustarlo: arrastrar la barra (rápido) o escribir el número (exacto).
+  // Mientras se teclea no se corrige nada; al salir del campo se ajusta a los límites.
+  function enlazarTempo(rango, numero) {
+    const min = Number(rango.min), max = Number(rango.max);
+    rango.addEventListener('input', () => { if (document.activeElement !== numero) numero.value = rango.value; });
+    numero.addEventListener('input', () => {
+      const v = Math.round(Number(numero.value));
+      if (numero.value !== '' && v >= min && v <= max) { rango.value = v; rango.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+    numero.addEventListener('change', () => {
+      const v = Math.max(min, Math.min(max, Math.round(Number(numero.value)) || Number(rango.value)));
+      numero.value = v; rango.value = v;
+      rango.dispatchEvent(new Event('input', { bubbles: true }));
+      rango.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
 
   // Digitación activa de una nota (la principal salvo que se haya elegido una alternativa).
   function digitacion(nota) {
@@ -200,7 +217,7 @@
   // PANTALLA NOTAS
   // ============================================================================
   function pintarSelector() {
-    $('#familias').innerHTML = D.FAMILIAS.map((f) => `
+    $('#familias').innerHTML = D.FAMILIAS.filter((f) => !(estado.sinAlteradas && f.id.includes('#'))).map((f) => `
       <fieldset class="familia">
         <legend>${f.nombre}${f.enarmonico ? `<span class="enarmonico"> ${f.enarmonico}</span>` : ''}</legend>
         ${f.octavas.map((o) => {
@@ -240,6 +257,9 @@
     actualizarSelector();
     pintarTarjetas();
   });
+  const sinAlteradas = $('#sin-alteradas');
+  sinAlteradas.checked = !!estado.sinAlteradas;
+  sinAlteradas.addEventListener('change', () => { estado.sinAlteradas = sinAlteradas.checked; guardar(); pintarSelector(); });
   $('#ordenar').addEventListener('click', () => {
     pararBucle();
     estado.seleccion.sort((a, b) => D.PORID[a].midi - D.PORID[b].midi);
@@ -359,7 +379,7 @@
   // --------------------------- Bucle con metrónomo ---------------------------
   let metronomo = null;
   const tempo = $('#tempo'), pulsos = $('#pulsos'), conNota = $('#con-nota'), conClic = $('#con-clic');
-  tempo.value = estado.tempo; $('#tempo-valor').textContent = estado.tempo;
+  tempo.value = estado.tempo; $('#tempo-valor').value = estado.tempo;
   pulsos.value = String(estado.pulsos);
   conNota.checked = estado.conNota;
   conClic.checked = estado.conClic !== false;
@@ -369,12 +389,13 @@
     estado.pulsos = Number(pulsos.value);
     estado.conNota = conNota.checked;
     estado.conClic = conClic.checked;
-    $('#tempo-valor').textContent = estado.tempo;
+    if (document.activeElement !== $('#tempo-valor')) $('#tempo-valor').value = estado.tempo;
     guardar();
     if (metronomo) Object.assign(metronomo.op, { tempo: estado.tempo, pulsosPorNota: estado.pulsos, conNota: estado.conNota, conClic: estado.conClic });
     if (soloMetro) Object.assign(soloMetro.op, { tempo: estado.tempo, pulsosPorNota: estado.pulsos });
   }
   [tempo, pulsos, conNota, conClic].forEach((c) => c.addEventListener('input', ajustesBucle));
+  enlazarTempo(tempo, $('#tempo-valor'));
 
   function empezarBucle() {
     pararSolo();
@@ -788,6 +809,8 @@
       <li><strong>Tapar los dedos</strong>: la flauta se esconde para que pienses cómo se toca; tócala para comprobarlo y vuelve a tocar los dedos para taparla otra vez. <strong>Ocultar todas</strong> las tapa de golpe.</li>
       <li>En Si♭ y Fa♯ puedes elegir la digitación.</li>
       <li><strong>Empezar el bucle</strong>: primero cuenta un compás para prepararte; luego el metrónomo pasa por las notas en orden. La pantalla no se apaga mientras suena. La tarjeta que toca se ilumina y marca las llaves que cambian: <span class="pulsar">↓ verde, pulsar</span> y <span class="soltar">↑ morado, soltar</span>.</li>
+      <li><strong>Tempo</strong>: arrastra la barra, o toca el número y escribe el que quieras.</li>
+      <li><strong>Ocultar las alteradas</strong>: quita del selector las notas con ♯ y ♭ cuando no las necesitas.</li>
       <li><strong>Solo el metrónomo</strong>: suenan los clics al tempo elegido, sin pasar por las notas. Úsalo para tocar a tu ritmo lo que quieras.</li>
       <li><strong>Flechas</strong>: elige qué cuentan. <strong>Hacia la siguiente</strong>: qué dedos mover para la nota que viene, para anticiparte. <strong>Desde la anterior</strong>: qué dedos acabas de mover para llegar a esta, para comprobarlo. Solo salen en la tarjeta que está sonando.</li>
       <li>⚠ quiere decir que las fuentes no coinciden: pregúntale a la profe.</li></ul>`,
@@ -813,7 +836,7 @@
   // Lo que necesita la pantalla Pasajes (js/pantalla-pasajes.js), que vive en su propio fichero pero
   // pinta las mismas tarjetas y comparte el menú, la ayuda y el cerrojo de la pantalla.
   window.FlautaApp = {
-    tarjeta, digitacion, cambiosEntre, escapar, pantallaEncendida,
+    tarjeta, digitacion, cambiosEntre, escapar, pantallaEncendida, enlazarTempo,
     registrarVista(nombre, { entrar, salir, ayuda }) {
       if (entrar) alEntrar[nombre] = entrar;
       if (salir) alSalir[nombre] = salir;
