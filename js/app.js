@@ -19,11 +19,12 @@
   // existe se descarta en vez de romper la pantalla.
   // ---------------------------------------------------------------------------
   const estado = Object.assign(
-    { seleccion: ['B4', 'A4', 'G4'], alternativa: {}, tempo: 60, pulsos: 4, conClic: true, conNota: true, tapar: false, sinAlteradas: false, marcas: {}, notaLarga: null, ordenLaminas: 'octavas', flechas: 'siguiente' },
+    { seleccion: ['B4', 'A4', 'G4'], alternativa: {}, tempo: 60, pulsos: 4, conClic: true, conNota: true, tapar: false, sinAlteradas: false, tamano: 'mediano', marcas: {}, notaLarga: null, ordenLaminas: 'octavas', flechas: 'siguiente' },
     leerGuardado()
   );
   if (estado.ordenLaminas !== 'notas') estado.ordenLaminas = 'octavas';
   if (estado.flechas !== 'anterior') estado.flechas = 'siguiente';
+  if (!['mediano', 'grande', 'enorme'].includes(estado.tamano)) estado.tamano = 'mediano';
   estado.seleccion = estado.seleccion.filter((id) => D.PORID[id]).slice(0, MAX_NOTAS);
 
   function leerGuardado() {
@@ -256,6 +257,15 @@
     guardar();
     actualizarSelector();
     pintarTarjetas();
+  });
+  // Tamaño de las tarjetas: más grandes para verlas de lejos mientras se toca.
+  const TAMANOS = { mediano: '330px', grande: '460px', enorme: '640px' };
+  const tamanoNotas = $('#tamano-notas');
+  tamanoNotas.value = estado.tamano;
+  $('#tarjetas').style.setProperty('--t-min', TAMANOS[estado.tamano]);
+  tamanoNotas.addEventListener('change', () => {
+    estado.tamano = tamanoNotas.value; guardar();
+    $('#tarjetas').style.setProperty('--t-min', TAMANOS[estado.tamano]);
   });
   const sinAlteradas = $('#sin-alteradas');
   sinAlteradas.checked = !!estado.sinAlteradas;
@@ -810,6 +820,7 @@
       <li>En Si♭ y Fa♯ puedes elegir la digitación.</li>
       <li><strong>Empezar el bucle</strong>: primero cuenta un compás para prepararte; luego el metrónomo pasa por las notas en orden. La pantalla no se apaga mientras suena. La tarjeta que toca se ilumina y marca las llaves que cambian: <span class="pulsar">↓ verde, pulsar</span> y <span class="soltar">↑ morado, soltar</span>.</li>
       <li><strong>Tempo</strong>: arrastra la barra, o toca el número y escribe el que quieras.</li>
+      <li><strong>Tarjetas</strong>: Medianas, Grandes o Enormes, para ver los dedos de lejos.</li>
       <li><strong>Ocultar las alteradas</strong>: quita del selector las notas con ♯ y ♭ cuando no las necesitas.</li>
       <li><strong>Solo el metrónomo</strong>: suenan los clics al tempo elegido, sin pasar por las notas. Úsalo para tocar a tu ritmo lo que quieras.</li>
       <li><strong>Flechas</strong>: elige qué cuentan. <strong>Hacia la siguiente</strong>: qué dedos mover para la nota que viene, para anticiparte. <strong>Desde la anterior</strong>: qué dedos acabas de mover para llegar a esta, para comprobarlo. Solo salen en la tarjeta que está sonando.</li>

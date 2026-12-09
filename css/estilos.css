@@ -167,7 +167,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .punto.ahora { background: var(--ambar); border-color: #C9852A; transform: scale(1.25); }
 
 /* ------------------------------- Tarjetas ------------------------------- */
-.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--t-min, 330px), 100%), 1fr)); gap: 14px; }
 .selector-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .grupos-titulo { font-weight: 700; color: var(--tinta-suave); }
 .selector-pie .tapar { margin-left: auto; }

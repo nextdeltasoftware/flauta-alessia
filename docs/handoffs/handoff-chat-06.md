@@ -1,6 +1,6 @@
 ---
 inicio: 2026-12-09 14:44
-fin: 2026-12-09 14:57
+fin: 2026-12-09 14:59
 usuario: tommy
 maquina: iMac-de-Familia-TP
 modelo: Sonnet 5.5 · Medio
@@ -9,7 +9,7 @@ fichas: [backlog-validacion-de-la-profesora.md]
 
 # Handoff 06 — Ajustes de Pasajes y Notas
 
-Hereda del [05](handoff-chat-05.md). Cambios de uso tras probarlo Alessia; commit 44dc750, empujado a `main`.
+Hereda del [05](handoff-chat-05.md). Cambios de uso tras probarlo Alessia; commits 44dc750 y el del tamaño de Notas.
 
 ## Qué cambió
 
@@ -22,7 +22,8 @@ Hereda del [05](handoff-chat-05.md). Cambios de uso tras probarlo Alessia; commi
 - **Pasajes**: ▲ ▼ reordenan (se reescribe `creado` de toda la canción), ⧉ Duplicar copia debajo del
   original; nombre único por canción también al crear y renombrar.
 - **Puntillo** en las fichas: botón redondo • junto al desplegable. **Fichas** Medianas/Grandes/Enormes
-  (por defecto Grandes, 340 px de ancho mínimo, antes 230).
+  (por defecto Grandes, 340 px de ancho mínimo, antes 230). En **Notas**, el mismo tamaño en el desplegable
+  «Tarjetas» (330/460/640 px; por defecto Medianas, como antes), añadido a petición tras el primer cierre.
 - **Para empezar**: cuatro grupos nuevos (Si·Do·Re; Sol·La·Si·Do·Re; Re·Mi·Fa·Sol agudas; Do·Mi·Sol).
 
 ## Decisiones
@@ -30,7 +31,7 @@ Hereda del [05](handoff-chat-05.md). Cambios de uso tras probarlo Alessia; commi
 - **Seguimiento: pausarlo al tocar, no parar el bucle**: yo, a partir de la idea del Jefe de Proyecto.
 - **Reordenar con `creado` reescrito para toda la canción**: yo (evita empates).
 - **Puntillo como botón redondo, no desplegable**: yo.
-- **Tamaño de fichas por defecto Grandes**: yo.
+- **Tamaño de fichas por defecto Grandes en Pasajes, y Medianas en Notas (sin cambiar lo de antes)**: yo.
 - **Grupos de «Para empezar»**: yo, por criterio general; falta que la profesora diga si convienen.
 - **Validación de la profesora: código primero y comprobado en el servidor**: propuesta mía, sin decidir.
 
