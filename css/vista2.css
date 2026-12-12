@@ -1,73 +1,62 @@
 /*
- * Vista 2: la misma web, más tranquila y ordenada. Todo cuelga de html.v2, así que sin esa clase
- * este fichero no cambia nada (ver js/vista2.js para activarla y desactivarla).
- * Criterio: menos relleno de color y menos borde, más aire; los controles se agrupan por lo que hacen,
- * en columnas alineadas y con su título pequeño; lo que se toca a menudo es grande y lo demás, discreto.
+ * Vista 2: los mismos colores y la misma alegría, con los controles ordenados por lo que hacen.
+ * Todo cuelga de html.v2, así que sin esa clase este fichero no cambia nada (ver js/vista2.js).
+ * Cada grupo de controles es una caja pastel con su título, y en Pasajes el perfil, la canción y el
+ * pasaje van en tres columnas; lo demás (teclado de colores, tarjetas, sombras) queda como estaba.
  */
 .grupo { display: contents; }
 .vista-cambio { display: block; margin: 6px auto 0; padding: 3px 12px; border: 1px solid var(--lavanda-borde); border-radius: 999px; background: rgba(255,255,255,.6); font-size: 13px; font-weight: 600; color: var(--lavanda-texto); cursor: pointer; }
 html.v2 .vista-cambio { background: var(--mi); border-color: var(--mi); color: #fff; }
 
-/* ---------- Base: aire, bordes finos, sin sombras ---------- */
-html.v2 main { max-width: 1120px; padding: 22px 18px; }
-html.v2 .panel { padding: 20px 24px; margin-bottom: 22px; border: 1px solid #E6E1EE; box-shadow: none; }
-html.v2 .panel-cabecera { margin-bottom: 16px; }
-html.v2 .panel-cabecera h3, html.v2 .titulo-con-sub h3 { font-size: 19px; color: var(--tinta); }
-html.v2 .subtitulo-panel { font-size: 14px; font-weight: 500; }
-html.v2 .boton { min-height: 38px; padding: 6px 14px; border-radius: 10px; font-weight: 600; font-size: 15px; }
-html.v2 .boton.suave { background: #fff; border-color: #DDD6EA; }
-html.v2 .boton.principal { min-height: 46px; padding: 8px 22px; font-size: 17px; font-weight: 700; }
-html.v2 .control { font-weight: 600; font-size: 15px; }
-
-/* ---------- Teclado de notas: neutro, ordenado ---------- */
-html.v2 .familias { gap: 8px; }
-html.v2 .familia, html.v2 .familia:nth-child(n) { background: #FAF9FC; border: 1px solid #E6E1EE; padding: 8px 6px 10px; gap: 6px; }
-html.v2 .familia legend { font-size: 15px; }
-html.v2 .familia legend .enarmonico { font-size: 11px; font-weight: 600; }
-html.v2 .ficha-nota span { min-height: 38px; font-size: 16px; font-weight: 600; border-color: #E0DAEA; }
-html.v2 .ficha-nota input:checked + span { font-weight: 800; }
-html.v2 .selector-pie { margin-top: 18px; padding-top: 16px; border-top: 1px solid #EEE9F4; gap: 8px; }
-html.v2 .selector-pie .boton { min-height: 34px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
-html.v2 .grupos-titulo { font-size: 14px; font-weight: 600; }
-html.v2 .selector-pie .casilla { margin-left: auto; font-size: 14px; }
-
-/* ---------- Panel de controles: columnas por tema ---------- */
-html.v2 .bucle-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px 36px; align-items: start; }
-html.v2 .grupo { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
-html.v2 .grupo::before { content: attr(data-titulo); font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--tinta-suave); padding-bottom: 6px; border-bottom: 1px solid #EEE9F4; }
+/* ---------- Panel de controles: una caja de color por tema ---------- */
+html.v2 .bucle-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: stretch; }
+html.v2 .grupo {
+  --g-fondo: var(--lavanda); --g-borde: var(--lavanda-borde); --g-texto: var(--lavanda-texto);
+  display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0;
+  padding: 10px 14px 12px; border: 1.5px solid var(--g-borde); border-radius: 14px; background: var(--g-fondo);
+}
+html.v2 .bucle-controles > .grupo:nth-child(4n+2) { --g-fondo: var(--cielo); --g-borde: var(--cielo-borde); --g-texto: var(--cielo-texto); }
+html.v2 .bucle-controles > .grupo:nth-child(4n+3) { --g-fondo: var(--menta); --g-borde: var(--menta-borde); --g-texto: var(--menta-texto); }
+html.v2 .bucle-controles > .grupo:nth-child(4n+4) { --g-fondo: var(--melocoton); --g-borde: var(--melocoton-borde); --g-texto: var(--melocoton-texto); }
+html.v2 .grupo::before { content: attr(data-titulo); font-size: 13px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--g-texto); }
 html.v2 .grupo-tocar .boton { width: 100%; }
-html.v2 .grupo .control { justify-content: space-between; width: 100%; }
+html.v2 .grupo .control { justify-content: space-between; width: 100%; min-width: 0; }
 html.v2 .grupo .control.casilla { justify-content: flex-start; }
 html.v2 .grupo .control input[type="range"] { flex: 1; width: auto; min-width: 70px; }
-html.v2 .grupo .control select { min-height: 36px; }
-html.v2 .tempo-num { min-height: 34px; }
-html.v2 .flechas-explica { margin-top: 18px; padding: 8px 12px; font-size: 14px; background: #FFFAF0; border-left-width: 3px; }
-html.v2 .bucle-estado { margin-top: 14px; }
-html.v2 .pj-medida { margin-top: 18px; padding-top: 14px; border-top: 1px solid #EEE9F4; font-weight: 600; font-size: 15px; }
+html.v2 .grupo .control select { min-width: 0; max-width: 100%; }
+html.v2 .grupo .opciones { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+html.v2 .grupo .opciones legend { float: none; padding: 0; margin: 0 0 2px; }
 
-/* ---------- Pasajes: perfil ▸ canción ▸ pasaje en tres columnas ---------- */
-html.v2 .pj-elegir { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px 36px; }
-html.v2 .pj-elegir > .fila-elegir { margin: 0; padding: 0; border: 0; align-content: start; gap: 8px; }
-html.v2 .pj-elegir .control { flex: 1 0 100%; flex-direction: column; align-items: stretch; gap: 4px; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--tinta-suave); }
-html.v2 .pj-elegir .control select { min-width: 0; width: 100%; min-height: 42px; font-size: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--tinta); }
-html.v2 .pj-elegir .boton, html.v2 .pj-elegir .mini { min-height: 34px; padding: 3px 11px; font-size: 14px; }
-html.v2 .pj-elegir .mini { min-width: 34px; padding: 0; }
+/* ---------- Pasajes: perfil | canción | pasaje, cada uno en su caja de color ---------- */
+html.v2 .pj-elegir { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; background: transparent; border: 0; box-shadow: none; padding: 0; }
+html.v2 .pj-elegir > .fila-elegir {
+  --g-fondo: var(--lavanda); --g-borde: var(--lavanda-borde); --g-texto: var(--lavanda-texto);
+  margin: 0; padding: 12px 14px 14px; align-content: start; gap: 8px;
+  border: 1.5px solid var(--g-borde); border-radius: 14px; background: var(--g-fondo);
+}
+html.v2 .pj-elegir > .fila-elegir:nth-child(2) { --g-fondo: var(--cielo); --g-borde: var(--cielo-borde); --g-texto: var(--cielo-texto); }
+html.v2 .pj-elegir > .fila-elegir:nth-child(3) { --g-fondo: var(--menta); --g-borde: var(--menta-borde); --g-texto: var(--menta-texto); }
+html.v2 .pj-elegir .control { flex: 1 0 100%; flex-direction: column; align-items: stretch; gap: 4px; font-size: 13px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--g-texto); }
+html.v2 .pj-elegir .control select { min-width: 0; width: 100%; font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--tinta); }
+html.v2 .pj-nube { flex-basis: 100%; font-size: 14px; }
 html.v2 .pj-elegir #pj-cancion-borrar, html.v2 .pj-elegir #pj-pasaje-borrar { color: var(--md); }
-html.v2 .pj-nube { flex-basis: 100%; font-size: 13px; font-weight: 600; }
+/* Pasaje: ▲ ▼ pegados a la derecha del desplegable (cambian su sitio en la lista), y debajo los botones. */
+html.v2 #pj-fila-pasaje { display: flex; flex-wrap: wrap; align-items: flex-end; }
+html.v2 #pj-fila-pasaje .control { flex: 1 1 0; order: 1; }
+html.v2 #pj-fila-pasaje .mini { order: 1; min-height: 42px; min-width: 42px; }
+html.v2 #pj-fila-pasaje::after { content: ''; flex-basis: 100%; order: 2; height: 0; }
+html.v2 #pj-fila-pasaje .boton { order: 3; }
 
 /* ---------- Pasajes: el compositor, de arriba abajo ---------- */
 html.v2 .pj-escribir { display: flex; flex-direction: column; }
 html.v2 .pj-escribir > .panel-cabecera { order: 1; }
-html.v2 .pj-escribir > .pj-figuras-fila { order: 2; gap: 12px 22px; padding-bottom: 14px; border-bottom: 1px solid #EEE9F4; }
-html.v2 .pj-escribir > .casilla { order: 3; margin: 14px 0 10px; font-size: 14px; }
+html.v2 .pj-escribir > .pj-figuras-fila { order: 2; }
+html.v2 .pj-escribir > .casilla { order: 3; margin: 12px 0 8px; }
 html.v2 .pj-escribir > .familias { order: 4; }
-html.v2 .pj-escribir > .pj-explica { order: 5; margin: 14px 0 0; font-size: 14px; }
-html.v2 .pj-figura span { min-width: 58px; padding: 4px; font-size: 12px; border-color: #E0DAEA; }
-html.v2 .pj-figura .figura { width: 22px; height: 32px; }
-html.v2 .pj-figuras legend { font-size: 14px; }
+html.v2 .pj-escribir > .pj-explica { order: 5; margin: 12px 0 0; }
 
-/* ---------- Tarjetas y fichas: más sueltas ---------- */
-html.v2 .tarjetas { gap: 18px; }
-html.v2 .tarjeta { box-shadow: none; }
-html.v2 .ficha-pj { background: transparent; padding: 0; }
-html.v2 .ficha-pj.activa { background: #FFF6E6; padding: 6px; }
+/* ---------- Notas: «Para empezar» en cuadrícula, sin huérfanos; las alteradas, en la cabecera del teclado ---------- */
+html.v2 .selector-pie { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; }
+html.v2 .selector-pie .grupos-titulo { grid-column: 1 / -1; }
+html.v2 .selector-pie .boton { line-height: 1.2; padding: 6px 8px; font-size: 15px; }
+html.v2 .selector-acciones .casilla { font-size: 15px; }

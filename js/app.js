@@ -283,10 +283,10 @@
   };
   const flechas = $('#flechas');
   const explicarFlechas = () => { $('#flechas-explica').innerHTML = EXPLICA_FLECHAS[estado.flechas]; };
-  flechas.value = estado.flechas;
+  flechas.querySelector('input[value="' + estado.flechas + '"]').checked = true;
   explicarFlechas();
-  flechas.addEventListener('change', () => {
-    estado.flechas = flechas.value;
+  flechas.addEventListener('change', (e) => {
+    estado.flechas = e.target.value;
     guardar();
     explicarFlechas();
     pintarTarjetas();

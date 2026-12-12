@@ -553,3 +553,9 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .fu-bien { color: #2E9E5B; font-weight: 800; font-size: 20px; }
 .fu-mal { color: var(--md); font-weight: 700; }
 .fu-explica { color: var(--tinta-suave); font-weight: 600; }
+
+/* Opción de dos (o pocas) elecciones: radios en vez de desplegable, para verlas todas a la vez. */
+.opciones { border: 0; margin: 0; padding: 0; min-width: 0; flex-wrap: wrap; }
+.opciones legend { float: left; margin-right: 8px; padding: 0; font-weight: 700; color: var(--tinta-suave); }
+.opciones label { display: flex; align-items: center; gap: 8px; font-weight: 600; min-height: 36px; cursor: pointer; }
+.opciones input { width: 22px; height: 22px; accent-color: var(--mi); }

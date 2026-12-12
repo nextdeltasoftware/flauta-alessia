@@ -96,12 +96,11 @@
           <label class="control">Tarjetas
             <select id="tamano-notas"><option value="mediano">Medianas</option><option value="grande">Grandes</option><option value="enorme">Enormes</option></select>
           </label>
-          <label class="control">Flechas
-            <select id="flechas">
-              <option value="siguiente">Hacia la siguiente nota</option>
-              <option value="anterior">Desde la nota anterior</option>
-            </select>
-          </label>
+          <fieldset class="control opciones" id="flechas">
+            <legend>Flechas</legend>
+            <label><input type="radio" name="flechas" value="siguiente"> Hacia la siguiente nota</label>
+            <label><input type="radio" name="flechas" value="anterior"> Desde la nota anterior</label>
+          </fieldset>
         </div>
       </div>
       <p class="flechas-explica" id="flechas-explica"></p>
