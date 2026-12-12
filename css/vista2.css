@@ -97,3 +97,15 @@ html.v2 #grupo-ver .ver-derecha > .control { width: auto; }
 html.v2 #grupo-ver .ver-derecha > .tapar { align-self: stretch; padding-top: 10px; border-top: 2px solid var(--g-borde); white-space: normal; line-height: 1.25; }
 html.v2 #grupo-ver .aparte { display: block; font-weight: 600; font-size: .92em; }
 @media (max-width: 900px) { html.v2 #panel-bucle .bucle-controles { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.v2 #grupo-ver { grid-column: 1 / -1; } }
+
+/* ---------- «Para empezar»: el bloque entero a la izquierda; el título, centrado sobre sus botones ---------- */
+html.v2 .selector-pie { width: fit-content; max-width: 100%; justify-content: flex-start; }
+
+/* ---------- Teclado (Notas y Pasajes): el nombre dentro de la caja, con su equivalente al lado ---------- */
+/* El título del fieldset cabalga sobre el borde y se lo come; así queda dentro y el contorno es completo. */
+html.v2 .familia legend { float: left; width: 100%; box-sizing: border-box; padding: 0; margin: 0 0 2px; min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 4px; }
+html.v2 .familia legend .enarmonico { font-size: 12px; font-weight: 700; }
+
+/* Pasajes: el ritmo (con su barra de tempo) necesita más ancho que las otras cajas. */
+html.v2 #vista-pasajes .bucle-controles { grid-template-columns: 1fr 1.5fr 1.1fr 1.1fr; }
+@media (max-width: 900px) { html.v2 #vista-pasajes .bucle-controles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
