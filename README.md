@@ -5,7 +5,7 @@ Web para practicar la flauta travesera, nivel 0. Flauta sistema Boehm con pie de
 
 ## Qué hace
 
-- **Notas**: eliges de 3 a 5 notas en columnas por familia (Do 4·5·6·7, Do♯ 4·5·6…), o un grupo
+- **Notas**: eliges de 3 a 6 notas en columnas por familia (Do 4·5·6·7, Do♯ 4·5·6…), o un grupo
   rápido para empezar (Si·La·Sol, Do a Sol graves, Sol y su octava). Cada tarjeta tiene el pentagrama en
   clave de sol, la flauta (mano izquierda en azul, derecha en coral), el nombre con su enarmónico y el
   sonido (botón o tocando el dibujo). En Si♭ hay tres digitaciones (1 y 1, pulgar, palanca) y en Fa♯ dos
