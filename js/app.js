@@ -11,7 +11,7 @@
   const O = window.FlautaOido;
   const $ = (sel) => document.querySelector(sel);
 
-  const MIN_NOTAS = 3, MAX_NOTAS = 5;
+  const MIN_NOTAS = 3, MAX_NOTAS = 6;
   const CLAVE = 'flauta-alessia';
 
   // ---------------------------------------------------------------------------
@@ -812,7 +812,7 @@
   // ============================================================================
   const AYUDA = {
     notas: `<p><strong>Para qué sirve:</strong> ver cómo se toca cada nota y practicar el paso de una a otra.</p>
-      <ul><li>Marca de 3 a 5 notas en las columnas. Cada columna es una nota y los números, su octava.</li>
+      <ul><li>Marca de 3 a 6 notas en las columnas. Cada columna es una nota y los números, su octava.</li>
       <li>Cada tarjeta enseña la nota en el pentagrama y la flauta: <strong>azul</strong> mano izquierda, <strong>coral</strong> mano derecha; relleno = pulsada.</li>
       <li><strong>Para empezar</strong> elige de golpe un grupo de notas fácil.</li>
       <li>🔊 <strong>Escuchar</strong> (o tocar el dibujo) hace sonar la nota. ✕ la quita.</li>
