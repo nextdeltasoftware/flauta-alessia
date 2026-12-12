@@ -13,6 +13,8 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/vista2.css">
+<script>try{var v=new URLSearchParams(location.search).get('vista');if(v)localStorage.setItem('flauta-alessia-vista',v);if(localStorage.getItem('flauta-alessia-vista')==='2')document.documentElement.classList.add('v2');}catch(e){}</script>
 </head>
 <body>
 
@@ -22,6 +24,7 @@
     <div class="cabecera-arcoiris" id="arcoiris"></div>
     <h1>Mi estudio de flauta</h1>
     <p class="subtitulo">Sistema Boehm · pie de Do · de Do4 a Do7</p>
+    <button type="button" class="vista-cambio" id="vista-cambio"></button>
   </div>
   <div class="cabecera-mascota derecha" id="mascota-caballito"></div>
 </header>
@@ -68,30 +71,38 @@
 
     <div class="panel bucle" id="panel-bucle">
       <div class="bucle-controles">
-        <button type="button" class="boton principal" id="bucle-boton">▶ Empezar el bucle</button>
-        <button type="button" class="boton suave" id="solo-metronomo">♩ Solo el metrónomo</button>
-        <label class="control">Tempo
-          <input type="range" id="tempo" min="40" max="120" step="1" value="60">
-          <input type="number" id="tempo-valor" class="tempo-num" min="40" max="120" step="1" inputmode="numeric" aria-label="Tempo en pulsos por minuto">
-        </label>
-        <label class="control">Pulsos por nota
-          <select id="pulsos">
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4" selected>4</option>
-          </select>
-        </label>
-        <label class="control casilla"><input type="checkbox" id="con-clic" checked> Clic del metrónomo</label>
-        <label class="control casilla"><input type="checkbox" id="con-nota" checked> Tocar la nota de ejemplo</label>
-        <label class="control">Tarjetas
-          <select id="tamano-notas"><option value="mediano">Medianas</option><option value="grande">Grandes</option><option value="enorme">Enormes</option></select>
-        </label>
-        <label class="control">Flechas
-          <select id="flechas">
-            <option value="siguiente">Hacia la siguiente nota</option>
-            <option value="anterior">Desde la nota anterior</option>
-          </select>
-        </label>
+        <div class="grupo grupo-tocar" data-titulo="Tocar">
+          <button type="button" class="boton principal" id="bucle-boton">▶ Empezar el bucle</button>
+          <button type="button" class="boton suave" id="solo-metronomo">♩ Solo el metrónomo</button>
+        </div>
+        <div class="grupo" data-titulo="Ritmo">
+          <label class="control">Tempo
+            <input type="range" id="tempo" min="40" max="120" step="1" value="60">
+            <input type="number" id="tempo-valor" class="tempo-num" min="40" max="120" step="1" inputmode="numeric" aria-label="Tempo en pulsos por minuto">
+          </label>
+          <label class="control">Pulsos por nota
+            <select id="pulsos">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+            </select>
+          </label>
+        </div>
+        <div class="grupo" data-titulo="Sonido">
+          <label class="control casilla"><input type="checkbox" id="con-clic" checked> Clic del metrónomo</label>
+          <label class="control casilla"><input type="checkbox" id="con-nota" checked> Tocar la nota de ejemplo</label>
+        </div>
+        <div class="grupo" data-titulo="Cómo se ve" id="grupo-ver">
+          <label class="control">Tarjetas
+            <select id="tamano-notas"><option value="mediano">Medianas</option><option value="grande">Grandes</option><option value="enorme">Enormes</option></select>
+          </label>
+          <label class="control">Flechas
+            <select id="flechas">
+              <option value="siguiente">Hacia la siguiente nota</option>
+              <option value="anterior">Desde la nota anterior</option>
+            </select>
+          </label>
+        </div>
       </div>
       <p class="flechas-explica" id="flechas-explica"></p>
       <div class="bucle-estado" id="bucle-estado" aria-live="polite"></div>
@@ -152,25 +163,35 @@
 
       <div class="panel bucle">
         <div class="bucle-controles">
-          <button type="button" class="boton principal" id="pj-bucle">▶ Empezar el bucle</button>
-          <label class="control">Compás
-            <select id="pj-compas"><option>2/4</option><option>3/4</option><option>4/4</option></select>
-          </label>
-          <label class="control">Tempo
-            <input type="range" id="pj-tempo" min="30" max="180" step="1" value="60">
-            <input type="number" id="pj-tempo-valor" class="tempo-num" min="30" max="180" step="1" inputmode="numeric" aria-label="Tempo en pulsos por minuto">
-          </label>
-          <label class="control">Compases de espera
-            <select id="pj-entrada"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
-          </label>
-          <label class="control">Entre vueltas
-            <select id="pj-entre"><option value="">igual</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
-          </label>
-          <label class="control casilla"><input type="checkbox" id="pj-clic" checked> Clic del metrónomo</label>
-          <label class="control casilla"><input type="checkbox" id="pj-nota" checked> Tocar las notas</label>
-          <label class="control">Fichas
-            <select id="pj-tamano"><option value="mediano">Medianas</option><option value="grande">Grandes</option><option value="enorme">Enormes</option></select>
-          </label>
+          <div class="grupo grupo-tocar" data-titulo="Tocar">
+            <button type="button" class="boton principal" id="pj-bucle">▶ Empezar el bucle</button>
+          </div>
+          <div class="grupo" data-titulo="Ritmo">
+            <label class="control">Compás
+              <select id="pj-compas"><option>2/4</option><option>3/4</option><option>4/4</option></select>
+            </label>
+            <label class="control">Tempo
+              <input type="range" id="pj-tempo" min="30" max="180" step="1" value="60">
+              <input type="number" id="pj-tempo-valor" class="tempo-num" min="30" max="180" step="1" inputmode="numeric" aria-label="Tempo en pulsos por minuto">
+            </label>
+          </div>
+          <div class="grupo" data-titulo="Esperas">
+            <label class="control">Compases de espera
+              <select id="pj-entrada"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+            </label>
+            <label class="control">Entre vueltas
+              <select id="pj-entre"><option value="">igual</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+            </label>
+          </div>
+          <div class="grupo" data-titulo="Sonido">
+            <label class="control casilla"><input type="checkbox" id="pj-clic" checked> Clic del metrónomo</label>
+            <label class="control casilla"><input type="checkbox" id="pj-nota" checked> Tocar las notas</label>
+          </div>
+          <div class="grupo" data-titulo="Cómo se ve">
+            <label class="control">Fichas
+              <select id="pj-tamano"><option value="mediano">Medianas</option><option value="grande">Grandes</option><option value="enorme">Enormes</option></select>
+            </label>
+          </div>
         </div>
         <p class="pj-medida" id="pj-medida"></p>
         <div class="bucle-estado" id="pj-estado" aria-live="polite"></div>
@@ -282,6 +303,7 @@
 <script src="js/oido.js"></script>
 <script src="js/pasajes.js"></script>
 <script src="js/app.js"></script>
+<script src="js/vista2.js"></script>
 <script src="js/pantalla-pasajes.js"></script>
 <script src="js/fundamentos-datos.js"></script>
 <script src="js/fundamentos-lecciones.js"></script>
