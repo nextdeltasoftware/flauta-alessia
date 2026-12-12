@@ -71,3 +71,7 @@ html.v2 #grupo-ver .opciones legend { margin: 0 4px 0 0; }
 html.v2 .bucle-estado:empty { display: none; }
 @media (max-width: 760px) { html.v2 #panel-bucle .bucle-controles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 html.v2 #grupo-ver .opciones { display: block; } html.v2 #grupo-ver .opciones legend { float: left; margin: 0 12px 0 0; line-height: 36px; } html.v2 #grupo-ver .opciones label { float: left; margin-right: 14px; }
+
+/* ---------- Lo que borra, en rojo: se ve dónde acaba cada cosa ---------- */
+html.v2 #limpiar, html.v2 #pj-vaciar, html.v2 #pj-cancion-borrar, html.v2 #pj-pasaje-borrar { color: var(--md); border-color: var(--md-borde); background: var(--md-claro); }
+html.v2 #limpiar:disabled, html.v2 #pj-vaciar:disabled { opacity: .5; }
