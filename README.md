@@ -43,6 +43,9 @@ Web para practicar la flauta travesera, nivel 0. Flauta sistema Boehm con pie de
   para volver a imprimirlas tal cual; la pantalla Láminas enlaza al PDF y a la página.
 - **Sin internet**: es una PWA. En el iPad, desde Safari: Compartir → Añadir a pantalla de inicio.
 - Mientras suena el bucle, el afinador o una nota larga, la pantalla no se apaga.
+- **Vista 2** (12/12/2026): el botón bajo el título cambia a una disposición reordenada de Notas y Pasajes, con los
+  controles en cajas de color por tema; el mismo botón vuelve a la de antes (también `?vista=1` y `?vista=2` en la
+  dirección). Es sólo apariencia: `css/vista2.css` y `js/vista2.js`.
 - Lo elegido (notas, tempo, digitaciones) se recuerda en el propio navegador. Las marcas de notas largas,
   también, salvo con un perfil elegido en Pasajes: entonces son las del perfil.
 

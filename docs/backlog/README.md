@@ -9,3 +9,4 @@ enlace y una línea: **el estado vive en la cabecera YAML de cada ficha**.
 | [Fundamentos de música, y fusas y semifusas](backlog-fundamentos-de-musica.md) | **08/12/2026.** Pestaña nueva para niñas de 7 a 10 años: historia, partes de la notación, figuras, piano, violín y flauta, matices, y un quiz. Antes, fusas y semifusas en Pasajes |
 | [Método o libro de música para la Escuela de Música Madre Alberta](backlog-metodo-escuela-madre-alberta.md) | **08/12/2026.** Idea a partir de Fundamentos; se habla antes con Tony Salvá |
 | [Validación de la profesora con código](backlog-validacion-de-la-profesora.md) | **09/12/2026.** Que la profesora ratifique o enmiende digitaciones con un código; sólo vale si lo comprueba el servidor. Preguntas abiertas en la ficha |
+| [Probar la vista 2 en el iPad](backlog-vista-2-en-el-ipad.md) | **12/12/2026.** Lo que no se ha comprobado de la vista reordenada (iPad, perfil real, tempo alto) y decidir si sustituye a la de antes |

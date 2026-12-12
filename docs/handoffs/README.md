@@ -10,5 +10,6 @@ Uno por sesión, heredando del anterior. Las decisiones con su motivo, no un res
 | [04](handoff-chat-04.md) | 08/12/2026 12:50 | iMac-de-Familia-TP | Pestaña Pasajes: notas y silencios con figura y puntillo, compases de espera y bucle; perfiles sin contraseña en Firestore; la web pasa a llamarse «Mi estudio de flauta» |
 | [05](handoff-chat-05.md) | 08/12/2026 15:53 | iMac-de-Familia-TP | Fundamentos de música (Lenguaje musical, Mi instrumento, Retos de siete tipos) y fusas en Pasajes; publicado; ficha del método para la Escuela de Música Madre Alberta |
 | [06](handoff-chat-06.md) | 09/12/2026 14:59 | iMac-de-Familia-TP | Pasajes y Notas: scroll que no salta, seguimiento que se pausa, tempo escrito, sin alteradas, reordenar y duplicar, fichas mayores; ficha de la validación de la profesora |
+| [07](handoff-chat-07.md) | 12/12/2026 16:39 | iMac-de-Familia-TP | Vista 2 reordenada de Notas y Pasajes (opcional, con botón para volver); hasta 6 notas, bucle desde una, tempo hasta 240 |
 
 Desde el 07/12/2026 el producto sigue en su repo privado, `nextdeltasoftware/compas`, con su propia numeración de handoffs. Aquí sigue sólo la web de la flauta (desde el 04).
