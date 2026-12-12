@@ -89,3 +89,7 @@ html.v2 #grupo-ver > .control:not(.opciones) { grid-column: 3; grid-row: 2; widt
 html.v2 #grupo-ver > .control.tapar { grid-row: 3; justify-self: stretch; padding-top: 10px; border-top: 2px solid var(--g-borde); white-space: normal; line-height: 1.25; }
 html.v2 #grupo-ver > #ocultar-todas { grid-column: 3; grid-row: 4; justify-self: start; }
 html.v2 #grupo-ver .aparte { display: block; font-weight: 600; font-size: .92em; }
+
+/* Los títulos de las cajas, centrados. */
+html.v2 .grupo::before { text-align: center; }
+html.v2 .pj-elegir .control { text-align: center; }
