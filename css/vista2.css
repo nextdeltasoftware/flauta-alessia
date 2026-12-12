@@ -93,3 +93,4 @@ html.v2 #grupo-ver .aparte { display: block; font-weight: 600; font-size: .92em;
 /* Los títulos de las cajas, centrados. */
 html.v2 .grupo::before { text-align: center; }
 html.v2 .pj-elegir .control { text-align: center; }
+html.v2 .selector-pie .grupos-titulo { text-align: center; }
