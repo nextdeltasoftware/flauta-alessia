@@ -56,9 +56,9 @@ html.v2 .pj-escribir > .familias { order: 4; }
 html.v2 .pj-escribir > .pj-explica { order: 5; margin: 12px 0 0; }
 
 /* ---------- Notas: «Para empezar» en cuadrícula, sin huérfanos; las alteradas, en la cabecera del teclado ---------- */
-html.v2 .selector-pie { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; }
+html.v2 .selector-pie { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; }
 html.v2 .selector-pie .grupos-titulo { grid-column: 1 / -1; }
-html.v2 .selector-pie .boton { line-height: 1.2; padding: 6px 8px; font-size: 15px; }
+html.v2 .selector-pie .boton { line-height: 1.2; padding: 6px 4px; font-size: 14px; }
 html.v2 .selector-acciones .casilla { font-size: 15px; }
 
 /* ---------- Notas: tres cajas arriba y «Cómo se ve» a todo lo ancho, sin huecos vacíos ---------- */
@@ -75,3 +75,10 @@ html.v2 #grupo-ver .opciones { display: block; } html.v2 #grupo-ver .opciones le
 /* ---------- Lo que borra, en rojo: se ve dónde acaba cada cosa ---------- */
 html.v2 #limpiar, html.v2 #pj-vaciar, html.v2 #pj-cancion-borrar, html.v2 #pj-pasaje-borrar { color: var(--md); border-color: var(--md-borde); background: var(--md-claro); }
 html.v2 #limpiar:disabled, html.v2 #pj-vaciar:disabled { opacity: .5; }
+
+/* «Para empezar»: si una etiqueta se parte, en mitades parejas (Do · Re · Mi / Fa · Sol). */
+html.v2 .selector-pie .boton { text-wrap: balance; }
+/* «Cómo se ve»: arriba lo de las tarjetas y las flechas; debajo de una raya discontinua, lo de tapar los dedos. */
+html.v2 #grupo-ver > .control:not(.tapar), html.v2 #grupo-ver > .opciones { order: 0; }
+html.v2 #grupo-ver::after { content: ''; flex-basis: 100%; order: 1; border-top: 1.5px dashed var(--g-borde); margin: 4px 0 2px; }
+html.v2 #grupo-ver > .tapar, html.v2 #grupo-ver > #ocultar-todas { order: 2; }
