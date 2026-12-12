@@ -812,7 +812,7 @@
   // ============================================================================
   const AYUDA = {
     notas: `<p><strong>Para qué sirve:</strong> ver cómo se toca cada nota y practicar el paso de una a otra.</p>
-      <ul><li>Marca de 3 a 6 notas en las columnas. Cada columna es una nota y los números, su octava.</li>
+      <ul><li>Marca hasta 6 notas en las columnas (con una o dos ya ves sus tarjetas; el bucle pide al menos 3). Cada columna es una nota y los números, su octava.</li>
       <li>Cada tarjeta enseña la nota en el pentagrama y la flauta: <strong>azul</strong> mano izquierda, <strong>coral</strong> mano derecha; relleno = pulsada.</li>
       <li><strong>Para empezar</strong> elige de golpe un grupo de notas fácil.</li>
       <li>🔊 <strong>Escuchar</strong> (o tocar el dibujo) hace sonar la nota. ✕ la quita.</li>

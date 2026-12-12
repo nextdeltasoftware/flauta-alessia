@@ -56,8 +56,9 @@ html.v2 .pj-escribir > .familias { order: 4; }
 html.v2 .pj-escribir > .pj-explica { order: 5; margin: 12px 0 0; }
 
 /* ---------- Notas: «Para empezar» en cuadrícula, sin huérfanos; las alteradas, en la cabecera del teclado ---------- */
-html.v2 .selector-pie { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; }
-html.v2 .selector-pie .grupos-titulo { grid-column: 1 / -1; }
+html.v2 .selector-pie { display: flex; flex-wrap: wrap; gap: 8px; }
+html.v2 .selector-pie .boton { flex: 1 1 108px; }
+html.v2 .selector-pie .grupos-titulo { flex: 1 0 100%; }
 html.v2 .selector-pie .boton { line-height: 1.2; padding: 6px 4px; font-size: 14px; }
 html.v2 .selector-acciones .casilla { font-size: 15px; }
 
@@ -82,7 +83,7 @@ html.v2 #grupo-ver .opciones label { white-space: nowrap; }
 html.v2 #grupo-ver { display: grid; grid-template-columns: auto 0 minmax(0, 1fr); column-gap: 18px; row-gap: 8px; align-content: start; align-items: center; }
 html.v2 #grupo-ver::before { grid-column: 1 / -1; }
 html.v2 #grupo-ver::after { content: ''; grid-column: 2; grid-row: 2 / span 3; align-self: stretch; border-left: 2px solid var(--g-borde); }
-html.v2 #grupo-ver > .opciones { grid-column: 1; grid-row: 2 / span 3; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+html.v2 #grupo-ver > .opciones { grid-column: 1; grid-row: 2 / span 3; align-self: center; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
 html.v2 #grupo-ver > .opciones legend { float: none; margin: 0 0 2px; line-height: inherit; }
 html.v2 #grupo-ver > .opciones label { float: none; margin: 0; }
 html.v2 #grupo-ver > .control:not(.opciones) { grid-column: 3; grid-row: 2; width: auto; justify-self: start; }
