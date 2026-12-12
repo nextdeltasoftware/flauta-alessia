@@ -74,14 +74,18 @@ html.v2 .selector-pie .boton { text-wrap: balance; }
 
 /* «Cómo se ve»: a la izquierda las flechas (radios uno bajo otro); a la derecha, separado por una raya, lo de las tarjetas y tapar los dedos. */
 html.v2 #panel-bucle .bucle-controles { grid-template-columns: 1fr 1.15fr 1.85fr; }
-html.v2 #grupo-ver { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; row-gap: 6px; align-content: start; align-items: center; }
-html.v2 #grupo-ver::before { grid-column: 1 / -1; }
-html.v2 #grupo-ver > .opciones { grid-column: 1; grid-row: 2 / span 3; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
-html.v2 #grupo-ver > .opciones legend { float: none; margin: 0 0 2px; line-height: inherit; }
-html.v2 #grupo-ver > .opciones label { float: none; margin: 0; }
-html.v2 #grupo-ver > .control:not(.opciones), html.v2 #grupo-ver > #ocultar-todas { grid-column: 2; width: auto; justify-self: start; padding-left: 18px; border-left: 1.5px dashed var(--g-borde); align-self: stretch; display: flex; align-items: center; }
-html.v2 #grupo-ver > #ocultar-todas { padding: 4px 14px 4px 14px; margin-left: 18px; border: 1.5px solid #D7CEE8; align-self: auto; }
 html.v2 .bucle-estado:empty { display: none; }
 @media (max-width: 900px) { html.v2 #panel-bucle .bucle-controles { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.v2 #grupo-ver { grid-column: 1 / -1; } }
 html.v2 #grupo-ver .opciones label { white-space: nowrap; }
-html.v2 #grupo-ver > .tapar { white-space: normal; line-height: 1.25; }
+
+/* «Cómo se ve» (ajuste final): flechas | raya centrada | tarjetas, raya, tapar los dedos. */
+html.v2 #grupo-ver { display: grid; grid-template-columns: auto 0 minmax(0, 1fr); column-gap: 18px; row-gap: 8px; align-content: start; align-items: center; }
+html.v2 #grupo-ver::before { grid-column: 1 / -1; }
+html.v2 #grupo-ver::after { content: ''; grid-column: 2; grid-row: 2 / span 3; align-self: stretch; border-left: 2px solid var(--g-borde); }
+html.v2 #grupo-ver > .opciones { grid-column: 1; grid-row: 2 / span 3; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+html.v2 #grupo-ver > .opciones legend { float: none; margin: 0 0 2px; line-height: inherit; }
+html.v2 #grupo-ver > .opciones label { float: none; margin: 0; }
+html.v2 #grupo-ver > .control:not(.opciones) { grid-column: 3; grid-row: 2; width: auto; justify-self: start; }
+html.v2 #grupo-ver > .control.tapar { grid-row: 3; justify-self: stretch; padding-top: 10px; border-top: 2px solid var(--g-borde); white-space: normal; line-height: 1.25; }
+html.v2 #grupo-ver > #ocultar-todas { grid-column: 3; grid-row: 4; justify-self: start; }
+html.v2 #grupo-ver .aparte { display: block; font-weight: 600; font-size: .92em; }
