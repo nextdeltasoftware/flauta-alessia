@@ -316,6 +316,7 @@
   puntillo.addEventListener('change', () => { local.puntillo = puntillo.checked; guardarLocal(); });
 
   function pintarFamilias() {
+  $('#pj-familias').classList.toggle('solo-naturales', local.sinAlteradas);
   $('#pj-familias').innerHTML = D.FAMILIAS.filter((f) => !(local.sinAlteradas && f.id.includes('#'))).map((f) => `
     <fieldset class="familia">
       <legend>${f.nombre}${f.enarmonico ? `<span class="enarmonico"> ${f.enarmonico}</span>` : ''}</legend>

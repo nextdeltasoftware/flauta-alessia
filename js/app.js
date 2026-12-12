@@ -218,6 +218,7 @@
   // PANTALLA NOTAS
   // ============================================================================
   function pintarSelector() {
+    $('#familias').classList.toggle('solo-naturales', !!estado.sinAlteradas);
     $('#familias').innerHTML = D.FAMILIAS.filter((f) => !(estado.sinAlteradas && f.id.includes('#'))).map((f) => `
       <fieldset class="familia">
         <legend>${f.nombre}${f.enarmonico ? `<span class="enarmonico"> ${f.enarmonico}</span>` : ''}</legend>
