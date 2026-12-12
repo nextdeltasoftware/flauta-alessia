@@ -11,7 +11,7 @@
   const O = window.FlautaOido;
   const $ = (sel) => document.querySelector(sel);
 
-  const MIN_NOTAS = 3, MAX_NOTAS = 6;
+  const MAX_NOTAS = 6; // el bucle funciona desde una sola nota (práctica de sonido)
   const CLAVE = 'flauta-alessia';
 
   // ---------------------------------------------------------------------------
@@ -242,10 +242,8 @@
     });
     const n = estado.seleccion.length;
     $('#contador').textContent = n + ' de ' + MAX_NOTAS + (lleno ? ' · quita una para cambiarla' : '');
-    $('#aviso-vacio').textContent = n < MIN_NOTAS
-      ? (n === 0 ? 'Elige notas arriba para ver sus tarjetas.' : 'Elige ' + (MIN_NOTAS - n) + ' más para practicar el bucle.')
-      : '';
-    $('#bucle-boton').disabled = n < 2;
+    $('#aviso-vacio').textContent = n === 0 ? 'Elige notas arriba para ver sus tarjetas.' : '';
+    $('#bucle-boton').disabled = n < 1;
   }
 
   $('#familias').addEventListener('change', (e) => {
@@ -410,7 +408,7 @@
   function empezarBucle() {
     pararSolo();
     const notas = estado.seleccion.map((id) => D.PORID[id]);
-    if (notas.length < 2) return;
+    if (notas.length < 1) return;
     metronomo = new S.Metronomo({
       tempo: estado.tempo, pulsosPorNota: estado.pulsos, numNotas: notas.length, conNota: estado.conNota, conClic: estado.conClic,
       frecuencias: notas.map((n) => n.frecuencia),
@@ -812,7 +810,7 @@
   // ============================================================================
   const AYUDA = {
     notas: `<p><strong>Para qué sirve:</strong> ver cómo se toca cada nota y practicar el paso de una a otra.</p>
-      <ul><li>Marca hasta 6 notas en las columnas (con una o dos ya ves sus tarjetas; el bucle pide al menos 3). Cada columna es una nota y los números, su octava.</li>
+      <ul><li>Marca hasta 6 notas en las columnas (con una sola ya puedes practicar el bucle). Cada columna es una nota y los números, su octava.</li>
       <li>Cada tarjeta enseña la nota en el pentagrama y la flauta: <strong>azul</strong> mano izquierda, <strong>coral</strong> mano derecha; relleno = pulsada.</li>
       <li><strong>Para empezar</strong> elige de golpe un grupo de notas fácil.</li>
       <li>🔊 <strong>Escuchar</strong> (o tocar el dibujo) hace sonar la nota. ✕ la quita.</li>

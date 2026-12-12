@@ -8,7 +8,7 @@
   'use strict';
   const raiz = document.documentElement;
   const boton = document.getElementById('vista-cambio');
-  const ver = document.getElementById('grupo-ver');
+  const ver = document.querySelector('#grupo-ver .ver-derecha');
   const pie = document.querySelector('.selector-pie');
   const alteradas = document.getElementById('sin-alteradas').closest('label');
   const acciones = document.querySelector('.selector .selector-acciones');
