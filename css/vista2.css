@@ -60,3 +60,14 @@ html.v2 .selector-pie { display: grid; grid-template-columns: repeat(auto-fit, m
 html.v2 .selector-pie .grupos-titulo { grid-column: 1 / -1; }
 html.v2 .selector-pie .boton { line-height: 1.2; padding: 6px 8px; font-size: 15px; }
 html.v2 .selector-acciones .casilla { font-size: 15px; }
+
+/* ---------- Notas: tres cajas arriba y «Cómo se ve» a todo lo ancho, sin huecos vacíos ---------- */
+html.v2 #panel-bucle .bucle-controles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.v2 #grupo-ver { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 28px; }
+html.v2 #grupo-ver::before { flex-basis: 100%; }
+html.v2 #grupo-ver .control { width: auto; }
+html.v2 #grupo-ver .opciones { flex-direction: row; align-items: center; gap: 14px; }
+html.v2 #grupo-ver .opciones legend { margin: 0 4px 0 0; }
+html.v2 .bucle-estado:empty { display: none; }
+@media (max-width: 760px) { html.v2 #panel-bucle .bucle-controles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html.v2 #grupo-ver .opciones { display: block; } html.v2 #grupo-ver .opciones legend { float: left; margin: 0 12px 0 0; line-height: 36px; } html.v2 #grupo-ver .opciones label { float: left; margin-right: 14px; }
