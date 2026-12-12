@@ -124,7 +124,7 @@
   function limpiarPasaje(p, existeNota) {
     const q = Object.assign(pasajeNuevo(String(p && p.nombre || 'Pasaje')), p || {});
     if (!COMPASES[q.compas]) q.compas = '4/4';
-    q.tempo = Math.max(30, Math.min(180, Math.round(Number(q.tempo) || 60)));
+    q.tempo = Math.max(30, Math.min(240, Math.round(Number(q.tempo) || 60)));
     q.entrada = espera(q, true);
     q.entreVueltas = q.entreVueltas == null ? null : Math.max(0, Math.min(MAX_ESPERA, Math.round(Number(q.entreVueltas) || 0)));
     q.eventos = (Array.isArray(q.eventos) ? q.eventos : [])

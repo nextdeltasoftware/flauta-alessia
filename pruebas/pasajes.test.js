@@ -59,7 +59,7 @@ afirmar(v.golpes.every((g, i) => i === 0 || g.pulso >= v.golpes[i - 1].pulso), '
 
 // 5. Lo que llega de fuera se limpia: figura desconocida o nota que no existe se descartan.
 const limpio = P.limpiarPasaje({ nombre: 'x', compas: '6/8', tempo: 999, entrada: 9, eventos: [n('negra'), n('inventada'), n('negra', false, 'Z9'), s('blanca'), null] }, (id) => id === 'G4');
-igual([limpio.compas, limpio.tempo, limpio.entrada, limpio.eventos.length], ['4/4', 180, 4, 2], 'limpieza de un pasaje roto');
+igual([limpio.compas, limpio.tempo, limpio.entrada, limpio.eventos.length], ['4/4', 240, 4, 2], 'limpieza de un pasaje roto');
 
 // 6. Fusas y semifusas: dónde caen y cómo se escribe su pulso. Una semifusa con puntillo dura 3/32 de negra.
 const rapido = pasaje([n('semifusa', true), n('semifusa', true), n('fusa'), n('fusa', true), n('semifusa')]);
