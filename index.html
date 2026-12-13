@@ -13,8 +13,6 @@
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <link rel="stylesheet" href="css/estilos.css">
-<link rel="stylesheet" href="css/vista2.css">
-<script>try{var v=new URLSearchParams(location.search).get('vista');if(v)localStorage.setItem('flauta-alessia-vista',v);if(localStorage.getItem('flauta-alessia-vista')==='2')document.documentElement.classList.add('v2');}catch(e){}</script>
 </head>
 <body>
 
@@ -24,7 +22,6 @@
     <div class="cabecera-arcoiris" id="arcoiris"></div>
     <h1>Mi estudio de flauta</h1>
     <p class="subtitulo">Sistema Boehm · pie de Do · de Do4 a Do7</p>
-    <button type="button" class="vista-cambio" id="vista-cambio"></button>
   </div>
   <div class="cabecera-mascota derecha" id="mascota-caballito"></div>
 </header>
@@ -48,6 +45,7 @@
       <div class="panel-cabecera">
         <h3>Elige hasta 6 notas</h3>
         <div class="selector-acciones">
+          <label class="control casilla"><input type="checkbox" id="sin-alteradas"> Ocultar las alteradas (♯ ♭)</label>
           <span class="contador" id="contador" aria-live="polite"></span>
           <button type="button" class="boton suave" id="ordenar">Ordenar de grave a agudo</button>
           <button type="button" class="boton suave" id="limpiar">Quitar todas</button>
@@ -63,9 +61,6 @@
         <button type="button" class="boton suave" data-grupo="G4 A4 B4 C5 D5">Sol · La · Si · Do · Re</button>
         <button type="button" class="boton suave" data-grupo="D5 E5 F5 G5">Re · Mi · Fa · Sol (agudas)</button>
         <button type="button" class="boton suave" data-grupo="C5 E5 G5">Do · Mi · Sol</button>
-        <label class="control casilla"><input type="checkbox" id="sin-alteradas"> Ocultar las alteradas (♯ ♭)</label>
-        <label class="control casilla tapar"><input type="checkbox" id="tapar"> <span>Tapar los dedos <span class="aparte">(¿te la sabes?)</span></span></label>
-        <button type="button" class="boton suave" id="ocultar-todas" hidden>🙈 Ocultar todas</button>
       </div>
     </div>
 
@@ -95,6 +90,8 @@
             <label class="control">Tarjetas
               <select id="tamano-notas"><option value="mediano">Medianas</option><option value="grande">Grandes</option><option value="enorme">Enormes</option></select>
             </label>
+            <label class="control casilla tapar"><input type="checkbox" id="tapar"> <span>Tapar los dedos <span class="aparte">(¿te la sabes?)</span></span></label>
+            <button type="button" class="boton suave" id="ocultar-todas" hidden>🙈 Ocultar todas</button>
           </div>
           <fieldset class="control opciones" id="flechas">
             <legend>Flechas</legend>
@@ -129,10 +126,10 @@
       </div>
       <div class="fila-elegir" id="pj-fila-pasaje" hidden>
         <label class="control">Pasaje <select id="pj-pasaje"></select></label>
-        <button type="button" class="boton suave" id="pj-pasaje-nuevo">＋ Nuevo pasaje</button>
-        <button type="button" class="boton suave" id="pj-pasaje-duplicar" title="Copia este pasaje con otro nombre">⧉ Duplicar</button>
         <button type="button" class="mini" id="pj-pasaje-subir" aria-label="Subir el pasaje en la lista" title="Subir en la lista">▲</button>
         <button type="button" class="mini" id="pj-pasaje-bajar" aria-label="Bajar el pasaje en la lista" title="Bajar en la lista">▼</button>
+        <button type="button" class="boton suave" id="pj-pasaje-nuevo">＋ Nuevo pasaje</button>
+        <button type="button" class="boton suave" id="pj-pasaje-duplicar" title="Copia este pasaje con otro nombre">⧉ Duplicar</button>
         <button type="button" class="boton suave" id="pj-pasaje-renombrar">✏️ Renombrar</button>
         <button type="button" class="boton suave" id="pj-pasaje-borrar">🗑 Borrar</button>
       </div>
@@ -155,9 +152,9 @@
           <label class="control casilla"><input type="checkbox" id="pj-puntillo"> Con puntillo</label>
           <button type="button" class="boton principal" id="pj-silencio">＋ Silencio</button>
         </div>
-        <p class="explicacion pj-explica">Elige la figura y toca las notas: se añaden al final, en orden. Si quieres, luego puedes cambiar el orden con las flechas ◀ ▶ de cada ficha.</p>
         <label class="control casilla"><input type="checkbox" id="pj-sin-alteradas"> Ocultar las alteradas (♯ ♭)</label>
         <div class="familias" id="pj-familias"></div>
+        <p class="explicacion pj-explica">Elige la figura y toca las notas: se añaden al final, en orden. Si quieres, luego puedes cambiar el orden con las flechas ◀ ▶ de cada ficha.</p>
       </div>
 
       <div class="panel bucle">
@@ -300,7 +297,6 @@
 <script src="js/oido.js"></script>
 <script src="js/pasajes.js"></script>
 <script src="js/app.js"></script>
-<script src="js/vista2.js"></script>
 <script src="js/pantalla-pasajes.js"></script>
 <script src="js/fundamentos-datos.js"></script>
 <script src="js/fundamentos-lecciones.js"></script>
