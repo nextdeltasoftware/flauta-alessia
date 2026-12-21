@@ -30,7 +30,7 @@
   const guardado = (() => { try { return JSON.parse(localStorage.getItem('flauta-fundamentos') || '{}'); } catch (e) { return {}; } })();
   const estado = {
     zona: ZONAS.some((z) => z.id === guardado.zona) ? guardado.zona : 'lenguaje',
-    pagina: Object.assign({ lenguaje: 'sonido', instrumento: 'flauta' }, guardado.pagina || {}),
+    pagina: Object.assign({ lenguaje: 'sonido', instrumento: (window.FlautaApp && window.FlautaApp.instrumento && window.FlautaApp.instrumento().id) || 'flauta' }, guardado.pagina || {}),
     tema: Q.TEMAS[guardado.tema] ? guardado.tema : ''
   };
   const guardar = () => localStorage.setItem('flauta-fundamentos', JSON.stringify({ zona: estado.zona, pagina: estado.pagina, tema: estado.tema }));
@@ -279,6 +279,15 @@
   window.addEventListener('resize', () => { if (estado.zona === 'retos') dibujarFlechas(); });
 
   pintar();
+  if (window.FlautaApp && window.FlautaApp.alCambiarInstrumento) {
+    window.FlautaApp.alCambiarInstrumento((inst) => {
+      if (estado.pagina.instrumento === 'flauta' || estado.pagina.instrumento === 'violin') {
+        estado.pagina.instrumento = inst.id;
+        guardar();
+        if (estado.zona === 'instrumento') pintar();
+      }
+    });
+  }
   window.FlautaApp.registrarVista('fundamentos', {
     entrar: () => { if (estado.zona === 'retos') dibujarFlechas(); },
     ayuda: `<p><strong>Para qué sirve:</strong> aprender lo básico de la música jugando.</p>

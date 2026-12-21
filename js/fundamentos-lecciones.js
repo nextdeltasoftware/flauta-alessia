@@ -32,6 +32,8 @@
   const ACCIONES = {
     nota: (v) => { const [m, d, vol] = String(v).split(':').map(Number); S.tocarNota(hz(m), d || 0.9, null, vol == null || isNaN(vol) ? 1 : vol); },
     notas: (v) => { const t0 = ahora(); String(v).split(',').forEach((m, i) => S.tocarNota(hz(Number(m)), 0.5, t0 + i * 0.55)); },
+    notaViolin: (v) => { const [m, d, vol] = String(v).split(':').map(Number); S.tocarNota(hz(m), d || 1.1, null, vol == null || isNaN(vol) ? 1 : vol, 'violin'); },
+    notasViolin: (v) => { const t0 = ahora(); String(v).split(',').forEach((m, i) => S.tocarNota(hz(Number(m)), 0.6, t0 + i * 0.62, 1, 'violin')); },
     escala: (v) => { const t0 = ahora(); (v === 'baja' ? ESCALA.slice().reverse() : ESCALA).forEach((m, i) => S.tocarNota(hz(m + 12), 0.42, t0 + i * 0.45)); },
     campana: () => S.campana(ahora()),
     clics: () => { const t0 = ahora(); for (let i = 0; i < 4; i++) S.clic(t0 + i * 0.5, false); },
@@ -202,7 +204,7 @@
           <article class="fu-cualidad"><h4>🔊 Intensidad</h4><p>Si es <strong>suave</strong> o <strong>fuerte</strong>. Los matices la escriben.</p>
             <div class="fu-botones">${boton('nota', '72:1.1:0.15', '🤫 Suave')}${boton('nota', '72:1.1:1.1', '📣 Fuerte')}</div></article>
           <article class="fu-cualidad"><h4>🎨 Timbre</h4><p>El «color» del sonido: por él sabemos qué instrumento suena, o de quién es una voz.</p>
-            <div class="fu-botones">${boton('nota', '79:1', '🪈 Flauta')}${boton('campana', '', '🔔 Campana')}${boton('clics', '', '🥢 Clic')}</div></article>
+            <div class="fu-botones">${boton('nota', '79:1', '🪈 Flauta')}${boton('notaViolin', '79:1', '🎻 Violín')}${boton('campana', '', '🔔 Campana')}${boton('clics', '', '🥢 Clic')}</div></article>
         </div>`)
       + panel('Sonido, ruido y silencio', lista([
         '<strong>Sonido musical</strong>: tiene una altura clara, se puede cantar. Como una nota de tu flauta.',
@@ -378,8 +380,8 @@
         '<strong>Puente</strong>: sujeta las cuerdas en alto. Dentro hay un palito escondido, el <strong>alma</strong>.',
         '<strong>Barbada</strong>, donde se apoya la barbilla, y <strong>cordal</strong>, donde se atan las cuerdas.',
         'El <strong>arco</strong>: una vara de madera con crines de caballo, que se frotan con resina para que agarren.']))
-      + seccion('Sus cuatro cuerdas', `<p>Al aire (sin pisarlas) suenan Sol, Re, La y Mi (aquí con la voz de la flauta de la web):</p>
-        <div class="fu-botones">${[['Sol', 55], ['Re', 62], ['La', 69], ['Mi', 76]].map(([n, m]) => boton('nota', `${m}:1.2`, n)).join('')}${boton('notas', '55,62,69,76', 'Las cuatro')}</div>`)
+      + seccion('Sus cuatro cuerdas', `<p>Al aire (sin pisarlas) suenan Sol, Re, La y Mi (suenan con voz sintetizada de violín):</p>
+        <div class="fu-botones">${[['Sol', 55], ['Re', 62], ['La', 69], ['Mi', 76]].map(([n, m]) => boton('notaViolin', `${m}:1.2`, n)).join('')}${boton('notasViolin', '55,62,69,76', 'Las cuatro')}</div>`)
       + seccion('Cómo se cuida', lista(['Al guardar el arco, afloja las crines.', 'Limpia el polvo de resina con un paño suave después de tocar.', 'Guárdalo en su estuche, lejos del sol y de la calefacción.']))
       + seccion('Música e intérpretes', lista(['<strong>Las cuatro estaciones</strong>, de Vivaldi.', '<strong>Aires gitanos</strong>, de Sarasate.', '<strong>Los caprichos</strong>, de Paganini: dificilísimos.', 'Violinistas famosos: <strong>Itzhak Perlman</strong> y <strong>Anne-Sophie Mutter</strong>.']))
       + sabias('Su familia tiene cuatro hermanos: violín, viola, violonchelo y contrabajo. Cuanto más grande, más grave.') }

@@ -115,8 +115,107 @@
       </g></svg>`;
   }
 
+  // ---------------------------------------------------------------------------
+  // Geometría del diapasón de violín en 1.ª posición (viewBox 0 0 252 86, misma proporción que la flauta).
+  // Orientación horizontal (como Yamaha y el pentagrama): aguda arriba (Mi), grave abajo (Sol);
+  // cejilla (al aire = 0) a la izquierda, dedos 1 → 4 hacia la derecha, con las 4 cintas guía (+2, +4, +5, +7).
+  // ---------------------------------------------------------------------------
+  const GEOMETRIA_VIOLIN = {
+    yCuerda: { E: 22, A: 39, D: 56, G: 73 },
+    xSemitono: [51.5, 76, 102, 128, 154, 180, 205, 230],
+    cintas: [
+      { semitono: 2, etiqueta: '1ª' },
+      { semitono: 4, etiqueta: '2ª' },
+      { semitono: 5, etiqueta: '3ª' },
+      { semitono: 7, etiqueta: '4ª' }
+    ]
+  };
+
   /*
-   * Pentagrama en clave de sol (el de Gemini). notas: [{ paso, alt }], paso Do4 = -2 … Do7 = 19.
+   * Dibujo del diapasón del violín.
+   *   dig: { cuerda: 'G'|'D'|'A'|'E', dedo: 0..4, semitono: 0..7, posicion }
+   *   opciones.cambios: resultado de ViolinDatos.cambiosEntre(a, b)
+   *   opciones.modoFlechas: 'siguiente' | 'anterior'
+   *   opciones.etiqueta: texto alternativo accesible.
+   */
+  function violin(dig, opciones) {
+    const op = opciones || {};
+    const V = raiz.ViolinDatos;
+    const G = GEOMETRIA_VIOLIN;
+    const activa = V.CUERDAS[dig.cuerda];
+
+    // Cintas guía de iniciación (discontinuas sobre el diapasón + número arriba).
+    let cintas = `<text x="${G.xSemitono[0]}" y="10.5" text-anchor="middle" font-size="7.2" font-weight="800" fill="#6F6782">0</text>`;
+    for (const c of G.cintas) {
+      const x = G.xSemitono[c.semitono];
+      cintas += `<line x1="${x}" y1="15" x2="${x}" y2="81" stroke="#FFF4D6" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="2.6,2.4"/>`;
+      cintas += `<text x="${x}" y="10.5" text-anchor="middle" font-size="7.2" font-weight="800" fill="#8C7440">${c.etiqueta}</text>`;
+    }
+
+    // Las 4 cuerdas + pastillas con nombre a la izquierda (el color nunca va solo).
+    let cuerdas = '';
+    for (const cid of V.ORDEN_CUERDAS) {
+      const c = V.CUERDAS[cid];
+      const y = G.yCuerda[cid];
+      const esActiva = cid === dig.cuerda;
+      cuerdas += `<rect x="4" y="${y - 7.2}" width="34" height="14.4" rx="5.5" fill="${esActiva ? c.color : c.claro}" stroke="${esActiva ? c.color : c.borde}" stroke-width="1.3"/>`;
+      cuerdas += `<text x="21" y="${y + 3.1}" text-anchor="middle" font-size="8.6" font-weight="800" fill="${esActiva ? '#FFFFFF' : c.color}">${c.nombre}</text>`;
+      if (esActiva) {
+        cuerdas += `<line x1="52" y1="${y}" x2="245" y2="${y}" stroke="${c.color}" stroke-opacity="0.48" stroke-width="${c.grosor + 4.2}" stroke-linecap="round"/>`;
+      }
+      cuerdas += `<line x1="52" y1="${y}" x2="245" y2="${y}" stroke="${esActiva ? '#FFFFFF' : c.borde}" stroke-opacity="${esActiva ? '0.96' : '0.68'}" stroke-width="${esActiva ? c.grosor + 0.5 : c.grosor}" stroke-linecap="round"/>`;
+    }
+
+    // Punto principal de la nota actual.
+    const cx = G.xSemitono[dig.semitono];
+    const cy = G.yCuerda[dig.cuerda];
+    let dedoSvg = '';
+    if (dig.dedo === 0) {
+      dedoSvg = `<circle cx="${cx}" cy="${cy}" r="8.2" fill="#FFFFFF" stroke="${activa.color}" stroke-width="2.4"/>
+        <text x="${cx}" y="${cy + 3.4}" text-anchor="middle" font-size="10" font-weight="800" fill="${activa.color}">0</text>`;
+    } else {
+      dedoSvg = `<circle cx="${cx}" cy="${cy}" r="8.4" fill="${activa.color}" stroke="#FFFFFF" stroke-width="1.8"/>
+        <text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFFFF">${dig.dedo}</text>`;
+    }
+
+    // Marcas de cambio en modo bucle: anillo + flecha (↓ verde pulsar/entrar, ↑ morado soltar/dejar).
+    let marcas = '';
+    const ch = op.cambios;
+    if (ch && !ch.igual) {
+      const marcaAnillo = (pt, flecha, color, fantasma) => {
+        const px = G.xSemitono[pt.semitono];
+        const py = G.yCuerda[pt.cuerda];
+        if (fantasma) {
+          marcas += `<circle cx="${px}" cy="${py}" r="8.0" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="2" stroke-dasharray="2.8,2"/>
+            <text x="${px}" y="${py + 3.4}" text-anchor="middle" font-size="9.2" font-weight="800" fill="#FFFFFF">${pt.dedo}</text>`;
+        } else {
+          marcas += `<circle class="anillo-cambio" cx="${px}" cy="${py}" r="10.6" fill="none" stroke="${color}" stroke-width="2.3"/>`;
+        }
+        const fx = px + 8.8, fy = py - 7.2;
+        marcas += `<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="5.6" fill="${color}"/>
+          <text x="${fx.toFixed(1)}" y="${(fy + 3.1).toFixed(1)}" text-anchor="middle" font-size="8.6" font-weight="800" fill="#FFFFFF">${flecha}</text>`;
+      };
+      if (op.modoFlechas === 'anterior') {
+        // Desde la anterior: morado fantasma donde estabas, verde en el dedo actual que acabas de poner.
+        if (ch.desde.dedo > 0 || ch.cambiaCuerda) marcaAnillo(ch.desde, '↑', COLOR.levanta, true);
+        marcaAnillo(ch.hacia, '↓', COLOR.baja, false);
+      } else {
+        // Hacia la siguiente: morado en el dedo actual si se suelta, verde fantasma donde va el siguiente.
+        if (ch.desde.dedo > 0) marcaAnillo(ch.desde, '↑', COLOR.levanta, false);
+        marcaAnillo(ch.hacia, '↓', COLOR.baja, true);
+      }
+    }
+
+    const etiqueta = op.etiqueta || ('Cuerda ' + activa.nombre + ', ' + (dig.posicion || V.posicionTexto(dig.dedo, dig.semitono)));
+    return `<svg class="flauta violin-diapason" viewBox="0 0 252 86" role="img" aria-label="${etiqueta}" xmlns="http://www.w3.org/2000/svg">
+      <rect x="48" y="14" width="200" height="68" rx="7" fill="#3B3447" stroke="#2C2636" stroke-width="1.3"/>
+      <rect x="49" y="14.6" width="5" height="66.8" rx="1.8" fill="#F5EFE4" stroke="#B8AD9E" stroke-width="0.9"/>
+      ${cintas}${cuerdas}${dedoSvg}${marcas}
+    </svg>`;
+  }
+
+  /*
+   * Pentagrama en clave de sol (el de Gemini). notas: [{ paso, alt }], paso Sol3 = -5 … Do7 = 19.
    * Con dos notas (enarmónicos) las pinta lado a lado con un «=».
    */
   /*
@@ -138,12 +237,14 @@
   function pentagrama(notas, etiqueta, figura) {
     const W = 116, H = 86;
     const maxPaso = Math.max(...notas.map((n) => n.paso));
+    const minPaso = Math.min(...notas.map((n) => n.paso));
     let y0 = 23, gap = 7.4;
     if (maxPaso >= 19) { y0 = 49.5; gap = 5.4; }
     else if (maxPaso >= 17) { y0 = 48.5; gap = 5.6; }
     else if (maxPaso >= 15) { y0 = 44.5; gap = 6.0; }
     else if (maxPaso >= 12) { y0 = 37.5; gap = 6.6; }
     else if (maxPaso >= 10) { y0 = 29; gap = 7.0; }
+    else if (minPaso <= -4) { y0 = 17.5; gap = 7.0; }
     const half = gap / 2;
 
     let lineas = '';
@@ -373,5 +474,5 @@
     return `<svg class="figura" viewBox="0 0 40 56" role="img" aria-label="${etiqueta || ''}">${cuerpo}</svg>`;
   }
 
-  raiz.FlautaDibujos = { flauta, pentagrama, figura, claveSol, JIRAFA, CABALLITO, UNICORNIO, LEON_MARINO, PANDA_ROJO, ARCOIRIS, GEOMETRIA };
+  raiz.FlautaDibujos = { flauta, violin, pentagrama, figura, claveSol, JIRAFA, CABALLITO, UNICORNIO, LEON_MARINO, PANDA_ROJO, ARCOIRIS, GEOMETRIA, GEOMETRIA_VIOLIN };
 })(typeof window !== 'undefined' ? window : globalThis);

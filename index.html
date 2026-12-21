@@ -20,8 +20,12 @@
   <div class="cabecera-mascota izquierda" id="mascota-jirafa"></div>
   <div class="cabecera-centro">
     <div class="cabecera-arcoiris" id="arcoiris"></div>
-    <h1>Mi estudio de flauta</h1>
-    <p class="subtitulo">Sistema Boehm · pie de Do · de Do4 a Do7</p>
+    <h1 id="titulo-app">Mi estudio de flauta</h1>
+    <p class="subtitulo" id="subtitulo-app">Sistema Boehm · pie de Do · de Do4 a Do7</p>
+    <div class="selector-instrumento" id="selector-instrumento" role="group" aria-label="Instrumento">
+      <button type="button" class="inst-boton" data-instrumento="flauta" aria-current="true">🪈 Flauta</button>
+      <button type="button" class="inst-boton" data-instrumento="violin">🎻 Violín</button>
+    </div>
   </div>
   <div class="cabecera-mascota derecha" id="mascota-caballito"></div>
 </header>
@@ -52,7 +56,7 @@
         </div>
       </div>
       <div class="familias" id="familias"></div>
-      <div class="selector-pie">
+      <div class="selector-pie" id="selector-pie">
         <span class="grupos-titulo">Para empezar:</span>
         <button type="button" class="boton suave" data-grupo="B4 A4 G4">Si · La · Sol</button>
         <button type="button" class="boton suave" data-grupo="C4 D4 E4 F4 G4">Do · Re · Mi · Fa · Sol</button>
@@ -210,6 +214,7 @@
       <p class="explicacion">Toca una nota cerca del micrófono. La aguja en el centro y verde quiere decir «afinada».</p>
       <button type="button" class="boton principal" id="afinador-boton">🎤 Encender el micrófono</button>
       <p class="mensaje-error" id="afinador-error" role="alert"></p>
+      <div class="afinador-referencias" id="afinador-referencias" hidden></div>
       <div class="afinador-lectura" id="afinador-lectura" aria-live="polite">
         <div class="afinador-nota" id="afinador-nota">—</div>
         <div class="afinador-hz" id="afinador-hz"></div>
@@ -227,7 +232,7 @@
   <section class="vista" id="vista-largas" hidden aria-labelledby="titulo-largas">
     <div class="panel largas">
       <h2 id="titulo-largas">Notas largas</h2>
-      <p class="explicacion">Respira hondo y aguanta la nota todo lo que puedas, con el sonido bonito y quieto.</p>
+      <p class="explicacion" id="largas-explicacion">Respira hondo y aguanta la nota todo lo que puedas, con el sonido bonito y quieto.</p>
       <div class="largas-controles">
         <label class="control">Nota
           <select id="largas-nota"></select>
@@ -262,14 +267,14 @@
   <section class="vista" id="vista-laminas" hidden aria-labelledby="titulo-laminas">
     <div class="panel laminas-cabecera">
       <h2 id="titulo-laminas">Láminas para imprimir</h2>
-      <p class="explicacion">Hojas A4 apaisadas con las 37 notas y las alternativas. Salen de la misma tabla que las tarjetas.</p>
-      <fieldset class="orden-laminas">
+      <p class="explicacion" id="laminas-explicacion">Hojas A4 apaisadas con las 37 notas y las alternativas. Salen de la misma tabla que las tarjetas.</p>
+      <fieldset class="orden-laminas" id="orden-laminas">
         <legend>Orden de las láminas</legend>
         <label><input type="radio" name="orden-laminas" value="octavas"> Por octavas (una hoja por octava)</label>
         <label><input type="radio" name="orden-laminas" value="notas"> Por notas (como las de Gemini: Do4, Do5, Do6 y Do7 en la misma columna)</label>
       </fieldset>
       <button type="button" class="boton principal" id="imprimir">🖨️ Imprimir las láminas</button>
-      <div class="laminas-gemini">
+      <div class="laminas-gemini" id="laminas-gemini">
         <a class="acceso-gemini cielo" href="fuentes/gemini/atlas-flauta-travesera.pdf" target="_blank" rel="noopener"><span id="acceso-gemini-pdf"></span><span><strong>Láminas de Gemini</strong><small>📄 PDF para imprimir</small></span></a>
         <a class="acceso-gemini menta" href="fuentes/gemini/atlas-flauta-travesera.html" target="_blank" rel="noopener"><span id="acceso-gemini-web"></span><span><strong>Láminas de Gemini</strong><small>🌐 Verlas en la web</small></span></a>
       </div>
@@ -280,7 +285,7 @@
 
 <footer class="pie">
   <div class="pie-mascota" id="pie-caballito"></div>
-  <p>Digitaciones contrastadas entre la lámina de Gemini, la Woodwind Fingering Guide y MuseScore.
+  <p id="pie-fuentes">Digitaciones contrastadas entre la lámina de Gemini, la Woodwind Fingering Guide y MuseScore.
      Las marcadas <span class="sello-confirmar">a confirmar</span> esperan el visto bueno de la profe.</p>
   <div class="pie-mascota" id="pie-jirafa"></div>
 </footer>
@@ -292,6 +297,7 @@
 </dialog>
 
 <script src="js/datos.js"></script>
+<script src="js/datos-violin.js"></script>
 <script src="js/dibujos.js"></script>
 <script src="js/sonido.js"></script>
 <script src="js/oido.js"></script>
