@@ -13,5 +13,6 @@ Uno por sesión, heredando del anterior. Las decisiones con su motivo, no un res
 | [07](handoff-chat-07.md) | 12/12/2026 16:39 | iMac-de-Familia-TP | Vista 2 reordenada de Notas y Pasajes (opcional, con botón para volver); hasta 6 notas, bucle desde una, tempo hasta 240 |
 | [08](handoff-chat-08.md) | 13/12/2026 20:47 | iMac-de-Familia-TP | Vista 2 promovida a vista única y principal; retirados botón de cambio, `vista2.css` y `vista2.js`; `sw.js` en `flauta-v10` |
 | [09](handoff-chat-09.md) | 21/12/2026 18:48 | iMac-de-Familia-TP | Modo violín completo (1.ª posición, Sol3–Si5) en rama `feat/violin`: tabla contrastada, diapasón SVG, voz de violín, afinador hasta Sol3, Pasajes sin pérdida y láminas A4 |
+| [10](handoff-chat-10.md) | 23/12/2026 00:15 | iMac-de-Familia-TP | Fusión de violín en `main` y publicación; diapasón con escala física real, corte abierto, cintas `C1–C4`, esquema de proporción real y guía de cintas; ficha del scroll en bucle |
 
 Desde el 07/12/2026 el producto sigue en su repo privado, `nextdeltasoftware/compas`, con su propia numeración de handoffs. Aquí sigue sólo la web de la flauta (desde el 04).

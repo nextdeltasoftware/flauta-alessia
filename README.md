@@ -14,7 +14,7 @@ necesita servidor: funciona en el ordenador, en el iPad y en GitHub Pages.
   Do a Sol graves, Sol y su octava…; en violín: las 4 cuerdas al aire, tetracordos de cada cuerda,
   Estrellita…). Cada tarjeta tiene el pentagrama en clave de sol, el dibujo del instrumento (en flauta:
   mano izquierda en azul, derecha en coral; en violín: diapasón horizontal con las 4 cuerdas en colores
-  Sol/Re/La/Mi, cejilla `0`, cintas guía `1ª–4ª` y número de dedo `0–4`), el nombre con su enarmónico y el
+  Sol/Re/La/Mi, cejilla `0`, cintas guía `C1–C4` en escala física real con corte abierto y número de dedo `0–4`, más un esquema de proporción real del violín entero en la ayuda `?`, en Fundamentos y en Láminas), el nombre con su enarmónico y el
   sonido sintetizado del instrumento (botón o tocando el dibujo). En flauta, Si♭ tiene tres digitaciones
   (1 y 1, pulgar, palanca) y Fa♯ dos (MD 3, MD 2); en violín, Re4, La4 y Mi5 ofrecen cuerda al aire (`0`) o
   `4.º dedo`, y las notas del 6.º semitono (Do♯4, Sol♯4, Re♯5, La♯5), `3.er dedo alto` o `4.º dedo bajo`.
@@ -167,7 +167,10 @@ con 4 en La y Mi). Se comprueba con `node pruebas/violin.test.js`.
     vertical (744 px); poner el selector bajo el subtítulo mantiene la barra de pestañas intacta.
   - **Diapasón horizontal con paleta ColorAll**: misma relación de aspecto (`252 × 86`) que la flauta,
     cuerda aguda (Mi) arriba y grave (Sol) abajo como el pentagrama y la lámina de Yamaha, cejilla `0` a la
-    izquierda, cintas guía `1ª–4ª` y colores Sol=azul, Re=ámbar, La=verde, Mi=morado (siempre con nombre).
+    izquierda, cintas guía `C1–C4` en escala física real (`1 - 2^(-k/12)`), borde abierto a la derecha para
+    mostrar que es un zoom de la 1.ª posición (⅓ de la cuerda) y colores Sol=azul, Re=ámbar, La=verde,
+    Mi=morado (siempre con nombre). Se añade además un esquema de proporción real del violín entero y guía
+    para pegar las cintas con el afinador en la ayuda `?`, en Fundamentos y en la hoja 4 de Láminas A4.
   - **Estado separado y Pasajes sin pérdida**: el estado de flauta sigue intacto en `localStorage['flauta-alessia']`
     y el de violín vive en `localStorage['flauta-alessia-violin']`. En Pasajes, `limpiarPasaje` valida contra
     la unión de ambos instrumentos para no borrar nunca notas ajenas al cambiar; una nota fuera del rango del

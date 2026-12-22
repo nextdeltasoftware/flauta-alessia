@@ -1,5 +1,5 @@
 ---
-titulo: Modo violín completo (1.ª posición, Sol3–Si5) en rama feat/violin
+titulo: Modo violín completo (1.ª posición, Sol3–Si5)
 estado: sin_certificar
 creada: 2026-12-21 18:48
 creada_por: tommy
@@ -8,9 +8,12 @@ creada_por: tommy
 # Modo violín completo (1.ª posición, Sol3–Si5)
 
 Implementado de forma autónoma en sesión `/yolo` (`Gemini 4 Neon · Extra`) sobre la rama `feat/violin`
-(sin tocar `main` ni publicar en GitHub Pages) para probarlo y decidir si se fusiona o se descarta.
+y **fusionado en `main` el 22/12/2026 23:55** tras revisión del Jefe de Proyecto (rama `feat/violin`
+borrada en local y en `origin`). En la misma sesión (`23/12/2026 00:10`) se mejoró el dibujo del diapasón
+con escala física real (`1 - 2^(-k/12)`), corte abierto a la derecha, rótulos inequívocos `C1–C4` y
+esquema de proporción real del violín entero con guía para pegar las cintas con el afinador.
 
-## Qué incluye la rama `feat/violin`
+## Qué incluye
 
 - **Selector de instrumento (`🪈 Flauta` · `🎻 Violín`)** en la cabecera, conservando en una sola fila las
   6 pestañas en iPad vertical (744 px) y el estado de flauta intacto en `localStorage['flauta-alessia']`.
@@ -36,7 +39,8 @@ Implementado de forma autónoma en sesión `/yolo` (`Gemini 4 Neon · Extra`) so
 
 ## TPAH
 
-- [ ] Abrir la rama `feat/violin` en local (`python3 -m http.server 8744`) o en el iPad y valorar si el enfoque, el diapasón y los colores convencen para fusionar en `main` (o descartar la rama) @tommy
+- [x] Abrir la rama `feat/violin` en local (`python3 -m http.server 8744`) o en el iPad y valorar si el enfoque, el diapasón y los colores convencen para fusionar en `main` (o descartar la rama) @tommy
+  - Certificada (22/12/2026 23:55, tommy): aprobada y fusionada en `main` (`fbe300f`), con mejora posterior del diapasón físico, cintas `C1–C4` y esquema de proporción real (`d403948`).
 - [ ] Escuchar el timbre sintetizado de violín en el altavoz del iPad (Notas, Pasajes, Afinador y Fundamentos) @tommy
 - [ ] Probar el afinador y arco largo con un violín real (en especial la cuerda Sol3 grave) @tommy
 - [ ] Comprobar la impresión real en A4 apaisado de las láminas de violín (por cuerdas y por octavas) y que un profesor de violín revise las digitaciones y los 4 avisos `⚠` @tommy
