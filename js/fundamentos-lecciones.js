@@ -382,6 +382,12 @@
         'El <strong>arco</strong>: una vara de madera con crines de caballo, que se frotan con resina para que agarren.']))
       + seccion('Sus cuatro cuerdas', `<p>Al aire (sin pisarlas) suenan Sol, Re, La y Mi (suenan con voz sintetizada de violín):</p>
         <div class="fu-botones">${[['Sol', 55], ['Re', 62], ['La', 69], ['Mi', 76]].map(([n, m]) => boton('notaViolin', `${m}:1.2`, n)).join('')}${boton('notasViolin', '55,62,69,76', 'Las cuatro')}</div>`)
+      + seccion('La 1.ª posición y las 4 cintas', `<p>Al empezar se toca en el primer tercio de la cuerda, pegado a la cejilla y antes de llegar a la caja del violín. Como el diapasón es liso (no tiene trastes como la guitarra), se ponen cuatro <strong>cintas guía (C1 a C4)</strong> usando el afinador:</p>
+        <div class="fu-esquema-violin">${F.violinProporcion()}</div>
+        ${lista([
+          '<strong>Cómo pegarlas en cualquier tamaño (1/4, 1/2, 3/4, 4/4):</strong> abre el <strong>Afinador</strong>, pisa la cuerda <strong>La</strong> hasta clavar en verde <strong>Si4</strong> (C1), <strong>Do♯5</strong> (C2), <strong>Re5</strong> (C3, pegada a C2) y <strong>Mi5</strong> (C4, a ⅓ exacto de la cuerda).',
+          '<strong>¿Por qué C2 cae en Do♯ (y Fa♯) y no en Do natural?</strong> Porque en el violín el molde más cómodo de la mano lleva los dedos 2 y 3 pegados (así se tocan <em>Estrellita</em> y las escalas de La y Re mayor). Cuando sale un <strong>Do</strong> o un <strong>Fa</strong> natural, simplemente se echa el 2.º dedo un poquito atrás, entre C1 y C2.'
+        ])}`)
       + seccion('Cómo se cuida', lista(['Al guardar el arco, afloja las crines.', 'Limpia el polvo de resina con un paño suave después de tocar.', 'Guárdalo en su estuche, lejos del sol y de la calefacción.']))
       + seccion('Música e intérpretes', lista(['<strong>Las cuatro estaciones</strong>, de Vivaldi.', '<strong>Aires gitanos</strong>, de Sarasate.', '<strong>Los caprichos</strong>, de Paganini: dificilísimos.', 'Violinistas famosos: <strong>Itzhak Perlman</strong> y <strong>Anne-Sophie Mutter</strong>.']))
       + sabias('Su familia tiene cuatro hermanos: violín, viola, violonchelo y contrabajo. Cuanto más grande, más grave.') }

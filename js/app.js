@@ -1004,13 +1004,13 @@
     const pendientes = [];
     DV.NOTAS.forEach((n) => n.digitaciones.forEach((d) => { if (!d.estado.confirmada) pendientes.push(n.nombre + (d.etiqueta ? ' (' + d.etiqueta + ')' : '')); }));
     const leyendaViolin = `<aside class="leyenda trucos-lamina">
-      <div class="trucos-cabecera"><h4>Cómo se lee el diapasón</h4><span class="trucos-chip">1.ª posición</span></div>
+      <div class="trucos-cabecera"><h4>Cómo se lee el diapasón</h4><span class="trucos-chip">Zoom 1.ª posición</span></div>
       <div class="leyenda-cuerpo">
         <div class="trucos-rejilla">
-          <div class="truco"><div class="truco-titulo">🎻 Las 4 cuerdas</div><div class="truco-cuerpo">Arriba la aguda (<strong style="color:#6B48A8">Mi</strong>) y abajo la grave (<strong style="color:#2F4F8F">Sol</strong>), igual que en el pentagrama.</div></div>
-          <div class="truco"><div class="truco-titulo">⭕ El 0 en la cejilla</div><div class="truco-cuerpo">Círculo blanco con <strong>0</strong>: cuerda al aire, sin pisar ningún dedo.</div></div>
-          <div class="truco"><div class="truco-titulo">📏 Las 4 cintas</div><div class="truco-cuerpo">Rayitas <strong>1ª, 2ª, 3ª, 4ª</strong>: guías de iniciación. Un dedo entre dos cintas va «atrás» o «adelante».</div></div>
-          <div class="truco"><div class="truco-titulo">🖐️ 4.º dedo = al aire</div><div class="truco-cuerpo">El 4.º dedo en Sol, Re y La da la misma nota que la cuerda siguiente al aire.</div></div>
+          <div class="truco"><div class="truco-titulo">🎻 Las 4 cuerdas</div><div class="truco-cuerpo">Arriba la aguda (<strong style="color:#6B48A8">Mi</strong>) y abajo la grave (<strong style="color:#2F4F8F">Sol</strong>). El dibujo amplía la 1.ª posición (tercio superior del mástil).</div></div>
+          <div class="truco"><div class="truco-titulo">⭕ Dedo y cejilla</div><div class="truco-cuerpo">El círculo de color dice el <strong>dedo (1–4)</strong>. Círculo blanco con <strong>0</strong> en la cejilla: cuerda al aire.</div></div>
+          <div class="truco"><div class="truco-titulo">📏 Cintas C1–C4</div><div class="truco-cuerpo">Guías en el 1.er tercio (en La: <strong>Si4, Do♯5, Re5, Mi5</strong>). Para Do o Fa natural: 2.º dedo atrás entre C1 y C2.</div></div>
+          <div class="truco"><div class="truco-titulo">🖐️ 4.º dedo = al aire</div><div class="truco-cuerpo">El 4.º dedo (<strong>C4</strong>, a ⅓ de la cuerda) en Sol, Re y La suena igual que la cuerda siguiente al aire.</div></div>
           <div class="truco"><div class="truco-titulo">⚠ A confirmar con la profe</div><div class="truco-cuerpo">${pendientes.join(', ')}.</div></div>
         </div>
       </div>
@@ -1020,8 +1020,11 @@
       const porOctava = (o) => DV.NOTAS.filter((n) => n.octava === o).map((n) => tarjeta(n, { modo: 'lamina', dig: n.digitaciones[0] })).join('');
       const alternativas = DV.NOTAS.flatMap((n) => n.digitaciones.slice(1).map((d) => tarjeta(n, { modo: 'lamina', dig: d })));
       const ejemplo = `<aside class="leyenda-ejemplo trucos-lamina" style="grid-column: 4 / -1">
-        <div class="trucos-cabecera"><h4>Así se lee: Do♯5</h4></div>
-        <div class="leyenda-dibujo">${F.violin(DV.PORID['C#5'].digitaciones[0], { etiqueta: 'Ejemplo: Do♯5' })}</div>
+        <div class="trucos-cabecera"><h4>1.ª posición</h4><span class="trucos-chip">⅓ cuerda</span></div>
+        <div class="leyenda-dibujo leyenda-proporcion">
+          ${F.violinProporcion()}
+          <p class="leyenda-nota-cintas"><strong>Pegar cintas con el Afinador (cuerda La):</strong> C1 Si4 · C2 Do♯5 · C3 Re5 · C4 Mi5</p>
+        </div>
       </aside>`;
       const trucosGraves = `<aside class="leyenda trucos-lamina">
         <div class="trucos-cabecera"><h4>Truquitos de la octava grave</h4><span class="trucos-chip">Cuerda Sol</span></div>
@@ -1029,7 +1032,7 @@
           <div class="trucos-rejilla">
             <div class="truco"><div class="truco-titulo">🎻 La cuerda más gruesa</div><div class="truco-cuerpo">Toda la octava 3 (<strong>Sol3 a Si3</strong>) vive en la <strong>cuerda Sol (IV)</strong>.</div></div>
             <div class="truco"><div class="truco-titulo">🎼 Líneas abajo</div><div class="truco-cuerpo"><strong>Sol3</strong> cuelga debajo de dos líneas adicionales: ¡es la nota más grave del violín!</div></div>
-            <div class="truco"><div class="truco-titulo">📏 Cintas 1ª y 2ª</div><div class="truco-cuerpo">En esta octava caen <strong>La3</strong> (1.ª cinta) y <strong>Si3</strong> (2.ª cinta).</div></div>
+            <div class="truco"><div class="truco-titulo">📏 Cintas C1 y C2</div><div class="truco-cuerpo">En esta octava caen <strong>La3</strong> (cinta C1) y <strong>Si3</strong> (cinta C2).</div></div>
             <div class="truco"><div class="truco-titulo">🎵 Arco firme</div><div class="truco-cuerpo">La cuerda Sol es más gruesa: lleva el codo derecho un poco más alto y pasa el arco con peso suave.</div></div>
             <div class="truco"><div class="truco-titulo">🔗 Hacia la octava 4</div><div class="truco-cuerpo">Con el 3.er dedo llegas a <strong>Do4</strong>, y el 4.º dedo ya iguala la cuerda <strong>Re4</strong> al aire.</div></div>
           </div>
@@ -1056,7 +1059,7 @@
       const tarjetasHtml = notasDeCuerda.map(({ nota, dig }) => tarjeta(nota, { modo: 'lamina', dig })).join('');
       const enCinta = DV.CINTAS.map((st, k) => {
         const par = notasDeCuerda[st];
-        return `<strong>${k + 1}ª:</strong> ${par.nota.nombre}`;
+        return `<strong>C${k + 1}:</strong> ${par.nota.nombre}`;
       }).join(' · ');
       const sigCuerda = DV.CUERDAS[DV.CUERDAS_GRAVE_A_AGUDO[idx + 1]];
       const pie = idx === 3 ? leyendaViolin : `<aside class="leyenda trucos-lamina">
@@ -1101,9 +1104,14 @@
   const AYUDA = {
     notas: () => instrumentoActual === 'violin'
       ? `<p><strong>Para qué sirve:</strong> ver en qué cuerda y con qué dedo se toca cada nota del violín en 1.ª posición (Sol3–Si5) y practicar el paso de una a otra.</p>
+        <div class="ayuda-esquema">
+          <p class="ayuda-esquema-titulo"><strong>Dónde va la 1.ª posición (proporción real del violín)</strong></p>
+          ${F.violinProporcion()}
+          <p class="ayuda-esquema-pie">Cada tarjeta amplía sólo este primer tercio de la cuerda (por eso el diapasón acaba abierto a la derecha). Para <strong>pegar las 4 cintas</strong> en cualquier tamaño de violín (1/4, 1/2, 3/4, 4/4), usa el <strong>Afinador</strong> en la cuerda <strong>La</strong>: <strong>C1</strong> = Si4 · <strong>C2</strong> = Do♯5 · <strong>C3</strong> = Re5 (pegada a C2) · <strong>C4</strong> = Mi5 (a ⅓ exacto de la cuerda). <em>¿Por qué C2 va en Do♯ y no en Do?</em> Porque la mano empieza con los dedos 2 y 3 pegados (La mayor / Re mayor); para <strong>Do</strong> o <strong>Fa</strong> natural, echa el 2.º dedo atrás entre C1 y C2.</p>
+        </div>
         <ul><li>Arriba en la cabecera puedes cambiar cuando quieras entre <strong>Flauta</strong> y <strong>Violín</strong>.</li>
         <li>Marca hasta 6 notas en las columnas (con una sola ya puedes practicar el bucle). <strong>Para empezar</strong> carga grupos de iniciación (las 4 cuerdas al aire, cuerda La, Estrellita…).</li>
-        <li>Cada tarjeta enseña el pentagrama y el diapasón: arriba la cuerda más aguda (<strong>Mi</strong>) y abajo la más grave (<strong>Sol</strong>). <strong>0</strong> en la cejilla es cuerda al aire; las rayitas <strong>1ª, 2ª, 3ª, 4ª</strong> son las cintas guía.</li>
+        <li>En cada tarjeta, las líneas discontinuas <strong>C1–C4</strong> son las <strong>cintas guía</strong> y el <strong>círculo de color con número (1–4)</strong> es el <strong>dedo</strong> que pisa; <strong>0</strong> en la cejilla es cuerda al aire.</li>
         <li>En <strong>Re4, La4 y Mi5</strong> puedes elegir entre cuerda al aire (0) y 4.º dedo. En las notas del 6.º semitono (Do♯4, Sol♯4, Re♯5, La♯5), entre 3.er dedo alto y 4.º dedo bajo.</li>
         <li>🔊 <strong>Escuchar</strong> (o tocar el dibujo) hace sonar la nota con timbre de violín. <strong>Tapar los dedos</strong> esconde el diapasón para adivinarlo.</li>
         <li><strong>Empezar el bucle</strong>: cuenta un compás y recorre las notas indicando con <span class="pulsar">↓ verde</span> dónde va el dedo y con <span class="soltar">↑ morado</span> cuál se levanta.</li>
@@ -1124,10 +1132,11 @@
         <li><strong>Flechas</strong>: elige qué cuentan. <strong>Hacia la siguiente</strong>: qué dedos mover para la nota que viene, para anticiparte. <strong>Desde la anterior</strong>: qué dedos acabas de mover para llegar a esta, para comprobarlo. Solo salen en la tarjeta que está sonando.</li>
         <li>⚠ quiere decir que las fuentes no coinciden: pregúntale a la profe.</li></ul>`,
     afinador: () => instrumentoActual === 'violin'
-      ? `<p><strong>Para qué sirve:</strong> afinar las cuatro cuerdas del violín y comprobar la afinación de cualquier nota de 1.ª posición (Sol3–Si5).</p>
+      ? `<p><strong>Para qué sirve:</strong> afinar las cuatro cuerdas del violín, comprobar cualquier nota de 1.ª posición (Sol3–Si5) y colocar las cintas guía.</p>
         <ul><li>Usa los botones <strong>Sol3, Re4, La4 y Mi5</strong> para oír cada cuerda al aire como referencia.</li>
         <li>Pulsa <strong>Encender el micrófono</strong> y dale permiso.</li>
-        <li>Toca una nota: sale su nombre, la aguja dice si está baja (izquierda) o alta (derecha) y debajo aparece su tarjeta de violín. En el centro y verde, afinada.</li></ul>`
+        <li>Toca una nota: sale su nombre, la aguja dice si está baja (izquierda) o alta (derecha) y debajo aparece su tarjeta de violín. En el centro y verde, afinada.</li>
+        <li><strong>Para pegar las 4 cintas</strong> en cualquier tamaño de violín: pisa la cuerda <strong>La</strong> hasta ver verde <strong>Si4</strong> (C1), <strong>Do♯5</strong> (C2), <strong>Re5</strong> (C3, pegada a C2) y <strong>Mi5</strong> (C4, a ⅓ de la cuerda).</li></ul>`
       : `<p><strong>Para qué sirve:</strong> saber si la nota está afinada.</p>
         <ul><li>Pulsa <strong>Encender el micrófono</strong> y dale permiso.</li>
         <li>Toca una nota: sale su nombre, y la aguja dice si está baja (izquierda) o alta (derecha). En el centro y verde, afinada.</li>

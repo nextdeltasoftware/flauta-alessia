@@ -4,7 +4,7 @@
  * la última versión, sin tocar nada aquí. VERSION sólo hace falta cambiarla para
  * tirar la caché entera (por ejemplo, si se borra un fichero).
  */
-const VERSION = 'flauta-v11';
+const VERSION = 'flauta-v12';
 const FICHEROS = [
   './',
   'index.html',

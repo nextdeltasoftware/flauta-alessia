@@ -138,6 +138,32 @@ const F = ctxDib.window.FlautaDibujos;
 const svgG3 = F.violin(V.PORID.G3.digitaciones[0]);
 afirmar(svgG3.includes('viewBox="0 0 252 86"') && svgG3.includes('aria-label='), 'F.violin: viewBox y aria-label');
 ['Mi', 'La', 'Re', 'Sol'].forEach((s) => afirmar(svgG3.includes('>' + s + '<'), 'F.violin: etiqueta de cuerda ' + s));
+['Cintas', 'C1', 'C2', 'C3', 'C4'].forEach((s) => afirmar(svgG3.includes('>' + s + '<'), 'F.violin: etiqueta de cinta ' + s));
+['1ª', '2ª', '3ª', '4ª'].forEach((s) => afirmar(!svgG3.includes('>' + s + '<'), 'F.violin no debe usar etiqueta ambigua ' + s));
+afirmar(!svgG3.includes('<rect x="48"'), 'F.violin: el diapasón debe tener corte abierto a la derecha, no rectángulo cerrado');
+afirmar(svgG3.includes('x2="251"') && !svgG3.includes('id="'), 'F.violin: cuerdas punteadas de continuación y sin ids duplicables');
+
+// Escala física real de semitonos: f(k) = 1 - 2^(-k/12), pasos estrictamente decrecientes.
+const xs = F.GEOMETRIA_VIOLIN.xSemitono;
+afirmar(xs.length === 8, 'GEOMETRIA_VIOLIN.xSemitono debe tener 8 posiciones (0..7)');
+const span = xs[7] - xs[0];
+const f7 = 1 - Math.pow(2, -7 / 12);
+for (let k = 1; k <= 7; k++) {
+  const esperado = (1 - Math.pow(2, -k / 12)) / f7;
+  const real = (xs[k] - xs[0]) / span;
+  afirmar(Math.abs(real - esperado) < 0.005, 'xSemitono[' + k + '] desviado de la escala física: ' + real.toFixed(4) + ' vs ' + esperado.toFixed(4));
+  if (k >= 2) {
+    afirmar((xs[k] - xs[k - 1]) < (xs[k - 1] - xs[k - 2]), 'paso físico ' + k + ' debe ser menor que paso ' + (k - 1));
+  }
+}
+
+// Esquema de proporción real del violín entero.
+const svgProp = F.violinProporcion();
+afirmar(svgProp.includes('viewBox="0 0 420 116"') && svgProp.includes('aria-label='), 'F.violinProporcion: viewBox y aria-label');
+['C1', 'C2', 'C3', 'C4', 'Cejilla (0)', 'Puente', '1.ª posición (⅓ de la cuerda)', 'Resto del diapasón'].forEach((t) => {
+  afirmar(svgProp.includes(t), 'F.violinProporcion: falta texto ' + t);
+});
+afirmar(!svgProp.includes('<defs') && !svgProp.includes('id="'), 'F.violinProporcion: sin defs/id duplicables');
 
 const ch = V.cambiosEntre(V.PORID.D5.digitaciones[0], V.PORID.E5.digitaciones[0]);
 const svgSig = F.violin(V.PORID.D5.digitaciones[0], { cambios: ch, modoFlechas: 'siguiente' });

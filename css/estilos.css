@@ -327,11 +327,15 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .largas-marca { font-weight: 700; color: var(--lavanda-texto); }
 
 /* -------------------------------- Ayuda -------------------------------- */
-.ayuda { max-width: 560px; border: 2px solid var(--lavanda-borde); border-radius: var(--radio); padding: 18px 20px; color: var(--tinta); background: var(--papel); }
+.ayuda { max-width: 600px; border: 2px solid var(--lavanda-borde); border-radius: var(--radio); padding: 18px 20px; color: var(--tinta); background: var(--papel); }
 .ayuda::backdrop { background: rgba(44, 48, 58, .35); }
 .ayuda h2 { color: var(--lavanda-texto); margin-bottom: 8px; }
 .ayuda ul { padding-left: 20px; }
 .ayuda form { text-align: right; }
+.ayuda-esquema, .fu-esquema-violin { background: #FFFDF9; border: 1.5px solid var(--lavanda-borde); border-radius: 12px; padding: 10px 12px; margin: 10px 0 12px; }
+.ayuda-esquema-titulo { margin: 0 0 6px; font-size: 14px; color: var(--lavanda-texto); }
+.ayuda-esquema-pie { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--tinta-suave); }
+.violin-proporcion { display: block; width: 100%; height: auto; max-width: 520px; margin: 0 auto; }
 
 /* --------------------------------- Pie --------------------------------- */
 .pie { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 16px 24px; color: var(--tinta-suave); font-size: 14px; max-width: 900px; margin: 0 auto; text-align: center; }
@@ -380,8 +384,11 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .leyenda-cuerpo { flex: 1; display: flex; min-height: 0; }
 .leyenda-cuerpo .trucos-rejilla { flex: 1; }
 .leyenda-ejemplo { grid-row: 2; }
+.leyenda-ejemplo .trucos-chip { white-space: nowrap; }
 .leyenda-dibujo { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.94); border-radius: 9px; }
+.leyenda-dibujo.leyenda-proporcion { flex-direction: column; justify-content: space-evenly; padding: 1.5mm 2mm; gap: 1mm; }
 .leyenda-dibujo svg { max-width: 100%; max-height: 100%; }
+.leyenda-nota-cintas { margin: 0; font-size: 7.4pt; line-height: 1.25; color: var(--tinta-suave); text-align: center; }
 .leyenda .trucos-rejilla { margin-right: 0; grid-template-columns: repeat(5, 1fr); }
 .leyenda .truco-cuerpo { font-size: 10.5pt; }
 .leyenda .truco-titulo { font-size: 12pt; }

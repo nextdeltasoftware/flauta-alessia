@@ -119,20 +119,26 @@
   // Geometría del diapasón de violín en 1.ª posición (viewBox 0 0 252 86, misma proporción que la flauta).
   // Orientación horizontal (como Yamaha y el pentagrama): aguda arriba (Mi), grave abajo (Sol);
   // cejilla (al aire = 0) a la izquierda, dedos 1 → 4 hacia la derecha, con las 4 cintas guía (+2, +4, +5, +7).
+  // Las posiciones x siguen la escala física real de la cuerda vibrante: f(k) = 1 - 2^(-k/12),
+  // así la relación de distancias entre cejilla y cintas C1–C4 es fiel a un violín real.
   // ---------------------------------------------------------------------------
+  const FRAC_SEMITONO = Array.from({ length: 8 }, (_, k) => 1 - Math.pow(2, -k / 12));
+  const VIOLIN_X0 = 51.5;
+  const VIOLIN_SPAN_1POS = 172; // De cejilla (0) a 4.ª cinta (+7): deja tramo abierto a la derecha.
   const GEOMETRIA_VIOLIN = {
     yCuerda: { E: 22, A: 39, D: 56, G: 73 },
-    xSemitono: [51.5, 76, 102, 128, 154, 180, 205, 230],
+    fraccionSemitono: FRAC_SEMITONO,
+    xSemitono: FRAC_SEMITONO.map((f) => Number((VIOLIN_X0 + (VIOLIN_SPAN_1POS * f) / FRAC_SEMITONO[7]).toFixed(1))),
     cintas: [
-      { semitono: 2, etiqueta: '1ª' },
-      { semitono: 4, etiqueta: '2ª' },
-      { semitono: 5, etiqueta: '3ª' },
-      { semitono: 7, etiqueta: '4ª' }
+      { semitono: 2, etiqueta: 'C1' },
+      { semitono: 4, etiqueta: 'C2' },
+      { semitono: 5, etiqueta: 'C3' },
+      { semitono: 7, etiqueta: 'C4' }
     ]
   };
 
   /*
-   * Dibujo del diapasón del violín.
+   * Dibujo del diapasón del violín (zoom de 1.ª posición: primer tercio de la cuerda).
    *   dig: { cuerda: 'G'|'D'|'A'|'E', dedo: 0..4, semitono: 0..7, posicion }
    *   opciones.cambios: resultado de ViolinDatos.cambiosEntre(a, b)
    *   opciones.modoFlechas: 'siguiente' | 'anterior'
@@ -144,15 +150,17 @@
     const G = GEOMETRIA_VIOLIN;
     const activa = V.CUERDAS[dig.cuerda];
 
-    // Cintas guía de iniciación (discontinuas sobre el diapasón + número arriba).
-    let cintas = `<text x="${G.xSemitono[0]}" y="10.5" text-anchor="middle" font-size="7.2" font-weight="800" fill="#6F6782">0</text>`;
+    // Cintas guía de iniciación (discontinuas sobre el diapasón + rótulo Cintas / 0 / C1–C4 arriba).
+    let cintas = `<text x="21" y="10.2" text-anchor="middle" font-size="6.4" font-weight="800" fill="#8C7440">Cintas</text>`;
+    cintas += `<text x="${G.xSemitono[0]}" y="10.5" text-anchor="middle" font-size="7.2" font-weight="800" fill="#6F6782">0</text>`;
     for (const c of G.cintas) {
       const x = G.xSemitono[c.semitono];
-      cintas += `<line x1="${x}" y1="15" x2="${x}" y2="81" stroke="#FFF4D6" stroke-opacity="0.38" stroke-width="1.5" stroke-dasharray="2.6,2.4"/>`;
-      cintas += `<text x="${x}" y="10.5" text-anchor="middle" font-size="7.2" font-weight="800" fill="#8C7440">${c.etiqueta}</text>`;
+      cintas += `<line x1="${x}" y1="15" x2="${x}" y2="81" stroke="#FFF4D6" stroke-opacity="0.42" stroke-width="1.5" stroke-dasharray="2.6,2.4"/>`;
+      cintas += `<text x="${x}" y="10.5" text-anchor="middle" font-size="7.0" font-weight="800" fill="#8C7440">${c.etiqueta}</text>`;
     }
 
     // Las 4 cuerdas + pastillas con nombre a la izquierda (el color nunca va solo).
+    // Las cuerdas continúan punteadas tras el corte del diapasón para mostrar que siguen hacia el puente.
     let cuerdas = '';
     for (const cid of V.ORDEN_CUERDAS) {
       const c = V.CUERDAS[cid];
@@ -161,9 +169,10 @@
       cuerdas += `<rect x="4" y="${y - 7.2}" width="34" height="14.4" rx="5.5" fill="${esActiva ? c.color : c.claro}" stroke="${esActiva ? c.color : c.borde}" stroke-width="1.3"/>`;
       cuerdas += `<text x="21" y="${y + 3.1}" text-anchor="middle" font-size="8.6" font-weight="800" fill="${esActiva ? '#FFFFFF' : c.color}">${c.nombre}</text>`;
       if (esActiva) {
-        cuerdas += `<line x1="52" y1="${y}" x2="245" y2="${y}" stroke="${c.color}" stroke-opacity="0.48" stroke-width="${c.grosor + 4.2}" stroke-linecap="round"/>`;
+        cuerdas += `<line x1="52" y1="${y}" x2="239" y2="${y}" stroke="${c.color}" stroke-opacity="0.48" stroke-width="${c.grosor + 4.2}" stroke-linecap="round"/>`;
       }
-      cuerdas += `<line x1="52" y1="${y}" x2="245" y2="${y}" stroke="${esActiva ? '#FFFFFF' : c.borde}" stroke-opacity="${esActiva ? '0.96' : '0.68'}" stroke-width="${esActiva ? c.grosor + 0.5 : c.grosor}" stroke-linecap="round"/>`;
+      cuerdas += `<line x1="52" y1="${y}" x2="239" y2="${y}" stroke="${esActiva ? '#FFFFFF' : c.borde}" stroke-opacity="${esActiva ? '0.96' : '0.68'}" stroke-width="${esActiva ? c.grosor + 0.5 : c.grosor}" stroke-linecap="round"/>`;
+      cuerdas += `<line x1="242" y1="${y}" x2="251" y2="${y}" stroke="${esActiva ? c.color : c.borde}" stroke-opacity="${esActiva ? '0.78' : '0.5'}" stroke-width="${c.grosor}" stroke-dasharray="2.2,2.2" stroke-linecap="round"/>`;
     }
 
     // Punto principal de la nota actual.
@@ -206,11 +215,85 @@
       }
     }
 
+    // Diapasón abierto a la derecha con borde rasgado en zigzag: deja claro que es un zoom de 1.ª posición.
+    const diapasonPath = 'M55,14 L241,14 L237,25 L242,36 L237,48 L242,60 L237,71 L241,82 L55,82 Q48,82 48,75 L48,21 Q48,14 55,14 Z';
+    const cortePath = 'M241,14 L237,25 L242,36 L237,48 L242,60 L237,71 L241,82';
     const etiqueta = op.etiqueta || ('Cuerda ' + activa.nombre + ', ' + (dig.posicion || V.posicionTexto(dig.dedo, dig.semitono)));
     return `<svg class="flauta violin-diapason" viewBox="0 0 252 86" role="img" aria-label="${etiqueta}" xmlns="http://www.w3.org/2000/svg">
-      <rect x="48" y="14" width="200" height="68" rx="7" fill="#3B3447" stroke="#2C2636" stroke-width="1.3"/>
+      <path d="M41,30 L49,25 L49,71 L41,66 Z" fill="#D9A46B" stroke="#9E6B3B" stroke-width="1"/>
+      <path d="${diapasonPath}" fill="#3B3447" stroke="#2C2636" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="${cortePath}" fill="none" stroke="#FFF4D6" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="49" y="14.6" width="5" height="66.8" rx="1.8" fill="#F5EFE4" stroke="#B8AD9E" stroke-width="0.9"/>
       ${cintas}${cuerdas}${dedoSvg}${marcas}
+    </svg>`;
+  }
+
+  /*
+   * Esquema de proporción real del violín entero (de la cejilla al puente): muestra qué fracción del
+   * diapasón ocupa la 1.ª posición (hasta C4 = 1/3 de la cuerda, antes de entrar en el cuerpo) y dónde
+   * caen exactamente las 4 cintas guía (+2, +4, +5, +7 semitonos). Sin <defs> con id para poder
+   * insertarlo varias veces en pantalla o al imprimir.
+   */
+  function violinProporcion(etiqueta) {
+    const V = raiz.ViolinDatos;
+    const xCejilla = 54;
+    const largoCuerda = 288; // De cejilla (54) a puente (342).
+    const xPuente = xCejilla + largoCuerda; // 342
+    const xFinDiapason = Number((xCejilla + largoCuerda * 0.823).toFixed(1)); // 291.0 (270/328)
+    const xCuerpo = Number((xCejilla + largoCuerda * 0.396).toFixed(1)); // 168.0 (130/328)
+    const xC = (st) => Number((xCejilla + largoCuerda * FRAC_SEMITONO[st]).toFixed(1));
+    const x1Pos = xC(7); // 149.8 (33,3 % de la cuerda)
+
+    // Cintas guía en su posición física real sobre el diapasón completo.
+    let cintasSvg = '';
+    for (const c of GEOMETRIA_VIOLIN.cintas) {
+      const x = xC(c.semitono);
+      // En C2 y C3 (sólo 1 semitono de distancia) separamos 1.4 px la etiqueta de texto para que respire; la línea va en x exacta.
+      const xTxt = c.semitono === 4 ? x - 1.4 : (c.semitono === 5 ? x + 1.4 : x);
+      cintasSvg += `<line x1="${x}" y1="43" x2="${x}" y2="75" stroke="#FFF4D6" stroke-width="1.6" stroke-dasharray="2.4,1.8"/>`;
+      cintasSvg += `<text x="${xTxt.toFixed(1)}" y="38" text-anchor="middle" font-size="7.4" font-weight="800" fill="#8C7440">${c.etiqueta}</text>`;
+    }
+
+    // Las 4 cuerdas (Mi arriba → Sol abajo) desde cejilla hasta cordal pasando por el puente.
+    const ys = { E: 48, A: 55.3, D: 62.7, G: 70 };
+    let cuerdasSvg = '';
+    for (const cid of V.ORDEN_CUERDAS) {
+      const c = V.CUERDAS[cid];
+      const y = ys[cid];
+      cuerdasSvg += `<line x1="${xCejilla}" y1="${y}" x2="386" y2="${y}" stroke="${c.color}" stroke-width="${Math.max(1.1, c.grosor * 0.68).toFixed(1)}" stroke-opacity="0.9"/>`;
+    }
+
+    const alt = etiqueta || 'Proporción real del violín: la primera posición y las cuatro cintas C1 a C4 ocupan el primer tercio de la cuerda, antes de llegar al cuerpo';
+    return `<svg class="violin-proporcion" viewBox="0 0 420 116" role="img" aria-label="${alt}" xmlns="http://www.w3.org/2000/svg">
+      <!-- Cuerpo del violín (silueta estilizada desde el talón del mástil x=168) -->
+      <path d="M${xCuerpo},44 C180,14 238,14 252,32 C258,40 274,40 280,30 C298,8 378,8 398,38 C406,50 406,68 398,80 C378,110 298,110 280,88 C274,78 258,78 252,86 C238,104 180,104 ${xCuerpo},74 Z" fill="#F2CFA0" stroke="#B77B42" stroke-width="1.6"/>
+      <!-- Efes decorativas -->
+      <path d="M312,33 C316,28 326,29 332,33 M312,85 C316,90 326,89 332,85" fill="none" stroke="#8C5828" stroke-width="1.4" stroke-linecap="round"/>
+      <!-- Clavijero y voluta -->
+      <path d="M12,59 C12,50 22,47 26,52 L54,46 L54,72 L26,66 C22,71 12,68 12,59 Z" fill="#D9A46B" stroke="#9E6B3B" stroke-width="1.3" stroke-linejoin="round"/>
+      <circle cx="19" cy="59" r="3.4" fill="#B77B42"/>
+      <line x1="33" y1="42" x2="33" y2="49" stroke="#5A3B22" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="42" y1="41" x2="42" y2="48" stroke="#5A3B22" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="33" y1="69" x2="33" y2="76" stroke="#5A3B22" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="42" y1="70" x2="42" y2="77" stroke="#5A3B22" stroke-width="2.4" stroke-linecap="round"/>
+      <!-- Diapasón entero (ébano, ligeramente ensanchado hacia el puente) -->
+      <path d="M${xCejilla},44 L${xFinDiapason},40.5 L${xFinDiapason},77.5 L${xCejilla},74 Z" fill="#3B3447" stroke="#2C2636" stroke-width="1.2"/>
+      <!-- Zona destacada de 1.ª posición (lo que amplían las tarjetas) -->
+      <rect x="${xCejilla}" y="42.5" width="${(x1Pos - xCejilla).toFixed(1)}" height="33" rx="2" fill="#FFF4D6" fill-opacity="0.16" stroke="#E5B96B" stroke-width="1.2" stroke-dasharray="3,2"/>
+      <!-- Cejilla -->
+      <rect x="${xCejilla - 2}" y="43.5" width="4" height="31" rx="1.2" fill="#F5EFE4" stroke="#B8AD9E" stroke-width="0.9"/>
+      <!-- Puente y cordal -->
+      <rect x="${xPuente - 2}" y="43" width="4" height="32" rx="1.2" fill="#FFF2DC" stroke="#9E6B3B" stroke-width="1"/>
+      <path d="M366,47 L394,45 L394,73 L366,71 Z" fill="#2C2636"/>
+      ${cintasSvg}${cuerdasSvg}
+      <!-- Cotas claras -->
+      <path d="M${xCejilla},23 L${xCejilla},18 L${x1Pos},18 L${x1Pos},23" fill="none" stroke="#8C7440" stroke-width="1.3"/>
+      <text x="${((xCejilla + x1Pos) / 2).toFixed(1)}" y="13" text-anchor="middle" font-size="8.6" font-weight="800" fill="#6F5320">1.ª posición (⅓ de la cuerda)</text>
+      <path d="M${x1Pos + 2},92 L${x1Pos + 2},97 L${xFinDiapason},97 L${xFinDiapason},92" fill="none" stroke="#5E5870" stroke-width="1.1"/>
+      <text x="${((x1Pos + xFinDiapason) / 2).toFixed(1)}" y="109" text-anchor="middle" font-size="8" font-weight="700" fill="#5E5870">Resto del diapasón (posiciones altas)</text>
+      <text x="${xCejilla}" y="92" text-anchor="middle" font-size="8" font-weight="800" fill="#5E5870">Cejilla (0)</text>
+      <line x1="${xPuente}" y1="77" x2="${xPuente}" y2="98" stroke="#8C5828" stroke-width="1" stroke-dasharray="2,2"/>
+      <text x="${xPuente}" y="109" text-anchor="middle" font-size="8" font-weight="800" fill="#8C5828">Puente</text>
     </svg>`;
   }
 
@@ -474,5 +557,5 @@
     return `<svg class="figura" viewBox="0 0 40 56" role="img" aria-label="${etiqueta || ''}">${cuerpo}</svg>`;
   }
 
-  raiz.FlautaDibujos = { flauta, violin, pentagrama, figura, claveSol, JIRAFA, CABALLITO, UNICORNIO, LEON_MARINO, PANDA_ROJO, ARCOIRIS, GEOMETRIA, GEOMETRIA_VIOLIN };
+  raiz.FlautaDibujos = { flauta, violin, violinProporcion, pentagrama, figura, claveSol, JIRAFA, CABALLITO, UNICORNIO, LEON_MARINO, PANDA_ROJO, ARCOIRIS, GEOMETRIA, GEOMETRIA_VIOLIN };
 })(typeof window !== 'undefined' ? window : globalThis);

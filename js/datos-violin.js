@@ -263,13 +263,13 @@
   function posicionTexto(dedo, semitono) {
     if (semitono === 0 && dedo === 0) return 'al aire (sin pisar)';
     if (semitono === 1 && dedo === 1) return '1.er dedo atrás (pegado a la cejilla)';
-    if (semitono === 2 && dedo === 1) return '1.er dedo (1.ª cinta)';
-    if (semitono === 3 && dedo === 2) return '2.º dedo atrás (pegado al 1.º)';
-    if (semitono === 4 && dedo === 2) return '2.º dedo adelante (2.ª cinta)';
-    if (semitono === 5 && dedo === 3) return '3.er dedo (3.ª cinta)';
-    if (semitono === 6 && dedo === 3) return '3.er dedo adelantado (entre 3.ª y 4.ª cinta)';
+    if (semitono === 2 && dedo === 1) return '1.er dedo (cinta C1)';
+    if (semitono === 3 && dedo === 2) return '2.º dedo atrás (pegado al 1.º, entre C1 y C2)';
+    if (semitono === 4 && dedo === 2) return '2.º dedo adelante (cinta C2)';
+    if (semitono === 5 && dedo === 3) return '3.er dedo (cinta C3)';
+    if (semitono === 6 && dedo === 3) return '3.er dedo adelantado (entre C3 y C4)';
     if (semitono === 6 && dedo === 4) return '4.º dedo atrás (pegado al 3.º)';
-    if (semitono === 7 && dedo === 4) return '4.º dedo (4.ª cinta)';
+    if (semitono === 7 && dedo === 4) return '4.º dedo (cinta C4)';
     return DEDOS[dedo] ? DEDOS[dedo].corto : String(dedo);
   }
 
