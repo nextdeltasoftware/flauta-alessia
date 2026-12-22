@@ -12,13 +12,13 @@
  */
 (function () {
   'use strict';
-  const D = window.FlautaDatos;
   const F = window.FlautaDibujos;
   const S = window.FlautaSonido;
   const P = window.FlautaPasajes;
   const A = window.FlautaApp;
   const $ = (sel) => document.querySelector(sel);
   const esc = A.escapar;
+  const inst = () => A.instrumento();
 
   // --------------------------- Lo que es de este aparato ---------------------------
   const CLAVE = 'flauta-alessia-pasajes';
@@ -55,7 +55,8 @@
   function pasajeActual() {
     const c = cancionActual();
     const crudo = c && c.pasajes[local.pasaje];
-    return crudo ? P.limpiarPasaje(crudo, (id) => !!D.PORID[id]) : null;
+    // Valida contra la unión de instrumentos para no perder jamás notas del otro instrumento al cambiar.
+    return crudo ? P.limpiarPasaje(crudo, (id) => !!A.buscarNotaEnTodos(id)) : null;
   }
   const rutaPasaje = () => 'canciones.' + local.cancion + '.pasajes.' + local.pasaje;
 
@@ -316,12 +317,13 @@
   puntillo.addEventListener('change', () => { local.puntillo = puntillo.checked; guardarLocal(); });
 
   function pintarFamilias() {
-  $('#pj-familias').classList.toggle('solo-naturales', local.sinAlteradas);
-  $('#pj-familias').innerHTML = D.FAMILIAS.filter((f) => !(local.sinAlteradas && f.id.includes('#'))).map((f) => `
-    <fieldset class="familia">
-      <legend>${f.nombre}${f.enarmonico ? `<span class="enarmonico"> ${f.enarmonico}</span>` : ''}</legend>
-      ${f.octavas.map((o) => `<button type="button" class="ficha-nota pj-anadir" data-anadir="${f.id + o}" aria-label="Añadir ${esc(D.PORID[f.id + o].nombreCompleto)}"><span>${o}</span></button>`).join('')}
-    </fieldset>`).join('');
+    const D = inst().datos;
+    $('#pj-familias').classList.toggle('solo-naturales', local.sinAlteradas);
+    $('#pj-familias').innerHTML = D.FAMILIAS.filter((f) => !(local.sinAlteradas && f.id.includes('#'))).map((f) => `
+      <fieldset class="familia">
+        <legend>${f.nombre}${f.enarmonico ? `<span class="enarmonico"> ${f.enarmonico}</span>` : ''}</legend>
+        ${f.octavas.map((o) => `<button type="button" class="ficha-nota pj-anadir" data-anadir="${f.id + o}" aria-label="Añadir ${esc(D.PORID[f.id + o].nombreCompleto)}"><span>${o}</span></button>`).join('')}
+      </fieldset>`).join('');
   }
   pintarFamilias();
   const sinAlt = $('#pj-sin-alteradas');
@@ -340,8 +342,10 @@
   $('#pj-familias').addEventListener('click', (e) => {
     const b = e.target.closest('[data-anadir]');
     if (!b) return;
-    const nota = D.PORID[b.dataset.anadir];
-    if (!reproductor) S.tocarNota(nota.frecuencia, 0.6);
+    const I = inst();
+    const nota = I.datos.PORID[b.dataset.anadir];
+    if (!nota) return;
+    if (!reproductor) S.tocarNota(nota.frecuencia, 0.6, null, 1, I.timbre);
     cambiarEventos((ev) => ev.push(eventoNuevo({ tipo: 'nota', nota: nota.id })));
   });
   $('#pj-silencio').addEventListener('click', () => cambiarEventos((ev) => ev.push(eventoNuevo({ tipo: 'silencio' }))));
@@ -402,10 +406,28 @@
         </header>`;
       let cuerpo;
       if (ev.tipo === 'nota') {
-        const nota = D.PORID[ev.nota];
-        const sig = siguienteNota(p.eventos, i);
-        const cambios = esActiva && sig && sig !== ev ? A.cambiosEntre(A.digitacion(nota), A.digitacion(D.PORID[sig.nota])) : null;
-        cuerpo = A.tarjeta(nota, { modo: 'simple', activa: esActiva, cambios, figura: { id: ev.figura, puntillo: ev.puntillo, nombre: nombreFigura(ev) } });
+        const I = inst();
+        const nota = I.datos.PORID[ev.nota];
+        const fig = { id: ev.figura, puntillo: ev.puntillo, nombre: nombreFigura(ev) };
+        if (nota) {
+          const sig = siguienteNota(p.eventos, i);
+          const notaSig = sig && I.datos.PORID[sig.nota];
+          const cambios = esActiva && notaSig && sig !== ev ? A.cambiosEntre(A.digitacion(nota), A.digitacion(notaSig)) : null;
+          cuerpo = A.tarjeta(nota, { modo: 'simple', activa: esActiva, cambios, modoFlechas: 'siguiente', figura: fig });
+        } else {
+          const notaOtra = A.buscarNotaEnTodos(ev.nota);
+          const otroNombre = I.id === 'flauta' ? '🎻 Violín' : '🪈 Flauta';
+          cuerpo = `<article class="tarjeta tarjeta-fuera-rango${esActiva ? ' activa' : ''}">
+              <header class="tarjeta-cabecera">
+                <h3 class="tarjeta-nombre">${esc(notaOtra ? notaOtra.nombre : ev.nota)}</h3>
+                <span class="octava">Fuera de ${I.rango}</span>
+              </header>
+              <div class="tarjeta-cuerpo">
+                <div class="tarjeta-pentagrama">${notaOtra ? F.pentagrama(notaOtra.pentagrama, 'Pentagrama: ' + notaOtra.nombreCompleto + ', ' + fig.nombre, fig) : ''}</div>
+                <p class="aviso-fuera-rango">Esta nota no entra en ${I.nombre.toLowerCase()} (${I.rango}). Cambia a <strong>${otroNombre}</strong> en la cabecera para ver cómo se toca.</p>
+              </div>
+            </article>`;
+        }
       } else {
         cuerpo = `<article class="tarjeta silencio-pj${esActiva ? ' activa' : ''}">
             <h3 class="tarjeta-nombre">Silencio</h3>
@@ -440,7 +462,8 @@
     if (!b) return;
     if (b.dataset.escuchar != null) {
       const ev = pasajeActual().eventos[Number(b.dataset.escuchar)];
-      S.tocarNota(D.PORID[ev.nota].frecuencia, Math.max(0.3, P.pulsosDe(ev) * 60 / pasajeActual().tempo));
+      const nota = A.buscarNotaEnTodos(ev.nota);
+      if (nota) S.tocarNota(nota.frecuencia, Math.max(0.3, P.pulsosDe(ev) * 60 / pasajeActual().tempo), null, 1, inst().timbre);
     } else if (b.dataset.mover) {
       const i = Number(b.dataset.i), j = i + Number(b.dataset.mover);
       cambiarEventos((ev) => { if (j >= 0 && j < ev.length) [ev[i], ev[j]] = [ev[j], ev[i]]; });
@@ -504,12 +527,16 @@
     const p = pasajeActual();
     if (!p || !p.eventos.length) return;
     reproductor = new S.Reproductor({
-      tempo: Number(tempo.value), conClic: conClic.checked, conNota: conNota.checked, frecuencias: [],
+      tempo: Number(tempo.value), conClic: conClic.checked, conNota: conNota.checked, timbre: inst().timbre, frecuencias: [],
       // Cada vuelta se calcula con el pasaje de ese momento: lo que se cambie mientras suena entra en la siguiente.
       vuelta(primera) {
         const actual = pasajeActual();
         if (!actual || !actual.eventos.length) return { golpes: [], duracion: 0 };
-        reproductor.op.frecuencias = actual.eventos.map((ev) => (ev.tipo === 'nota' ? D.PORID[ev.nota].frecuencia : null));
+        reproductor.op.timbre = inst().timbre;
+        reproductor.op.frecuencias = actual.eventos.map((ev) => {
+          const n = ev.tipo === 'nota' ? A.buscarNotaEnTodos(ev.nota) : null;
+          return n ? n.frecuencia : null;
+        });
         reproductor.eventos = actual.eventos;
         return P.vuelta(actual, primera);
       },
@@ -548,8 +575,9 @@
     pintarFichas();
     const ficha = document.querySelector(`#pj-fichas .ficha-pj[data-i="${g.indice}"]`);
     if (ficha && seguir) ficha.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-    $('#pj-estado').innerHTML = ev.tipo === 'nota'
-      ? `<span>Ahora <strong>${esc(D.PORID[ev.nota].nombre)}</strong>, ${nombreFigura(ev)}</span>`
+    const notaEv = ev.tipo === 'nota' ? A.buscarNotaEnTodos(ev.nota) : null;
+    $('#pj-estado').innerHTML = notaEv
+      ? `<span>Ahora <strong>${esc(notaEv.nombre)}</strong>, ${nombreFigura(ev)}</span>`
       : `<span>Silencio de ${nombreFigura(ev)}</span>`;
   }
 
@@ -562,18 +590,24 @@
     pintarFichas();
   }
 
+  A.alCambiarInstrumento(() => {
+    pararBucle();
+    pintarFamilias();
+    pintarFichas();
+  });
+
   A.registrarVista('pasajes', {
     entrar: () => { if (nube && perfiles === null) cargarPerfiles(); },
     salir: pararBucle,
-    ayuda: `<p><strong>Para qué sirve:</strong> practicar trozos de una canción que necesitan más repaso, con su ritmo, para que suenen como tienen que sonar.</p>
+    ayuda: `<p><strong>Para qué sirve:</strong> practicar trozos de una canción que necesitan más repaso, con su ritmo, para que suenen como tienen que sonar (tanto en flauta como en violín).</p>
       <ul><li><strong>Perfil</strong>: elige el tuyo o crea uno con <strong>Nuevo perfil</strong> (basta un nombre). Lo que guardas en él se ve desde cualquier aparato y navegador. Sin internet también funciona: se sube al volver.</li>
       <li><strong>Canción</strong> y <strong>Pasaje</strong>: cada canción guarda sus pasajes. Puedes crear, renombrar y borrar los dos. Con ▲ ▼ cambias el orden de los pasajes, y <strong>Duplicar</strong> hace una copia (con otro nombre) para pasajes casi iguales.</li>
       <li><strong>Añadir</strong>: elige la figura (redonda, blanca, negra, corchea, semicorchea, fusa o semifusa) y si lleva <strong>puntillo</strong>, y toca las notas: se añaden al final. <strong>Silencio</strong> añade un silencio con la misma figura.</li>
       <li>Cada ficha dice en qué <strong>compás y pulso</strong> cae. Puedes cambiarle la figura y el puntillo (el botón •), moverla con ◀ ▶, escucharla 🔊 o quitarla ✕. <strong>Fichas</strong> las hace más grandes para verlas de lejos, y <strong>Ocultar las alteradas</strong> quita del teclado las notas con ♯ y ♭.</li>
       <li><strong>Compás</strong> (2/4, 3/4 o 4/4) y <strong>tempo</strong> son de cada pasaje (el tempo se ajusta con la barra o escribiendo el número). Si el último compás no está completo, te avisa.</li>
-      <li><strong>Compases de espera</strong>: los que cuenta el metrónomo antes de empezar, para preparar la flauta. <strong>Entre vueltas</strong>: los de descanso antes de repetir; «igual» usa los mismos que al empezar.</li>
-      <li><strong>Empezar el bucle</strong>: suena el pasaje una y otra vez. La ficha que toca se ilumina y marca qué dedos cambian hacia la nota siguiente. Lo que cambies mientras suena entra en la vuelta siguiente. Si tocas o desplazas la pantalla, deja de seguir la nota para que puedas subir; el bucle sigue sonando y <strong>Seguir</strong> lo retoma.</li>
-      <li>Con un perfil elegido, las marcas de <strong>Notas largas</strong> también son las del perfil.</li></ul>`
+      <li><strong>Compases de espera</strong>: los que cuenta el metrónomo antes de empezar, para preparar el instrumento. <strong>Entre vueltas</strong>: los de descanso antes de repetir; «igual» usa los mismos que al empezar.</li>
+      <li><strong>Empezar el bucle</strong>: suena el pasaje una y otra vez con el instrumento elegido arriba. La ficha que toca se ilumina y marca qué dedos cambian hacia la nota siguiente. Si un pasaje tiene alguna nota fuera del rango del instrumento elegido, se conserva y te avisa sin borrarla.</li>
+      <li>Con un perfil elegido, en Flauta las marcas de <strong>Notas largas</strong> también son las del perfil; en Violín se guardan en este aparato.</li></ul>`
   });
 
   // La nube llega después (es un módulo): hasta entonces la pantalla dice que está conectando.

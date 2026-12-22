@@ -2,9 +2,9 @@
  * Oído: escucha el micrófono y dice qué nota suena. Lo usan el afinador y las notas largas.
  *
  * Detección de altura por autocorrelación normalizada (método de McLeod, simplificado) sobre
- * 2048 muestras, con interpolación parabólica del pico. Va bien para la flauta, que es casi
- * una senoide, de Do4 (262 Hz) a Do7 (2093 Hz). Se suaviza con la mediana de las últimas
- * lecturas para que la aguja no baile.
+ * 4096 muestras, con interpolación parabólica del pico. Cubre desde por debajo de Sol3 (196 Hz,
+ * cuerda grave del violín) hasta por encima de Do7 (2093 Hz, sobreaguda de la flauta). Se suaviza
+ * con la mediana de las últimas lecturas para que la aguja no baile.
  *
  * El navegador sólo da el micrófono en https o en localhost: abriendo index.html con doble
  * clic (file://) puede negarlo. Lo dice en pantalla en vez de quedarse callado.
@@ -20,12 +20,14 @@
     if (rms < 0.012) return { frecuencia: null, volumen: rms };
 
     // Función de diferencia cuadrática normalizada (NSDF).
+    // Suelo en 160 Hz (más de un tono bajo Sol3 = 196 Hz) para cubrir violín y flauta.
     const minLag = Math.floor(frecuenciaMuestreo / 2400);
-    const maxLag = Math.floor(frecuenciaMuestreo / 220);
+    const maxLag = Math.min(Math.floor(n / 2) - 1, Math.floor(frecuenciaMuestreo / 160));
     const nsdf = new Float32Array(maxLag + 2);
     for (let lag = minLag; lag <= maxLag + 1; lag++) {
       let ac = 0, m = 0;
-      for (let i = 0; i < n - lag; i++) {
+      const limite = Math.min(n - lag, 2048);
+      for (let i = 0; i < limite; i++) {
         ac += buf[i] * buf[i + lag];
         m += buf[i] * buf[i] + buf[i + lag] * buf[i + lag];
       }
@@ -59,7 +61,7 @@
     });
     const fuente = c.createMediaStreamSource(flujo);
     const analizador = c.createAnalyser();
-    analizador.fftSize = 2048;
+    analizador.fftSize = 4096;
     fuente.connect(analizador);
     const buf = new Float32Array(analizador.fftSize);
     const ultimas = [];

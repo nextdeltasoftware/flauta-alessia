@@ -10,3 +10,4 @@ enlace y una línea: **el estado vive en la cabecera YAML de cada ficha**.
 | [Método o libro de música para la Escuela de Música Madre Alberta](backlog-metodo-escuela-madre-alberta.md) | **08/12/2026.** Idea a partir de Fundamentos; se habla antes con Tony Salvá |
 | [Validación de la profesora con código](backlog-validacion-de-la-profesora.md) | **09/12/2026.** Que la profesora ratifique o enmiende digitaciones con un código; sólo vale si lo comprueba el servidor. Preguntas abiertas en la ficha |
 | [Probar la vista 2 en el iPad](backlog-vista-2-en-el-ipad.md) | **12/12/2026.** Lo que no se ha comprobado de la vista reordenada (iPad, perfil real, tempo alto) y decidir si sustituye a la de antes |
+| [Modo violín completo (1.ª posición)](backlog-violin-primera-posicion.md) | **21/12/2026.** Selector Flauta/Violín y todas las pantallas (Notas, Pasajes, Afinador, Arco largo, Fundamentos y Láminas A4) para violín Sol3–Si5 en la rama `feat/violin` |

@@ -54,6 +54,21 @@ button, input, select { font: inherit; color: inherit; }
 .cabecera-arcoiris { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); width: 150px; opacity: .6; pointer-events: none; }
 .cabecera h1 { position: relative; font-size: clamp(22px, 4.5vw, 34px); color: var(--lavanda-texto); }
 .subtitulo { position: relative; margin: 2px 0 0; font-size: 14px; color: var(--tinta-suave); font-weight: 600; }
+.selector-instrumento {
+  position: relative; display: inline-flex; gap: 6px; margin-top: 8px; padding: 4px;
+  border-radius: 999px; background: rgba(255, 255, 255, .82); border: 1.5px solid var(--lavanda-borde);
+  box-shadow: 0 2px 8px rgba(86, 65, 130, .09);
+}
+.inst-boton {
+  min-height: 44px; padding: 6px 16px; border: 1.5px solid transparent; border-radius: 999px;
+  background: transparent; color: var(--lavanda-texto); font-weight: 800; font-size: 15px; cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.inst-boton[aria-current="true"] {
+  background: var(--lavanda-texto); color: #fff; border-color: var(--lavanda-texto);
+  box-shadow: 0 2px 6px rgba(86, 65, 130, .25);
+}
+.inst-boton:not([aria-current="true"]):hover { background: var(--lavanda); }
 .cabecera-mascota { width: 62px; flex-shrink: 0; }
 .mascota { width: 100%; height: auto; display: block; }
 
@@ -270,6 +285,15 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 
 /* ------------------------------- Afinador ------------------------------- */
 .afinador, .largas { text-align: center; }
+.afinador-referencias {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+  margin: 12px auto 4px; max-width: 600px;
+}
+.ref-titulo { font-weight: 700; color: var(--tinta-suave); font-size: 15px; flex-basis: 100%; }
+.boton.ref-cuerda { background: var(--rf, var(--cielo)); border-color: var(--rb, var(--cielo-borde)); color: var(--rc, var(--mi)); min-width: 96px; }
+.boton.ref-cuerda small { font-weight: 700; opacity: .8; }
+.tarjeta-fuera-rango { --fondo-t: #F4F1F8; --borde-t: #D7CEE8; --texto-t: var(--tinta-suave); }
+.aviso-fuera-rango { margin: 4px 0 0; padding: 8px 10px; border-radius: 10px; background: #FFF6E6; border: 1.5px solid #F0C68C; font-size: 14px; color: var(--tinta-suave); text-align: center; }
 .afinador-lectura { margin: 16px auto; max-width: 520px; }
 .afinador-nota { font-size: 64px; font-weight: 800; color: var(--lavanda-texto); line-height: 1; }
 .afinador-hz { color: var(--tinta-suave); font-variant-numeric: tabular-nums; min-height: 1.4em; }
@@ -345,6 +369,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 14px; }
 .lamina .tarjeta-cuerpo { grid-template-columns: 1fr; gap: 0.5mm; }
 .lamina .tarjeta-pentagrama { width: 30%; }
 .lamina .tarjeta-flauta { width: 86%; }
+.lamina .tarjeta.pendiente .tarjeta-pentagrama { width: 24%; }
+.lamina .tarjeta.pendiente .tarjeta-flauta { width: 76%; }
 .lamina .pistas, .lamina .alt-etiqueta { line-height: 1.15; }
 .lamina .pistas, .lamina .alt-etiqueta { font-size: 7.5pt; }
 .lamina .sello-confirmar { font-size: 7pt; padding: 0 2mm; margin: 0; }

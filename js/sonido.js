@@ -1,5 +1,5 @@
 /*
- * Sonido con Web Audio, sin ficheros: una nota de flauta sintetizada y el clic del metrónomo.
+ * Sonido con Web Audio, sin ficheros: nota sintetizada (flauta o violín) y el clic del metrónomo.
  *
  * El metrónomo no usa setInterval para sonar (se desfasa en cuanto el iPad va justo): programa
  * los clics en el reloj de audio con un poco de antelación (el «planificador de anticipación»)
@@ -36,11 +36,15 @@
   }
 
   /*
-   * Nota de flauta: fundamental casi pura, algo de 2º y 3er armónico, soplo al atacar y un
-   * vibrato suave que entra tarde. Devuelve una función que la corta.
+   * Nota sintetizada: flauta por defecto, o violín si timbre === 'violin'.
+   *   flauta: fundamental casi pura, algo de 2º y 3er armónico, soplo al atacar y vibrato suave.
+   *   violin: diente de sierra + triángulo ligeramente desafinado (cuerda frotada), filtro cálido
+   *           con resonancias de caja (~460 Hz) y puente (~2200 Hz), ataque de arco y vibrato tardío.
+   * volumen (opcional, 1 por defecto) escala la nota entera: lo usan los matices de Fundamentos (pp … ff).
+   * Devuelve una función que corta la nota.
    */
-  // volumen (opcional, 1 por defecto) escala la nota entera: lo usan los matices de Fundamentos (pp … ff).
-  function tocarNota(frecuencia, duracion, cuando, volumen) {
+  function tocarNota(frecuencia, duracion, cuando, volumen, timbre) {
+    if (timbre === 'violin') return tocarViolin(frecuencia, duracion, cuando, volumen);
     const c = contexto();
     const v = volumen == null ? 1 : volumen;
     const t0 = cuando || c.currentTime + 0.01;
@@ -93,6 +97,90 @@
       env.gain.linearRampToValueAtTime(0, ahora + 0.05);
       gs.gain.cancelScheduledValues(ahora);
       gs.gain.setValueAtTime(0, ahora + 0.05);
+    };
+  }
+
+  function tocarViolin(frecuencia, duracion, cuando, volumen) {
+    const c = contexto();
+    const v = volumen == null ? 1 : volumen;
+    const t0 = cuando || c.currentTime + 0.01;
+    const dur = Math.max(0.15, duracion || 1.2);
+    const ataque = Math.min(0.09, dur * 0.35);
+    const caida = Math.min(0.14, dur * 0.35);
+
+    const env = c.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(0.24 * v, t0 + ataque);
+    env.gain.setValueAtTime(0.22 * v, t0 + Math.max(ataque, dur - caida));
+    env.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+
+    // Caja de resonancia del violín: pasa-bajos suave + resonancia de madera (~460 Hz) + brillo de puente (~2200 Hz).
+    const pasoBajo = c.createBiquadFilter();
+    pasoBajo.type = 'lowpass';
+    pasoBajo.frequency.value = Math.min(3400, Math.max(1200, frecuencia * 5.2));
+    pasoBajo.Q.value = 0.7;
+
+    const cuerpo = c.createBiquadFilter();
+    cuerpo.type = 'peaking';
+    cuerpo.frequency.value = 460;
+    cuerpo.Q.value = 1.6;
+    cuerpo.gain.value = 4.5;
+
+    const puente = c.createBiquadFilter();
+    puente.type = 'peaking';
+    puente.frequency.value = 2200;
+    puente.Q.value = 1.8;
+    puente.gain.value = 2.5;
+
+    pasoBajo.connect(cuerpo).connect(puente).connect(env).connect(salida);
+
+    const vib = c.createOscillator();
+    const vibProf = c.createGain();
+    vib.frequency.value = 5.4;
+    vibProf.gain.setValueAtTime(0, t0);
+    vibProf.gain.setValueAtTime(0, t0 + Math.min(0.22, dur * 0.3));
+    vibProf.gain.linearRampToValueAtTime(frecuencia * 0.005, t0 + Math.min(0.65, dur * 0.65));
+    vib.connect(vibProf);
+
+    const sierra = c.createOscillator();
+    sierra.type = 'sawtooth';
+    sierra.frequency.value = frecuencia;
+    vibProf.connect(sierra.frequency);
+    const gSierra = c.createGain();
+    gSierra.gain.value = 0.72;
+    sierra.connect(gSierra).connect(pasoBajo);
+
+    const triangulo = c.createOscillator();
+    triangulo.type = 'triangle';
+    triangulo.frequency.value = frecuencia * 1.0009; // ligera calidez de cuerda
+    vibProf.connect(triangulo.frequency);
+    const gTri = c.createGain();
+    gTri.gain.value = 0.38;
+    triangulo.connect(gTri).connect(pasoBajo);
+
+    // Rozamiento sutil del arco al atacar la cuerda.
+    const roce = c.createBufferSource();
+    roce.buffer = bufferRuido(c);
+    const fRoce = c.createBiquadFilter();
+    fRoce.type = 'bandpass';
+    fRoce.frequency.value = Math.min(3600, Math.max(900, frecuencia * 3));
+    fRoce.Q.value = 2.0;
+    const gRoce = c.createGain();
+    gRoce.gain.setValueAtTime(0.0001, t0);
+    gRoce.gain.linearRampToValueAtTime(0.035 * v, t0 + 0.025);
+    gRoce.gain.exponentialRampToValueAtTime(Math.max(0.0003, 0.004 * v), t0 + Math.min(0.18, dur));
+    gRoce.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    roce.connect(fRoce).connect(gRoce).connect(salida);
+
+    const fin = t0 + dur + 0.03;
+    [vib, sierra, triangulo, roce].forEach((n) => { n.start(t0); n.stop(fin); });
+    return function cortar() {
+      const ahora = c.currentTime;
+      env.gain.cancelScheduledValues(ahora);
+      env.gain.setValueAtTime(env.gain.value, ahora);
+      env.gain.linearRampToValueAtTime(0.0001, ahora + 0.05);
+      gRoce.gain.cancelScheduledValues(ahora);
+      gRoce.gain.setValueAtTime(0.0001, ahora + 0.05);
     };
   }
 
@@ -164,7 +252,7 @@
         const nota = Math.floor(n / op.pulsosPorNota) % op.numNotas;
         if (op.conClic !== false) clic(this.siguiente, pulso === 0);
         if (pulso === 0 && op.conNota) {
-          tocarNota(op.frecuencias[nota], segPorPulso * op.pulsosPorNota * 0.92, this.siguiente);
+          tocarNota(op.frecuencias[nota], segPorPulso * op.pulsosPorNota * 0.92, this.siguiente, 1, op.timbre);
         }
         const retraso = Math.max(0, (this.siguiente - c.currentTime) * 1000);
         this.avisos.push(setTimeout(() => op.alPulso(nota, pulso), retraso));
@@ -222,7 +310,7 @@
         else if (g.tipo === 'clic' && op.conClic) clic(t, g.acento);
         else if (g.tipo === 'nota' && op.conNota && op.frecuencias[g.indice]) {
           // Un poco más corta que la figura, para que dos notas iguales seguidas se oigan separadas.
-          tocarNota(op.frecuencias[g.indice], Math.max(0.12, g.pulsos * seg - Math.min(0.08, g.pulsos * seg * 0.15)), t);
+          tocarNota(op.frecuencias[g.indice], Math.max(0.12, g.pulsos * seg - Math.min(0.08, g.pulsos * seg * 0.15)), t, 1, op.timbre);
         }
         const retraso = Math.max(0, (t - c.currentTime) * 1000);
         this.avisos.push(setTimeout(() => op.alGolpe(g), retraso));
